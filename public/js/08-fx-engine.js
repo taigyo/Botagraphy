@@ -102,7 +102,7 @@ function draw(s,t,dt,k){const cf=s.front.getContext("2d"),cb=s.back?s.back.getCo
   const want=Math.max(0,Math.round(e.count*s.dens*k));while(x.ps.length<want)x.ps.push(spawn(s,e));if(x.ps.length>want)x.ps.length=want;
   for(const p of x.ps)step(s,p.l==="b"?cb:cf,e,p,dt,t)}
  cf.globalAlpha=1;cb.globalAlpha=1}
-function tick(now){raf=0;if(FXPB&&!document.hasFocus()){raf=-1;setTimeout(()=>{raf=0;if(ST.size)raf=requestAnimationFrame(tick)},400);return}if(now-lastDraw<MINDT-2){raf=requestAnimationFrame(tick);return}lastDraw=now;const ov=document.body.classList.contains("ov"),dt=Math.min(.05,Math.max(0,(now-last)/1000)||.016);last=now;const t=now/1000,live=[];let total=0;
+function tick(now){raf=0;if(FXPB&&!document.hasFocus()){raf=-1;setTimeout(()=>{raf=0;if(ST.size)raf=requestAnimationFrame(tick)},400);return}if(now-lastDraw<MINDT-2){raf=requestAnimationFrame(tick);return}lastDraw=now;const ov=document.body.matches("body.ov,body.shopon"),dt=Math.min(.05,Math.max(0,(now-last)/1000)||.016);last=now;const t=now/1000,live=[];let total=0;
  for(const s of ST){if(!s.host.isConnected){ST.delete(s);if(io)io.unobserve(s.host);continue}
   if(!s.vis||(s.ib&&!s.host.offsetParent)||(ov&&!s.host.closest(OVS))||!sizeOf(s))continue;live.push(s);for(const x of s.ents)if(COUNTED(x.e))total+=x.e.count*s.dens}
  const k=(total>CAPN?CAPN/total:1)*LOAD,w0=performance.now();for(const s of live)draw(s,t,dt,k);if(live.length){EMA=EMA*.9+(performance.now()-w0)*.1;LOAD=EMA>12?Math.max(.4,LOAD-.02):EMA<5?Math.min(1,LOAD+.01):LOAD}

@@ -1781,3 +1781,19 @@ body:has(#hmdt.on) #home>:not(#hmdt),body:has(#dkdt.on) #dkb>:not(#dkdt),body:ha
 .shcw.get{min-width:300px;animation:getin .5s cubic-bezier(.2,1.5,.4,1) both;background:linear-gradient(150deg,#fffdf0,#fff1c8 60%,#ffe29a)}
 .shcg{font-size:44px;font-weight:900;font-style:italic;letter-spacing:.06em;background:linear-gradient(180deg,#ffb347,#e8590c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px #a8650c44)}
 @keyframes getin{from{opacity:0;transform:scale(.6) rotate(-4deg)}to{opacity:1;transform:none}}
+/* 効果発動中のマス：ラベルより粒子エフェクトを奥に（#board .cell>.fxo が詳細度で勝っていたため id 付きで指定）。ラベルがはみ出しても隣のマスの粒子に隠れないようマス自体も前面へ */
+#board .cell.clash{z-index:9}
+#board .cell.clash>.fxo{z-index:0}
+#board .cell.clash .cd{z-index:1}
+/* ショップを軽く：ぼかし(backdrop-filter)を外し、枠・裏面・エフェクトのアニメは触れた商品だけ動かす（止めても見た目は静止画で残る） */
+#shop .spc{-webkit-backdrop-filter:none;backdrop-filter:none}
+#shop .waves i{will-change:auto}
+#shop .spc:not(:hover) :is(.fro,.fro *,.bk,.bk *,.fxo,.fxo *){animation-play-state:paused!important}
+.shr .spc.sold{filter:none;opacity:.7}
+body.shopon>:not(#shop):not(#shcf):not(.ctoast):not(script):not(style):not(svg){content-visibility:hidden;visibility:hidden}
+
+/* レア度の★（色で段階を示す） */
+.rar{margin-left:8px;font-size:15px;letter-spacing:.04em;font-weight:400;vertical-align:1px}
+.rar.r1{color:#8a9a90}.rar.r2{color:#3f9a62}.rar.r3{color:#2f7fc4}.rar.r4{color:#8a55d0}.rar.r5{color:#e08a14;text-shadow:0 0 6px #ffd27a99}
+/* ショップの波背景は2層だけ（全面の半透明レイヤーが一番重いため） */
+#shop .waves i:nth-child(n+3){display:none}
