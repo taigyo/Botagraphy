@@ -92,7 +92,8 @@ function shopPv(it){if(it.t==="fx")return`<div class="sp-pv">${fxHTML([it.id],""
  if(it.t==="bk")return`<div class="sp-pv cardpv">${bkHTML(it.id,"pvb")}</div>`;
  return`<i class="spav${it.id[0]==="e"?" e":""}" style="${avStyle(it.id)}">${esc(avTxt(it.id))}</i>`}
 function shopCard(it){const d=shopInfo(it),own=shopOwned(it),sold=SHOP.sold.includes(it.k)||own,ok=COIN>=it.price,have=it.t==="fx"?INV[it.id]||0:it.t==="fr"?FRI[it.id]||0:0;
- return`<div class="spc t-${it.t}${sold?" sold":""}${it.k===SHN?" got":""}">${it.t==="ti"?"":`<div class="spv">${shopPv(it)}</div>`}<div class="spi"><b class="nm">${esc(d.n)}${rarHTML(it.rar)}</b>${d.d||have?`<p>${esc(d.d)}${have?`　<em class="own">所持 ${have}</em>`:""}</p>`:""}</div><button class="shbuy" data-s="buy" data-k="${it.k}"${sold||!ok?" disabled":""}>${sold?(own?"所持済み":"売り切れ"):`<i class="coin s">B</i>${it.price}`}</button></div>`}
+ /* 商品そのものがボタン。押すと購入確認へ（売り切れ・コイン不足は押せない） */
+ return`<button class="spc t-${it.t}${sold?" sold":""}${it.k===SHN?" got":""}" data-s="buy" data-k="${it.k}"${sold||!ok?" disabled":""}>${it.t==="ti"?"":`<span class="spv">${shopPv(it)}</span>`}<span class="spi"><b class="nm">${esc(d.n)}${rarHTML(it.rar)}</b>${d.d||have?`<span class="spd">${esc(d.d)}${have?`　<em class="own">所持 ${have}</em>`:""}</span>`:""}</span><span class="spp${!sold&&!ok?" no":""}">${sold?(own?"所持済み":"売り切れ"):`<i class="coin s">B</i>${it.price}`}</span></button>`}
 function shopRender(){const key=shopSync(),L=shopLineup(key);
  SH.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><span class="shl"><button class="bsb" data-s="back">← 戻る</button><button class="bsb tst" data-s="refresh">商品更新（テスト）</button></span><h2>ショップ</h2><div class="shcb cbadge"><i class="coin">B</i><b class="cb-n">${COIN}</b><span>ボタコイン</span></div></header>
  <div class="shb">${SHOP_ORDER.map(x=>`<section class="shsec t-${x}"><h4>${SHT_N[x]}</h4><div class="shr">${L.filter(i=>i.t===x).map(shopCard).join("")}</div></section>`).join("")}
@@ -110,7 +111,7 @@ SH.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
 const SHC=document.createElement("div");SHC.id="shcf";document.body.append(SHC);let SHCT=0;
 const shcPv=it=>it.t==="ti"?"":`<div class="shcpv">${shopPv(it)}</div>`;
 function shopConfirm(it){const d=shopInfo(it);clearTimeout(SHCT);SHC.className="on";
- SHC.innerHTML=`<div class="shcw"><h3>購入の確認</h3>${shcPv(it)}<b class="shcn">${esc(d.n)}</b><span class="shcc">${esc(SHT_N[it.t])}　${rarHTML(it.rar)} ${RAR_N[it.rar]}</span>${d.d?`<p>${esc(d.d)}</p>`:""}<p class="shcp"><i class="coin s">B</i>${it.price}<small>　所持 ${COIN}</small></p><div class="shcb2"><button class="bsb" data-s="no">やめる</button><button class="shbuy" data-s="yes" data-k="${it.k}">購入する</button></div></div>`}
+ SHC.innerHTML=`<div class="shcw"><h3>購入の確認</h3>${shcPv(it)}<b class="shcn">${esc(d.n)}</b><span class="shcc">${esc(SHT_N[it.t])}　${rarHTML(it.rar)} ${RAR_N[it.rar]}</span>${d.d?`<p>${esc(d.d)}</p>`:""}<div class="shcb2"><button class="bsb" data-s="no">やめる</button><button class="shbuy" data-s="yes" data-k="${it.k}"><i class="coin s">B</i>${it.price}</button></div></div>`}
 function shopGet(it){clearTimeout(SHCT);SHC.className="on g";SHC.innerHTML=`<div class="shcw get">${shcPv(it)}<b class="shcn">${esc(shopInfo(it).n)}</b><span class="shcg">GET!</span></div>`;SHCT=setTimeout(()=>{SHC.className=""},2000)}
 SHC.onclick=e=>{const b=e.target.closest("[data-s]");if(SHC.classList.contains("g")){clearTimeout(SHCT);SHC.className="";return}
  if(!b){if(e.target===SHC)SHC.className="";return}pop(b);if(b.dataset.s==="no"){SHC.className="";return}

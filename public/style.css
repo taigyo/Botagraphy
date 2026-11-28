@@ -1797,3 +1797,25 @@ body.shopon>:not(#shop):not(#shcf):not(.ctoast):not(script):not(style):not(svg){
 .rar.r1{color:#8a9a90}.rar.r2{color:#3f9a62}.rar.r3{color:#2f7fc4}.rar.r4{color:#8a55d0}.rar.r5{color:#e08a14;text-shadow:0 0 6px #ffd27a99}
 /* ショップの波背景は2層だけ（全面の半透明レイヤーが一番重いため） */
 #shop .waves i:nth-child(n+3){display:none}
+/* ホームのカードは枠線が3px。枠(.fro)をカードの端にぴったり合わせる */
+.dkc.hm{--bw:3px}
+/* デッキ構築の裏面ボタン：楕円ボタンではなくカード型（ボタンの共通スタイルを打ち消す） */
+#dkdk .dkbk{border-radius:10px!important;background:none!important;box-shadow:none!important;padding:0!important;width:auto!important;height:auto!important;min-width:0!important;backdrop-filter:none!important}
+
+/* カード一覧（テキストあり）：エフェクトをテキストより奥に（.dkc.hc.ill>* の z-index:3 に勝つよう詳細度を上げる） */
+.dkc.dkc.hc.ill>.fxo{z-index:0}
+/* バトルのモード選択：マウスを外したときに光が逆走しない（触れたときだけ走る） */
+.bsc .bsf::after{transition:none}
+.bsc:hover .bsf::after{transition:transform .4s ease-out}
+/* ショップ：商品自体がボタン（値段の枠は無し） */
+#shop .shr button.spc{border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;width:auto;height:auto;transition:transform .3s,filter .3s,box-shadow .3s}
+#shop .shr button.spc:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.04);box-shadow:0 12px 22px #1a5a4033;transition-duration:.15s}
+#shop .shr button.spc:active:not(:disabled){transform:scale(.96)}
+#shop .shr button.spc:disabled{cursor:default}
+.shr .spc>.spv{grid-row:1/3;display:flex;justify-content:center;align-items:center}
+.shr .spc>.spi{display:block;min-width:0}
+.shr .spd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.35}
+.shr .spp{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:600;letter-spacing:.06em;color:#7a4b06}
+.shr .spp.no{color:#b0b6b2}
+.shr .spc.sold .spp{font-size:17px;font-weight:400;color:#6f847a}
+.shr .spc.t-ti{grid-template-columns:1fr}
