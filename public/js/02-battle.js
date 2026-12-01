@@ -158,7 +158,7 @@ async function commit(){
     if(l.length>1){
       const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
       l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});
-      const ta=`${a.card.e}${cp(a)}⚔${b.card.e}${cp(b)}`;S.eff=1;S.fx={cell,k:"clash",c:"clash",txt:ta};render();showCard(a.card,cp(a),1);await sleep(1100);showCard(b.card,cp(b),1);await sleep(1100);S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち"};render();await sleep(1300);await tutEv("clash",{cell,win:win?win.o:-1})}
+      const ta=`${a.card.e}${cp(a)}⚔${b.card.e}${cp(b)}`;S.eff=1;S.fx={cell,k:"clash",c:"clash",txt:ta,cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();showCard(a.card,cp(a),1);await sleep(1100);showCard(b.card,cp(b),1);await sleep(1100);S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち",cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();await sleep(1300);await tutEv("clash",{cell,win:win?win.o:-1})}
     const gone=l.filter(s=>s!==win).map(s=>s.card.e).join("");
     S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
     S.fx={cell,k:"drop",gone};render();await sleep(win?1500:1350);
@@ -247,7 +247,7 @@ document.addEventListener("mouseover",e=>{
   if(PIN||DR||e.target.closest("#finfo,.md"))return;
   const h=e.target.closest("[data-h]"),b=e.target.closest("#board [data-i]");let c=null,p=0;
   if(h){c=S.hand[0][+h.dataset.h];if(c)p=c.p}
-  else if(b){const i=+b.dataset.i,x=S.board[i];if(x&&!S.hide.has(i)){c=x.card;p=pw(x,i)}else{const s=S.st.find(s=>s.cell===i);if(s){c=s.card;p=c.p}}}
+  else if(b){const i=+b.dataset.i,x=S.board[i];if(x&&!S.hide.has(i)){c=x.card;p=pw(x,i)}else{const s=S.st.find(s=>s.cell===i);if(s){c=s.card;p=c.p}else if(S.fx&&S.fx.cs&&S.fx.cell===i)[c,p]=S.fx.cs[1]}}
   if(c)showCard(c,p);
   else info.classList.remove("on");
 });

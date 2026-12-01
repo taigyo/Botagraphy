@@ -104,7 +104,7 @@ function loop(){if(!TUT.on)return;TUT.raf=requestAnimationFrame(loop);const E=TU
   const x=c.x,y=c.y,w=c.w,h=c.h,B=E.bl;
   B[0].style.cssText=`left:0;top:0;width:100vw;height:${px(Math.max(0,y))}`;B[1].style.cssText=`left:0;top:${px(y+h)};width:100vw;height:${px(Math.max(0,H-y-h))}`;
   B[2].style.cssText=`left:0;top:${px(y)};width:${px(Math.max(0,x))};height:${px(h)}`;B[3].style.cssText=`left:${px(x+w)};top:${px(y)};width:${px(Math.max(0,W-x-w))};height:${px(h)}`;
-  B[4].style.cssText=`left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};display:${m==="click"?"none":"block"}`;
+  B[4].style.cssText=`left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};display:${m==="click"||m==="talk"?"none":"block"}`;
   /* 指：クリックは穴の下で上下／ドラッグはカード→マスをなぞる */
   const f=TUT.fgp;let fx=0,fy=0,show=false;
   if(m==="click"&&r){show=true;if(f){const a=rectOf(f.a),b=rectOf(f.b);if(!f.idle()||!a||!b)show=false;else{const t=(performance.now()%1900)/1900,e=t<.15?0:t>.85?1:(t-.15)/.7,s=e*e*(3-2*e);fx=a.x+a.w/2+(b.x+b.w/2-a.x-a.w/2)*s;fy=a.y+a.h/2+(b.y+b.h/2-a.y-a.h/2)*s+10}}else{fx=c.x+c.w/2;fy=c.y+c.h-6;if(fy>H-70){fy=c.y+6;E.fg.classList.add("up")}else E.fg.classList.remove("up")}}
@@ -149,7 +149,8 @@ async function sCards(){
   const card=()=>document.querySelector('#dkg .dkc[data-n="たんぽぽ"]');const c0=card();if(c0)c0.scrollIntoView({block:"center",behavior:"instant"});await tsleep(250);
   await click(card,"それじゃあ「たんぽぽ」をクリックして、くわしく見てみよう！");
   await until(()=>$("dkdt").classList.contains("on"));await tsleep(900);
-  await say("これがカードの詳細。「コスト」はカードを置くのに必要なマナ、「パワー」はカードの強さだよ。効果もここで確認できるんだ。",{tg:"#dkdt .rd-sheet"});
+  await say("これが「たんぽぽ」のカード。植物のイラストが描かれた、1枚のカードだよ。",{tg:"#dkdt .dcard",pad:14,ex:"smile"});
+  await say("右側では、「コスト」はカードを置くのに必要なマナ、「パワー」はカードの強さだよ。効果もここで確認できるんだ。",{tg:"#dkdt .rd-sheet"});
   await click("#dkdt .rd-gr","カードは「成長」させることができるよ！「成長」ボタンを押してみよう！",{ex:"smile"})}
 /* ③ 成長（コイン100枚 → たんぽぽLv10 → 固有エフェクト装着） */
 async function sGrow(){
@@ -172,7 +173,9 @@ async function sGrow(){
   const row='#cust .crow[data-id="tanpopo_fluff"]';await until(()=>q1(row));q1(row).scrollIntoView({block:"nearest",behavior:"instant"});await tsleep(250);
   await click(row,"もらったエフェクトは、クリックで装着できるよ。「たんぽぽの綿毛」を選んでみよう！",{ex:"smile"});
   await until(()=>gst("たんぽぽ").eq.includes("tanpopo_fluff"));await tsleep(500);
-  await say("装着中のエフェクトは、カードの下に表示されるよ。手札やバトルの盤面でも、ふわふわ綿毛が舞うんだ♪",{tg:"#cust .rg-dock",ex:"smile"});
+  await tsleep(600);
+  await say("見て！「たんぽぽ」に、ふわふわ綿毛のエフェクトがついたよ♪",{tg:"#cust .rg-stage .dcard,#cust .rg-stage .dkw",pad:16,ex:"wow"});
+  await say("装着中のエフェクトは、カードの下に表示されるよ。手札やバトルの盤面でも、綿毛が舞うんだ。",{tg:"#cust .rg-dock",ex:"smile"});
   await click('#cust [data-c="close"]',"「戻る」を押して、もとの画面に戻ろう！")}
 /* レベルアップ演出を見せて、OKを押してもらう */
 async function tutLevelPop(text,uniq){await until(()=>GRES.classList.contains("on"));
@@ -223,7 +226,7 @@ const cellQ=i=>`#board [data-i="${i}"]`,freeMode=()=>setStep({mode:"free",hide:t
 const BH={
   turnready(){if(TUT.turnBusy)return;TUT.turnBusy=1;(async()=>{try{const s0=S;if(S.turn===1)await tutT1();else if(S.turn===2)await tutT2();else if(S.turn===3&&S===s0)await tutT3()}catch(e){if(e!==TUT_ABORT)console.error(e)}TUT.turnBusy=0})()},
   async reveal(){if(TUT.seen.reveal)return;TUT.seen.reveal=1;await say("カードを置いたら、お互いのカードが「同時」にオープンされるよ！",{tg:"#board",ex:"wow"});freeMode()},
-  async clash(d){if(TUT.seen.clash)return;TUT.seen.clash=1;await say(["同じマスに置いてしまうと「衝突」！パワーが高い方のカードが残るよ。","負けたカードは手札に戻って、マナも返ってくる。パワーが同じなら、どちらも消えちゃうんだ。"],{tg:cellQ(d.cell),ex:"wow"});freeMode()},
+  async clash(d){if(TUT.seen.clash)return;TUT.seen.clash=1;await say(["同じマスに置いてしまうと「衝突」！パワーが高い方のカードが残るよ。","負けたカードは盤面から消えて、使ったマナは返ってくるよ。パワーが同じなら、どちらも消えちゃうんだ。"],{tg:cellQ(d.cell),ex:"wow"});freeMode()},
   async fx(d){if(TUT.seen.fx)return;TUT.seen.fx=1;const w=d.b.o===0?"あなた":"相手";await say([""+w+"の「"+d.b.card.n+"」の効果が発動したよ！","効果には、置いたときに発動するものや、ターンの終わりに発動するものなど、いろいろあるんだ。くわしくはカードの詳細を見てね。"],{tg:cellQ(d.i),ex:"smile"});freeMode()},
   async judge(){if(TUT.seen.judge)return;TUT.seen.judge=1;await say(["ターンの最後は「エリア判定」。エリアごとにパワーの合計を比べて、大きい方がそのエリアの勝ち！","勝ったエリアが多い方が、1点もらえるよ。"],{tg:"#board",ex:"smile"});freeMode()},
   async point(d){if(TUT.seen.point)return;TUT.seen.point=1;await say(d.who===0?"1点ゲット！ポイントは、この五角形のゲージにたまっていくよ。":"相手に1点入ったよ。ポイントは、この五角形のゲージにたまっていくんだ。",{tg:d.who===0?"#gl":"#gr",ex:d.who===0?"smile":"think"});freeMode()},
@@ -237,7 +240,7 @@ async function tutT1(){
   await say("ここが盤面。6×6のマスが、4つの「エリア」に分かれているよ。",{tg:"#board"});
   await say("各エリアの角にある数字が、そのエリアにあるカードのパワーの合計。左があなた、右が相手だよ。",{tg:"#cn .cb"});
   await say(["エリアを多く取ったターンは、1点もらえるよ。この五角形がポイントで、先にためきった方が勝ち！","本当は5点先取だけど、今回はお試しの"+TUTC.win+"点でOK！"],{tg:"#gl"});
-  await say("下にあるのが手札。左上の数字が「コスト」、右下の数字が「パワー」だよ。",{tg:"#hand"});
+  await say("下にあるのが手札。左上の数字が「コスト」、右下の数字が「パワー」だよ。",{tg:()=>[...document.querySelectorAll("#hand [data-h]")],pad:18});
   await say("左下のしずくは「マナ」。カードを置くには、コスト分のマナを使うよ。マナはターンごとに増えていくんだ。",{tg:"#drop"});
   const k=tutCard("たんぽぽ");if(k<0){await click("#go","置けるカードがないときは、そのまま「Confirm」！",{after:"free"});return}
   const cell=tutCell([14,13,8,7,15]),nm=S.hand[0][k].n;
