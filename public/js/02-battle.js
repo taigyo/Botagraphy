@@ -2,6 +2,8 @@ const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),sleep=m
 const dr=o=>{const c=S.deck[o].pop();if(c&&S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else if(c&&o===0)setTimeout(()=>vanish2(c),600)};
 const ar=i=>(i>=18?2:0)+(i%6>=3?1:0);
 let S;
+/* チュートリアル（13-tutorial.js）への通知。チュートリアルが無い間は何もしない。待たせたいとき（await tutEv）は、説明が終わるまで進行が止まる */
+const tutEv=(n,d)=>typeof TUTH==="function"?TUTH(n,d):undefined;
 /* ---- ゲームログ：公開された出来事だけを S.lg に積む（表示は 12-battle-ui.js） ---- */
 const OWN=o=>o===0?"あなた":OPN(),cellN=i=>`${AN[ar(i)]}エリア・${(i/6|0)+1}行${i%6+1}列`;let RMW="";
 const LG=(k,o,h)=>{if(!S)return;(S.lg||(S.lg=[])).push({t:S.turn,k,o,h:esc(h)});if(typeof lgLive==="function")lgLive()};
@@ -24,7 +26,7 @@ function init(){$("pp").classList.remove("on");$("sres").classList.remove("on");
 async function next(){
   const s0=S;S.busy=true;S.turn++;LG("turn",-1,"");banner(S.turn);const g=S.turn>=4?3:2;S.mana[0]+=g+S.nm[0];S.mana[1]+=g+S.nm[1];S.nm=[0,0];
   if(S.turn>1){render();await sleep(1400);if(S!==s0)return;await sweep();if(S!==s0)return;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");S.ini^=1;dr(0);dr(1)}
-  S.st=[];S.sel=null;S.busy=false;if(NET.on)NET.t0=Date.now();render();
+  S.st=[];S.sel=null;S.busy=false;if(NET.on)NET.t0=Date.now();render();tutEv("turnready");
 }
 const left=()=>S.mana[0]-S.st.reduce((a,s)=>a+s.card.c,0);
 function sums(){const s=[[0,0],[0,0],[0,0],[0,0]];S.board.forEach((b,i)=>{if(b)s[ar(i)][b.o]+=pw(b,i)});return s}
@@ -131,10 +133,10 @@ const fire=async(b,i,f)=>{
   const T0=T.map(j=>S.board[j]),hl=k=>T.forEach((j,n)=>{if(S.board[j]!==T0[n])return;const el=document.querySelector(`#board [data-i="${j}"]`);if(el)el.classList.add(k==="dn"?"dn":"up")});
   if(f.steps){
     for(const st of f.steps){let r;
-      if(st.s){S.fx={cell:i,k:"clash",c:cc(st.s,st.k),txt:st.s};render();await sleep(1000)}
+      if(st.s){S.fx={cell:i,k:"clash",c:cc(st.s,st.k),txt:st.s};render();await sleep(1000);await tutEv("fx",{b,i,f})}
       r=await st.run(b,i,T);await mq();S.fx=null;render();if(st.hl)hl(st.k);await sleep(st.hl?800:300);if(r===false)break}
     await sleep(300);await sweep();await drainQ();return}
-  S.fx={cell:i,k:"clash",c:cc(f.s,f.k),txt:f.s};render();await sleep(1100);
+  S.fx={cell:i,k:"clash",c:cc(f.s,f.k),txt:f.s};render();await sleep(1100);await tutEv("fx",{b,i,f});
   await f.run(b,i,T,hv);await mq();S.fx=null;render();hl(f.k);await sleep(900);await sweep();await drainQ()};
 const onPlace=async cell=>{S.pd=(S.pd||0)+1;try{
   const nb=S.board[cell];if(!nb)return;
@@ -147,7 +149,7 @@ async function commit(){
   S.busy=true;S.mg=[0,0];S.ppl=[];render();
   const all=[...S.st.map(s=>({...s,o:0})),...(NET.on?await netPlans():cpu()).map(s=>({...s,o:1}))];
   S.st=[];S.oPend=all.filter(s=>s.o===1).length;if(NET.on)NET.pr=mul(NET.seed^Math.imul(S.turn+1,0x9E3779B1));all.forEach(s=>{S.mana[s.o]-=s.card.c;S.hide.add(s.cell)});S.ppl=all.filter(s=>s.cell>=0).map(s=>[s.cell,s.o]);
-  S.stk=[all.filter(s=>s.o===0),[]];render();await battle();const th=all.filter(s=>s.o===1);for(let k=0;k<th.length;k++){S.stk=[S.stk[0],th.slice(0,k+1)];render();const e=document.querySelector('#sk1 [data-n="'+k+'"]');if(e)e.animate(SKIN,{duration:620,easing:"cubic-bezier(.2,.85,.25,1)"});await sleep(380)}await sleep(450);
+  S.stk=[all.filter(s=>s.o===0),[]];render();await battle();const th=all.filter(s=>s.o===1);for(let k=0;k<th.length;k++){S.stk=[S.stk[0],th.slice(0,k+1)];render();const e=document.querySelector('#sk1 [data-n="'+k+'"]');if(e)e.animate(SKIN,{duration:620,easing:"cubic-bezier(.2,.85,.25,1)"});await sleep(380)}await sleep(450);await tutEv("reveal");
   const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){S.stk=S.stk.map(L=>L.filter(x=>x!==s));if(s.o===1){S.oPend--;render()}await useAct(s)}
   const cs=[...new Set(all.filter(s=>s.cell>=0).map(s=>s.cell))].sort((a,b)=>a-b);S.pend=new Set(cs);S.q=[];S.pl={};all.forEach(s=>{if(s.cell>=0)(S.pl[s.cell]=S.pl[s.cell]||[]).push(s.o)});
   for(const cell of cs){S.pend.delete(cell);delete S.pl[cell];const oc=S.board[cell];S.board[cell]=null;const cp=s=>s.b?pw(s.b,cell):s.card.p;
@@ -156,7 +158,7 @@ async function commit(){
     if(l.length>1){
       const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
       l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});
-      const ta=`${a.card.e}${cp(a)}⚔${b.card.e}${cp(b)}`;S.eff=1;S.fx={cell,k:"clash",c:"clash",txt:ta};render();showCard(a.card,cp(a),1);await sleep(1100);showCard(b.card,cp(b),1);await sleep(1100);S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち"};render();await sleep(1300)}
+      const ta=`${a.card.e}${cp(a)}⚔${b.card.e}${cp(b)}`;S.eff=1;S.fx={cell,k:"clash",c:"clash",txt:ta};render();showCard(a.card,cp(a),1);await sleep(1100);showCard(b.card,cp(b),1);await sleep(1100);S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち"};render();await sleep(1300);await tutEv("clash",{cell,win:win?win.o:-1})}
     const gone=l.filter(s=>s!==win).map(s=>s.card.e).join("");
     S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
     S.fx={cell,k:"drop",gone};render();await sleep(win?1500:1350);
@@ -165,17 +167,17 @@ async function commit(){
   const sm=sums(),w=wins();
   for(let i=0;i<4;i++){S.jq[i]={t:`${sm[i][0]}–${sm[i][1]}`,w:w[i],n:true};render();areaAt(i,w[i]);await sleep(750)}
   const c0=w.filter(x=>x===0).length,c1=w.filter(x=>x===1).length;
-  await sleep(300);
+  await sleep(300);await tutEv("judge",{sm,w,c0,c1});
   let msg="引き分けのターン（得点なし）";
   if(c0>c1){S.pts[0]++;S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]++;S.pop=1;msg=OPN()+"が1点"}
-  lgArea(sm,w);LG("pt",c0>c1?0:c1>c0?1:-1,c0===c1?"引き分けのターン（得点なし）":`エリア ${c0}–${c1} で1点獲得（得点 ${S.pts[0]}–${S.pts[1]}）`);S.log=`エリア ${c0} – ${c1}：${msg}`;if(c0!==c1){flyPt(c0>c1?0:1);await sleep(1250)}render();await sleep(900);
+  lgArea(sm,w);LG("pt",c0>c1?0:c1>c0?1:-1,c0===c1?"引き分けのターン（得点なし）":`エリア ${c0}–${c1} で1点獲得（得点 ${S.pts[0]}–${S.pts[1]}）`);S.log=`エリア ${c0} – ${c1}：${msg}`;if(c0!==c1){flyPt(c0>c1?0:1);await sleep(1250)}render();await sleep(900);if(c0!==c1)await tutEv("point",{who:c0>c1?0:1});
   const over=S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max;
   if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
   S.jq=[];if(NET.on)netSum(over);
   if(over){
     const t=sm.reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
     let r="引き分け";for(const[x,y]of[S.pts,[c0,c1],t]){if(x!==y){r=x>y?"あなたの勝ち":"CPUの勝ち";break}}
-    LG("end",-1,"対戦終了："+r.replace("CPU",OPN()));S.over=true;S.res=r;S.busy=false;render();finale(r);if(BM.st)stageEnd(r);
+    LG("end",-1,"対戦終了："+r.replace("CPU",OPN()));S.over=true;S.res=r;S.busy=false;render();finale(r);if(BM.st)stageEnd(r);await tutEv("end",{r});
   }else{S.busy=false;next()}
 }
 function jig(big){const el=document.querySelector(".dp");if(!big&&el._a&&el._a.playState==="running")return;
