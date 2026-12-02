@@ -45,14 +45,16 @@ function psOpen(){$("home").classList.remove("on");PSP="";
  <div class="psm"><div class="pcard"><div class="pcbg"></div>
   <button class="pcI" data-p="ic" title="アイコンを変える"><i class="pcav"></i></button>
   <div class="pcM"><button class="pcN" data-p="nm" title="名前を変える"><b></b></button><input class="pcNi" id="psnm" maxlength="12" autocomplete="off" placeholder="プレイヤー"><button class="pcT" data-p="tt" title="二つ名を変える"><span></span></button></div>
-  <button class="pcC" data-p="ch" title="キャラクターを変える">${chLayers(PROF.ch)}</button>
+  <button class="pcC" data-p="ch" title="キャラクターを変える"><i class="chf" style="background-image:url(${chImg(PROF.ch)})"></i></button>
   <div class="ppop"></div></div>
   <p class="pshint">アイコン・名前・二つ名・キャラクターをクリックして変えられます。アイコンと二つ名はショップで増えます。</p></div>`;
  CHR.forEach(c=>chLoad(c.k));PS.classList.add("on");psSync()}
 function psSync(){const av=PS.querySelector(".pcav");if(!av)return;av.style.cssText=avStyle(PROF.icon);av.textContent=avTxt(PROF.icon);av.classList.toggle("e",PROF.icon.startsWith("e:"));
  PS.querySelector(".pcN b").textContent=PROF.name;const t=PS.querySelector(".pcT span");t.textContent=PROF.title||"二つ名なし";t.classList.toggle("none",!PROF.title);
- const fs=PS.querySelectorAll(".pcC .chf"),u="url("+chImg(PROF.ch)+")",w="url("+chImg(PROF.ch,"win")+")";if(fs[0]&&fs[0].style.backgroundImage!==u){fs[0].style.backgroundImage=u;fs[1].style.backgroundImage=w}
+ const cf=PS.querySelector(".pcC .chf"),u="url("+chImg(PROF.ch)+")";if(cf&&cf.style.backgroundImage!==u)cf.style.backgroundImage=u
  PS.querySelectorAll(".ppop [data-ic]").forEach(b=>b.classList.toggle("on",b.dataset.ic===PROF.icon));PS.querySelectorAll(".ppop [data-ep]").forEach(b=>b.classList.toggle("on",b.dataset.ep===PROF.title));PS.querySelectorAll(".ppop [data-ch]").forEach(b=>b.classList.toggle("on",b.dataset.ch===PROF.ch))}
+/* クリックの演出：大きさだけを変える（透明度は触らない＝一瞬消えない） */
+function psClk(b,c){c=c||"clk";b.classList.remove("clk","chg");void b.offsetWidth;b.classList.add(c)}
 function psClose(){PSP="";PS.classList.remove("po");const pp=PS.querySelector(".ppop");if(pp)pp.classList.remove("on");PS.querySelectorAll(".pcI,.pcT,.pcC").forEach(b=>b.classList.remove("open"))}
 /* 一覧を開く。選べるものが他に無ければ何も出さない */
 function psList(k){const pp=PS.querySelector(".ppop");if(!pp)return;if(PSP===k){psClose();return}
@@ -67,8 +69,8 @@ function psName(on){const b=PS.querySelector(".pcN"),i=PS.querySelector(".pcNi")
 PS.onclick=e=>{const b=e.target.closest("button");
  if(!b){if(!e.target.closest(".ppop"))psClose();return}
  if(b.id==="psbk"){PS.classList.remove("on");psClose();homeOpen();return}
- if(b.dataset.p){pop(b);if(b.dataset.p==="nm")psName(true);else psList(b.dataset.p);return}
- if(b.dataset.ch){if(b.dataset.ch!==PROF.ch){PROF.ch=b.dataset.ch;profSave();psSync();const f=PS.querySelector(".pcC");f.classList.remove("chg");void f.offsetWidth;f.classList.add("chg")}psClose();return}
+ if(b.dataset.p){psClk(b);if(b.dataset.p==="nm")psName(true);else psList(b.dataset.p);return}
+ if(b.dataset.ch){if(b.dataset.ch!==PROF.ch){PROF.ch=b.dataset.ch;profSave();psSync();psClk(PS.querySelector(".pcC"),"chg")}psClose();return}
  if(b.dataset.ic){PROF.icon=b.dataset.ic;profSave();profShow();psSync();psClose();return}
  if(b.dataset.ep!==undefined){PROF.title=b.dataset.ep;profSave();profShow();psSync();psClose()}};
 PS.addEventListener("input",e=>{if(e.target.id==="psnm"){PROF.name=e.target.value.trim().slice(0,12)||"プレイヤー";PNAME=PROF.name;profSave();profShow()}});

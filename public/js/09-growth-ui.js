@@ -56,3 +56,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-gr]"
 window.BG={add:n=>{COIN+=n|0;coinSave()},reset:()=>{GR={items:0,cards:{}};gsave()},get:()=>GR};
 init();
 homeOpen();
+
+/* 背景の波（.waves の drift）は画面ごとに別の要素。切り替えるたびに頭から再生されないよう、全部を同じ時計（startTime=0）に揃える。
+   画面が出る／作り直される瞬間（class・子要素の変化）に、その画面の波だけ揃える（描画前に実行されるので途切れない） */
+(()=>{const wv=t=>{const w=t&&t.firstElementChild;return w&&w.classList&&w.classList.contains("waves")?w:null};
+ const sync=w=>w.getAnimations({subtree:true}).forEach(a=>{if(a.animationName==="drift"&&a.startTime!==0)a.startTime=0});
+ new MutationObserver(ms=>{const seen=new Set;for(const m of ms){const t=m.target,w=wv(t);if(w&&!seen.has(w)){seen.add(w);sync(w)}}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});
+ document.querySelectorAll(".waves").forEach(sync)})();
+
