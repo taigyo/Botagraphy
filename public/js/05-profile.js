@@ -33,24 +33,48 @@ function bsFlip(v,instant){bsFl=v;const a=$("bsc1"),b=$("bsc2");a.classList.togg
 function bsetOpen(){$("home").classList.remove("on");$("bset").classList.add("on");bsFlip(false,true)}
 function bsetClose(){$("bset").classList.remove("on");homeOpen()}
 
-/* ---- 設定画面：アイコン（絵文字／カードのイラスト）・名前・称号 ---- */
+/* ---- 設定画面：名刺カード。左から アイコン／名前（下に二つ名）／キャラクター。
+   アイコン・二つ名・キャラはクリックで「所持している一覧」を出す（他に持っていなければ出さない）。名前はクリックで入力欄（フォーカスが外れると戻る） ---- */
 const PS=document.createElement("div");PS.id="pset";document.body.append(PS);
-function psOpen(){$("home").classList.remove("on");PS.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><button id="psbk" class="bsb">← 戻る</button><h2>設定</h2><span></span></header><div class="psb">
- <div class="pssec"><div class="pprev"><div class="av"></div><div class="tx"><b></b><span></span></div></div></div>
- <div class="pssec"><h3>キャラクター</h3><div class="pchs"><div class="pchbig"><i class="chf"></i><b></b></div><div class="pchl">${CHR.map(c=>`<button class="pch" data-ch="${c.k}" title="${c.n}"><i class="chf" style="background-image:url(${chImg(c.k)})"></i><i class="chf w" style="background-image:url(${chImg(c.k,"win")})"></i><span>${c.n}</span></button>`).join("")}</div></div></div>
- <div class="pssec"><h3>アイコン</h3><div class="picons">${ICON_E.filter(e=>ICO.includes("e:"+e)).map(e=>`<button class="pic e" data-ic="e:${e}">${e}</button>`).join("")}${Object.keys(ART_N).filter(k=>ICO.includes("c:"+k)).map(k=>`<button class="pic" data-ic="c:${k}" title="${esc(ART_N[k])}" style="background:var(--i-${k}) center/cover no-repeat"></button>`).join("")}</div></div>
- <div class="pssec"><h3>名前</h3><input id="psnm" maxlength="12" autocomplete="off" placeholder="プレイヤー"></div>
- <div class="pssec"><h3>二つ名</h3><div class="pepis"><button class="pep" data-ep="">なし</button>${EPI.filter(t=>TTO.includes(t)).map(t=>`<button class="pep" data-ep="${esc(t)}">${esc(t)}</button>`).join("")}</div></div><p class="pshint">アイコンと二つ名は、ショップで手に入れると増えます。</p></div>`;
- $("psnm").value=PROF.name;CHR.forEach(c=>chLoad(c.k));PS.classList.add("on");psSync()}
-function psSync(){const cb=PS.querySelector(".pchbig .chf");if(cb){const u="url("+chImg(PROF.ch)+")";if(cb.style.backgroundImage!==u)cb.style.backgroundImage=u;PS.querySelector(".pchbig b").textContent=chName(PROF.ch);PS.querySelectorAll(".pch").forEach(b=>b.classList.toggle("on",b.dataset.ch===PROF.ch))}
- const p=PS.querySelector(".pprev .av");p.style.cssText=avStyle(PROF.icon);p.textContent=avTxt(PROF.icon);p.classList.toggle("e",PROF.icon.startsWith("e:"));
- PS.querySelector(".pprev .tx b").textContent=PROF.name;const t=PS.querySelector(".pprev .tx span");t.textContent=PROF.title||"二つ名なし";t.classList.toggle("none",!PROF.title);
- PS.querySelectorAll(".pic").forEach(b=>b.classList.toggle("on",b.dataset.ic===PROF.icon));PS.querySelectorAll(".pep").forEach(b=>b.classList.toggle("on",b.dataset.ep===PROF.title))}
-PS.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="psbk"){PS.classList.remove("on");homeOpen();return}
- if(b.dataset.ch){if(b.dataset.ch!==PROF.ch){PROF.ch=b.dataset.ch;profSave();psSync();const f=PS.querySelector(".pchbig .chf");f.classList.remove("chg");void f.offsetWidth;f.classList.add("chg")}pop(b);return}
- if(b.dataset.ic){PROF.icon=b.dataset.ic;profSave();profShow();psSync()}else if(b.dataset.ep!==undefined){PROF.title=b.dataset.ep;profSave();profShow();psSync()}};
-PS.addEventListener("input",e=>{if(e.target.id==="psnm"){PROF.name=e.target.value.trim().slice(0,12)||"プレイヤー";PNAME=PROF.name;profSave();profShow();psSync()}});
-PS.addEventListener("change",e=>{if(e.target.id==="psnm")e.target.value=PROF.name});
+const icOwned=()=>[...ICON_E.map(e=>"e:"+e),...Object.keys(ART_N).map(k=>"c:"+k)].filter(i=>ICO.includes(i)),
+ ttOwned=()=>EPI.filter(t=>TTO.includes(t)),chOwned=()=>CHR/* キャラは今は全員所持。入手方法が増えたらここで絞る */;
+let PSP="";/* いま開いている一覧：ic／tt／ch */
+const chLayers=k=>`<i class="chf" style="background-image:url(${chImg(k)})"></i><i class="chf w" style="background-image:url(${chImg(k,"win")})"></i>`;
+function psOpen(){$("home").classList.remove("on");PSP="";
+ PS.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><button id="psbk" class="bsb">← 戻る</button><h2>設定</h2><span></span></header>
+ <div class="psm"><div class="pcard"><div class="pcbg"></div>
+  <button class="pcI" data-p="ic" title="アイコンを変える"><i class="pcav"></i></button>
+  <div class="pcM"><button class="pcN" data-p="nm" title="名前を変える"><b></b></button><input class="pcNi" id="psnm" maxlength="12" autocomplete="off" placeholder="プレイヤー"><button class="pcT" data-p="tt" title="二つ名を変える"><span></span></button></div>
+  <button class="pcC" data-p="ch" title="キャラクターを変える">${chLayers(PROF.ch)}</button>
+  <div class="ppop"></div></div>
+  <p class="pshint">アイコン・名前・二つ名・キャラクターをクリックして変えられます。アイコンと二つ名はショップで増えます。</p></div>`;
+ CHR.forEach(c=>chLoad(c.k));PS.classList.add("on");psSync()}
+function psSync(){const av=PS.querySelector(".pcav");if(!av)return;av.style.cssText=avStyle(PROF.icon);av.textContent=avTxt(PROF.icon);av.classList.toggle("e",PROF.icon.startsWith("e:"));
+ PS.querySelector(".pcN b").textContent=PROF.name;const t=PS.querySelector(".pcT span");t.textContent=PROF.title||"二つ名なし";t.classList.toggle("none",!PROF.title);
+ const fs=PS.querySelectorAll(".pcC .chf"),u="url("+chImg(PROF.ch)+")",w="url("+chImg(PROF.ch,"win")+")";if(fs[0]&&fs[0].style.backgroundImage!==u){fs[0].style.backgroundImage=u;fs[1].style.backgroundImage=w}
+ PS.querySelectorAll(".ppop [data-ic]").forEach(b=>b.classList.toggle("on",b.dataset.ic===PROF.icon));PS.querySelectorAll(".ppop [data-ep]").forEach(b=>b.classList.toggle("on",b.dataset.ep===PROF.title));PS.querySelectorAll(".ppop [data-ch]").forEach(b=>b.classList.toggle("on",b.dataset.ch===PROF.ch))}
+function psClose(){PSP="";PS.classList.remove("po");const pp=PS.querySelector(".ppop");if(pp)pp.classList.remove("on");PS.querySelectorAll(".pcI,.pcT,.pcC").forEach(b=>b.classList.remove("open"))}
+/* 一覧を開く。選べるものが他に無ければ何も出さない */
+function psList(k){const pp=PS.querySelector(".ppop");if(!pp)return;if(PSP===k){psClose();return}
+ const n={ic:icOwned().length,tt:ttOwned().length+1,ch:chOwned().length}[k];if(n<=1){psClose();return}
+ PSP=k;PS.classList.add("po");pp.className="ppop k-"+k;
+ pp.innerHTML=k==="ic"?`<h3>アイコン</h3><div class="ppg">${icOwned().map(i=>i.startsWith("e:")?`<button class="ppi e" data-ic="${i}">${i.slice(2)}</button>`:`<button class="ppi" data-ic="${i}" title="${esc(ART_N[i.slice(2)])}" style="background:var(--i-${i.slice(2)}) center/cover no-repeat"></button>`).join("")}</div>`
+  :k==="tt"?`<h3>二つ名</h3><div class="ppt"><button data-ep="">なし</button>${ttOwned().map(t=>`<button data-ep="${esc(t)}">${esc(t)}</button>`).join("")}</div>`
+  :`<h3>キャラクター</h3><div class="ppcs">${chOwned().map(c=>`<button class="ppc" data-ch="${c.k}">${chLayers(c.k)}<span>${c.n}</span></button>`).join("")}</div>`;
+ PS.querySelectorAll(".pcI,.pcT,.pcC").forEach(b=>b.classList.toggle("open",b.dataset.p===k));
+ psSync();void pp.offsetWidth;pp.classList.add("on")}
+function psName(on){const b=PS.querySelector(".pcN"),i=PS.querySelector(".pcNi");if(!b||!i)return;if(on){psClose();b.style.display="none";i.style.display="block";i.value=PROF.name;i.focus();i.select()}else{i.style.display="none";b.style.display="";PS.querySelector(".pcN b").textContent=PROF.name}}
+PS.onclick=e=>{const b=e.target.closest("button");
+ if(!b){if(!e.target.closest(".ppop"))psClose();return}
+ if(b.id==="psbk"){PS.classList.remove("on");psClose();homeOpen();return}
+ if(b.dataset.p){pop(b);if(b.dataset.p==="nm")psName(true);else psList(b.dataset.p);return}
+ if(b.dataset.ch){if(b.dataset.ch!==PROF.ch){PROF.ch=b.dataset.ch;profSave();psSync();const f=PS.querySelector(".pcC");f.classList.remove("chg");void f.offsetWidth;f.classList.add("chg")}psClose();return}
+ if(b.dataset.ic){PROF.icon=b.dataset.ic;profSave();profShow();psSync();psClose();return}
+ if(b.dataset.ep!==undefined){PROF.title=b.dataset.ep;profSave();profShow();psSync();psClose()}};
+PS.addEventListener("input",e=>{if(e.target.id==="psnm"){PROF.name=e.target.value.trim().slice(0,12)||"プレイヤー";PNAME=PROF.name;profSave();profShow()}});
+PS.addEventListener("focusout",e=>{if(e.target.id==="psnm")psName(false)});
+PS.addEventListener("keydown",e=>{if(e.target.id==="psnm"&&(e.key==="Enter"||e.key==="Escape")){e.stopPropagation();e.target.blur()}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&PS.classList.contains("on")&&PSP)psClose()});
 $("hpset").onclick=psOpen;profShow();coinShow();
 
 function soloStart(){NET.on=false;document.body.classList.remove("net");$("bset").classList.remove("on");$("bmat").classList.remove("on");$("home").classList.remove("on");started=true;init()}
