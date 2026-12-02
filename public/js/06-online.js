@@ -55,7 +55,7 @@ function netReconnect(){
   const go=()=>{if(!NET.on||ON.bye||NET.dead){NET.rc=0;return}if(++n>40){NET.rc=0;netBanner("接続できません。ホームに戻ってください。");return}
     netBanner("再接続中…");
     const w=wsOpen("/ws/room/"+ON.room,onRoomMsg,()=>{if(ON.ws===w&&!ON.bye)setTimeout(go,2000)});ON.ws=w;
-    w.onopen=()=>{NET.rc=0;netBanner("");w.send(JSON.stringify({t:"hello",pid:PID,name:PNAME,icon:PROF.icon,title:PROF.title,bk:deckBk(ON.dk),deck:deckLabel(),ack:NET.ack}));NET.sent.forEach(netFlush)};
+    w.onopen=()=>{NET.rc=0;netBanner("");w.send(JSON.stringify({t:"hello",pid:PID,name:PNAME,icon:PROF.icon,title:PROF.title,ch:PROF.ch,bk:deckBk(ON.dk),deck:deckLabel(),ack:NET.ack}));NET.sent.forEach(netFlush)};
   };go();
 }
 

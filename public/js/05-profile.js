@@ -3,8 +3,12 @@ const NMK="bota_name",PID=sessionStorage.getItem("bota_pid")||(()=>{const v=Math
 
 /* ---- プロフィール（アイコン・名前・称号）とボタコイン。どちらもlocalStorageに保存 ---- */
 const PROF_K="bota_prof_v1",EPI=["芽吹きの園丁","深緑の守り人","花嵐の使者","朝露の詩人","巨木の継承者","緑陰の放浪者","開花の導き手","常緑の覇者","根源に触れし者","千花の歌い手"],ICON_E=["🌱","🌸","🌻","🍀","🌳","🍁","🌷","🍄","🪻","🌿"],ART_N=Object.fromEntries(Object.entries(ART).map(([n,k])=>[k,n]));
+/* キャラクター：5人×表情3（img/ch-キー.webp／-win／-lose）。絵はみんな右向き＝左側の自分はそのまま、右側の相手は左右反転して向かい合う */
+const CHR=[{k:"kp",n:"クプ"},{k:"br",n:"バロク"},{k:"fl",n:"フルーリ"},{k:"hd",n:"ヘデラ"},{k:"mj",n:"ムージュ"}],CHR_DEF="kp",chOk=k=>typeof k==="string"&&CHR.some(c=>c.k===k),
+ chImg=(k,ex)=>"img/ch-"+(chOk(k)?k:CHR_DEF)+(ex==="win"||ex==="lose"?"-"+ex:"")+".webp",chName=k=>(CHR.find(c=>c.k===k)||CHR[0]).n,
+ chLoad=k=>["","win","lose"].forEach(x=>{const i=new Image();i.src=chImg(k,x)});
 let PROF=(()=>{let j={};try{j=JSON.parse(localStorage.getItem(PROF_K)||"{}")||{}}catch{}const old=(localStorage.getItem(NMK)||"").slice(0,12),ok=/^(c:(\w\w)|e:.+)$/.exec(j.icon||"");
- return{icon:ok&&(ok[2]?!!ART_N[ok[2]]:true)?j.icon:"e:🌱",name:(typeof j.name==="string"?j.name:old).trim().slice(0,12)||"プレイヤー",title:EPI.includes(j.title)?j.title:""}})();
+ return{icon:ok&&(ok[2]?!!ART_N[ok[2]]:true)?j.icon:"e:🌱",name:(typeof j.name==="string"?j.name:old).trim().slice(0,12)||"プレイヤー",title:EPI.includes(j.title)?j.title:"",ch:chOk(j.ch)?j.ch:CHR_DEF}})();
 const profSave=()=>{try{localStorage.setItem(PROF_K,JSON.stringify(PROF));localStorage.setItem(NMK,PROF.name)}catch{}};
 /* いま使っているアイコン・二つ名は所持扱い（ショップ制になる前から使っていた人のため） */
 if(!ICO.includes(PROF.icon)){ICO.push(PROF.icon);icoSave()}if(PROF.title&&!TTO.includes(PROF.title)){TTO.push(PROF.title);ttoSave()}
@@ -33,14 +37,17 @@ function bsetClose(){$("bset").classList.remove("on");homeOpen()}
 const PS=document.createElement("div");PS.id="pset";document.body.append(PS);
 function psOpen(){$("home").classList.remove("on");PS.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><button id="psbk" class="bsb">← 戻る</button><h2>設定</h2><span></span></header><div class="psb">
  <div class="pssec"><div class="pprev"><div class="av"></div><div class="tx"><b></b><span></span></div></div></div>
+ <div class="pssec"><h3>キャラクター</h3><div class="pchs"><div class="pchbig"><i class="chf"></i><b></b></div><div class="pchl">${CHR.map(c=>`<button class="pch" data-ch="${c.k}" title="${c.n}"><i class="chf" style="background-image:url(${chImg(c.k)})"></i><i class="chf w" style="background-image:url(${chImg(c.k,"win")})"></i><span>${c.n}</span></button>`).join("")}</div></div></div>
  <div class="pssec"><h3>アイコン</h3><div class="picons">${ICON_E.filter(e=>ICO.includes("e:"+e)).map(e=>`<button class="pic e" data-ic="e:${e}">${e}</button>`).join("")}${Object.keys(ART_N).filter(k=>ICO.includes("c:"+k)).map(k=>`<button class="pic" data-ic="c:${k}" title="${esc(ART_N[k])}" style="background:var(--i-${k}) center/cover no-repeat"></button>`).join("")}</div></div>
  <div class="pssec"><h3>名前</h3><input id="psnm" maxlength="12" autocomplete="off" placeholder="プレイヤー"></div>
  <div class="pssec"><h3>二つ名</h3><div class="pepis"><button class="pep" data-ep="">なし</button>${EPI.filter(t=>TTO.includes(t)).map(t=>`<button class="pep" data-ep="${esc(t)}">${esc(t)}</button>`).join("")}</div></div><p class="pshint">アイコンと二つ名は、ショップで手に入れると増えます。</p></div>`;
- $("psnm").value=PROF.name;PS.classList.add("on");psSync()}
-function psSync(){const p=PS.querySelector(".pprev .av");p.style.cssText=avStyle(PROF.icon);p.textContent=avTxt(PROF.icon);p.classList.toggle("e",PROF.icon.startsWith("e:"));
+ $("psnm").value=PROF.name;CHR.forEach(c=>chLoad(c.k));PS.classList.add("on");psSync()}
+function psSync(){const cb=PS.querySelector(".pchbig .chf");if(cb){const u="url("+chImg(PROF.ch)+")";if(cb.style.backgroundImage!==u)cb.style.backgroundImage=u;PS.querySelector(".pchbig b").textContent=chName(PROF.ch);PS.querySelectorAll(".pch").forEach(b=>b.classList.toggle("on",b.dataset.ch===PROF.ch))}
+ const p=PS.querySelector(".pprev .av");p.style.cssText=avStyle(PROF.icon);p.textContent=avTxt(PROF.icon);p.classList.toggle("e",PROF.icon.startsWith("e:"));
  PS.querySelector(".pprev .tx b").textContent=PROF.name;const t=PS.querySelector(".pprev .tx span");t.textContent=PROF.title||"二つ名なし";t.classList.toggle("none",!PROF.title);
  PS.querySelectorAll(".pic").forEach(b=>b.classList.toggle("on",b.dataset.ic===PROF.icon));PS.querySelectorAll(".pep").forEach(b=>b.classList.toggle("on",b.dataset.ep===PROF.title))}
 PS.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="psbk"){PS.classList.remove("on");homeOpen();return}
+ if(b.dataset.ch){if(b.dataset.ch!==PROF.ch){PROF.ch=b.dataset.ch;profSave();psSync();const f=PS.querySelector(".pchbig .chf");f.classList.remove("chg");void f.offsetWidth;f.classList.add("chg")}pop(b);return}
  if(b.dataset.ic){PROF.icon=b.dataset.ic;profSave();profShow();psSync()}else if(b.dataset.ep!==undefined){PROF.title=b.dataset.ep;profSave();profShow();psSync()}};
 PS.addEventListener("input",e=>{if(e.target.id==="psnm"){PROF.name=e.target.value.trim().slice(0,12)||"プレイヤー";PNAME=PROF.name;profSave();profShow();psSync()}});
 PS.addEventListener("change",e=>{if(e.target.id==="psnm")e.target.value=PROF.name});
@@ -109,7 +116,7 @@ function onRoomMsg(m){
 function connectRoom(code,via,onfail){
   ON.via=via;ON.room=code;ON.st=null;ON.go=null;ON.log=[];ON.bye=0;ON.onfail=onfail;NET.ack=0;NET.on=false;
   const w=wsOpen("/ws/room/"+code,onRoomMsg,o=>{if(ON.ws!==w||ON.bye)return;if(NET.on)netReconnect();else errView(o?"接続が切れました。":"サーバーに接続できませんでした。")});
-  ON.ws=w;w.onopen=()=>w.send(JSON.stringify({t:"hello",pid:PID,name:PNAME,icon:PROF.icon,title:PROF.title,bk:deckBk(ON.dk),deck:deckLabel(),ack:0}));
+  ON.ws=w;w.onopen=()=>w.send(JSON.stringify({t:"hello",pid:PID,name:PNAME,icon:PROF.icon,title:PROF.title,ch:PROF.ch,bk:deckBk(ON.dk),deck:deckLabel(),ack:0}));
 }
 const slot=(p,me)=>`<div class="osl${p?" on":""}${me?" me":""}"><b>${me?"あなた":"相手"}</b><span>${p?esc(p.name):"待機中…"}</span><em>${p?esc(p.deck||"")+(p.online===false?"（切断中）":""):"&nbsp;"}</em><i>${p&&p.ready?"✔ 準備OK":""}</i></div>`;
 /* ランダムマッチ：対戦設定は出さない。使うデッキは★の使用中デッキ。見つかったら自動で準備OKにして、そのまま対戦へ */

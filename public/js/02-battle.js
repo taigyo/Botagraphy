@@ -281,7 +281,7 @@ function render(){
   $("sk0").innerHTML=skh(S.stk?S.stk[0]:S.st,0);$("sk1").innerHTML=skh(S.stk?S.stk[1]:[],1);
   $("go").disabled=dis;$("cc").disabled=dis||!S.st.length;
   if(S.over&&!S.paid){S.paid=1;coinAdd(10)}
-  const R=$("res"),k=S.over?(S.res==="あなたの勝ち"?"win":S.res==="CPUの勝ち"?"lose":"draw"):"";if(R.dataset.k!==k){R.dataset.k=k;R.className=k?"on "+k:"";R.textContent=k.toUpperCase();if(k&&!NET.on){const s0=S;setTimeout(()=>{if(S===s0&&S.over&&!NET.on)$("sres").classList.add("on")},2800)}}
+  const R=$("res"),k=S.over?(S.res==="あなたの勝ち"?"win":S.res==="CPUの勝ち"?"lose":"draw"):"";if(R.dataset.k!==k){R.dataset.k=k;R.className=k?"on "+k:"";R.textContent=k.toUpperCase();if(typeof plEnd==="function")plEnd();if(k&&!NET.on){const s0=S;setTimeout(()=>{if(S===s0&&S.over&&!NET.on)$("sres").classList.add("on")},2800)}}
 }
 $("board").onclick=e=>{
   const b=e.target.closest("[data-i]");if(!b||S.over||S.busy)return;
