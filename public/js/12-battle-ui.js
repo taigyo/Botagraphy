@@ -27,7 +27,7 @@ function plShow(){[0,1].forEach(o=>{const e=$("pl"+o);if(e&&S.who&&S.who[o])e.in
 function plEnd(){if(!S||!S.who)return;[0,1].forEach(o=>{const f=$("pl"+o)&&$("pl"+o).querySelector(".plc"),w=S.who[o];if(!f||!w)return;const ex=chEx(o);f.style.backgroundImage=`url(${chImg(w.ch,ex)})`;f.classList.remove("ex-win","ex-lose");void f.offsetWidth;if(ex)f.classList.add("ex-"+ex)})}
 /* only1＝相手だけ更新（オンラインで相手の情報が届いたとき） */
 /* 相手の裏面：オンラインは相手が送った装着中の裏面、ソロはCPUの名前から決める（毎回同じ） */
-function oppBk(){if(NET.on){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return op&&BKD[op.bk]?op.bk:"std"}const ks=Object.keys(BKD),n=S&&S.who&&S.who[1]?S.who[1].name:"";let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return n?ks[h%ks.length]:"std"}
+function oppBk(){if(NET.on){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return op&&BKD[op.bk]?op.bk:"std"}if(BM.st&&BM.st.back&&BKD[BM.st.back])return BM.st.back;const ks=Object.keys(BKD).filter(k=>!BK_EX.has(k)),n=S&&S.who&&S.who[1]?S.who[1].name:"";let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return n?ks[h%ks.length]:"std"}
 function bui(only1){if(!S)return;if(!only1)S.who=[whoMe(),NET.on?whoOpp():whoCpu(S.lv[1])];else S.who[1]=whoOpp();S.who.forEach(w=>chLoad(w.ch));plShow();ruleShow()}
 /* 試練ルールの札（ターン表示の下）。ルールが無ければ消す */
 function ruleShow(){let b=$("rulb");const r=S&&S.rule;if(!r){if(b)b.remove();return}if(!b){b=document.createElement("span");b.id="rulb";$("tbar").appendChild(b)}b.innerHTML=`<i>⚔</i><b>${esc(r.name)}</b><span>${esc(r.text)}</span>`}

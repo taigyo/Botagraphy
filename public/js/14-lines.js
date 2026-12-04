@@ -1,9 +1,10 @@
 /* ===== ステージの相手のセリフ（v0.19b）=====
-   ソロのステージ中だけ、相手のキャラ画像（#pl1）の下にフキダシで一言しゃべる。say(イベント名) を 02-battle.js / 11-solo.js から呼ぶ。
+   ソロのステージ中だけ、相手のキャラ画像（#pl1）の下にフキダシで一言しゃべる。stSay(イベント名) を 02-battle.js / 11-solo.js から呼ぶ。
    イベント：start＝バトル開始／trial＝試練ルール開始の少し後／mainSelf＝相手のメインカードが出た／mainFoe＝自分のメインカードが出た／
             ptSelf＝相手が1点／ptFoe＝自分が1点／draw＝引き分けのターン／confirm＝自分がカードを確定した（相手の番）／idle＝考えている最中／
             win＝相手の勝ち／lose＝相手の負け（自分の勝ち）／even＝引き分け
-   各イベントは配列。ランダムに選ぶ（直前と同じ台詞は避ける）。
+   各イベントは配列。ランダムに選ぶ（直前と同じ台詞は避ける）。難易度で言い方が変わるイベントは LINES_T（弱い＝w、強い・試練＝s。ふつうは LINES）。
+   最後のポイント（決着がつく得点）のあとは決着のセリフが続くので、pt／draw は言わない。
    LINE_CFG：p＝イベントごとの「しゃべる確率」（省略＝1）／idle＝[最短,最長]秒（考えている間に話しかける間隔。無ければ話しかけない）。
    新しいキャラ・ステージを足すとき：LINES["キャラキー"] と LINE_CFG["キャラキー"] を足す（STAGES[].who.ch と同じキー）。 */
 const LINES={
@@ -47,6 +48,52 @@ const LINES={
     lose:["ぐぬぬ…負けた！だが、見事な腕前だったぜ！","認めてやる。お前、本物だ！","次は負けねえからな！覚えてやがれ！"],
     even:["引き分けだと！？決着はまた今度だ！"]}
 };
+/* 難易度による言い方の違い。LINES_T[キャラ][w｜s][イベント]（配列）。あればそちらを使い、無ければ LINES の台詞。w＝弱い／s＝強い・試練。ふつうは LINES そのまま */
+const LINES_T={
+  fl:{w:{start:["はじめましてね。ゆっくり、楽しみましょう","緊張しなくて大丈夫よ。いっしょに遊びましょう","わからないことがあったら、遠慮なく聞いてね"],
+    ptSelf:["ごめんね、ひとついただくわ","あら、私が取っちゃった。ごめんなさいね","うふふ、うまくいったみたい"],
+    ptFoe:["まあ、上手！その調子よ","いいわよ、その調子！","すてき、よくできました"],
+    mainFoe:["わあ、立派な切り札ね。素敵よ","その子、とても頼もしいわね"],
+    win:["おつかれさま。また一緒に遊びましょうね","惜しかったわ。きっと次は勝てるわよ"],
+    lose:["すごいわ！あなた、とても上手よ","おめでとう。ちゃんと花が咲いたわね"],
+    idle:["あせらなくていいのよ。ゆっくりね","どこに置こうか迷っちゃうわよね"]},
+   s:{start:["今日は、私も本気でいくわね","手加減はしないわ。…ふふ、覚悟してね","とびきりの花園を、お見せするわ"],
+    ptSelf:["ふふ、花の咲くままに","このまま、いただいていくわね","ええ、いい流れよ"],
+    ptFoe:["…やるわね。少し驚いたわ","いい腕ね。でも、まだ終わりじゃないわ","ふふ、そう来なくちゃ"],
+    mainFoe:["それがあなたの切り札ね。受けて立つわ","なるほど…油断できないわ"],
+    win:["いい勝負だったわ。でも、今日は私の勝ちね","咲き誇ったのは、私の花園だったわね"],
+    lose:["本気で負けたのは久しぶり…見事よ","完敗だわ。あなたの花には敵わないわね"],
+    idle:["…どんな一手が来るのかしら","静かな時間ね。いい手を待っているわ"]}},
+  hd:{w:{start:["……軽くやろう。","……来い。手は抜く。","……始めるか。"],
+    ptSelf:["……すまん。","……一つ。","……取った。"],
+    ptFoe:["……悪くない。","……そうだ、その調子だ。","……ほう。"],
+    mainFoe:["……いいカードだ。","……ふむ。"],
+    win:["……次がある。","……また来い。"],
+    lose:["……やるな。","……見事だ。"],
+    idle:["……ゆっくりでいい。","……"]},
+   s:{start:["……逃がさない。","……ここで、終わらせる。","……手加減は、しない。"],
+    ptSelf:["……沈め。","……絡め取った。","……抗うな。"],
+    ptFoe:["……小賢しい。","……チッ…次で潰す。","……調子に乗るな。"],
+    mainFoe:["……そんなもので、止まるか。","……踏み潰す。"],
+    win:["……他愛もない。","……所詮、この程度か。"],
+    lose:["……馬鹿な。","……この私が、負けただと。"],
+    idle:["……震えているのか。","……さっさと決めろ。"]}},
+  br:{w:{start:["おう、新入りか！遠慮せずかかってこい！","肩慣らしにちょうどいい。さあ来な！","ハハッ、気楽にやろうぜ。俺も手加減してやる！"],
+    ptSelf:["おっと、悪いな。ひとつ貰ったぜ","ハハ、まだまだ修行が足りねえな！","こうやるんだ、よく見てな！"],
+    ptFoe:["おお、やるじゃねえか！見込みあるぜ！","いいぞいいぞ！その調子だ！","ハハッ、一本取られたな！"],
+    mainFoe:["お、いいカードじゃねえか！","おう、そいつを育ててやれよ！"],
+    win:["ハハハ、まだまだこれからだ。また来いよ！","いい勉強になっただろ？また相手してやる！"],
+    lose:["やるじゃねえか！将来が楽しみだぜ！","おお、見事だ！胸を張っていいぞ！"],
+    idle:["焦るな焦るな。じっくり考えな！","ほら、深呼吸だ。森の空気はうまいぞ！"]},
+   s:{start:["久々に骨のある相手が来たか。楽しませろよ！","千年杉の番人、バロク様の本気を見せてやる！","全力で来い。まとめて叩き潰してやる！"],
+    ptSelf:["圧倒的だな！これが格の違いってやつだ！","ハッ、読み通りだ！","どうした、この程度か？もっと足掻いてみせろ！"],
+    ptFoe:["ほう、やるな。だが所詮ひとつだ！","チッ…少しは楽しませてくれるじゃねえか！","いい気になるなよ。ここからが本番だ！"],
+    mainFoe:["その程度の切り札で、俺の森を越えられると思うな！","面白い！真正面から叩き折ってやる！"],
+    win:["当然の結果だ！出直してこい！","ハーッハッハ！千年の重みを思い知ったか！"],
+    lose:["…ぐっ、認めよう。お前は俺を超えた","見事だ…！俺が負けるとはな！","やるじゃねえか…！次は必ず超えてやるぞ！"],
+    idle:["どうした？怖気づいたか？","俺はいくらでも待つぜ。千年待ったんだ、数分くらいな！","ククク…どんな足掻きを見せてくれる？"]}}
+};
+const TIER_TONE={w:"w",n:null,s:"s",t:"s"};
 const LINE_CFG={
   fl:{idle:[30,50],p:{confirm:.25,idle:1,draw:.6,mainFoe:.8}},
   hd:{idle:[55,85],p:{confirm:.15,draw:.4,mainFoe:.7,ptSelf:.8}},
@@ -59,14 +106,16 @@ function sayShow(ch,t,end){const pl=$("pl1");if(!pl)return;let b=pl.querySelecto
   const id=b._id=Date.now()+Math.random();SAYLAST.id=id;SAYLAST.at=Date.now();
   setTimeout(()=>{if(b.isConnected&&b._id===id)b.classList.add("out")},Math.max(2600,t.length*150)+(end?1500:0));
   setTimeout(()=>{if(b.isConnected&&b._id===id)b.remove()},Math.max(2600,t.length*150)+(end?1500:0)+450)}
-function say(ev){if(!S||NET.on||!BM.st||!S.who||(S.over&&!LINE_END[ev]))return;
-  const ch=BM.st.who.ch,L=LINES[ch]&&LINES[ch][ev],cfg=LINE_CFG[ch]||{};if(!L||!L.length)return;
+function stSay(ev){if(!S||NET.on||!BM.st||!S.who||(S.over&&!LINE_END[ev]))return;
+  /* 最後のポイント（決着がつく得点・最終ターン）のあとには決着のセリフが続くので、ここでは何も言わない */
+  if((ev==="ptSelf"||ev==="ptFoe"||ev==="draw")&&(S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max))return;
+  const ch=BM.st.who.ch,tn=TIER_TONE[BM.st.tier&&BM.st.tier.k],LT=tn&&LINES_T[ch]&&LINES_T[ch][tn]&&LINES_T[ch][tn][ev],L=LT&&LT.length?LT:LINES[ch]&&LINES[ch][ev],cfg=LINE_CFG[ch]||{};if(!L||!L.length)return;
   const p=cfg.p&&cfg.p[ev]!=null?cfg.p[ev]:1;if(p<1&&Math.random()>p)return;
   /* 低優先（confirm／idle）は、いま台詞が出ている間は割り込まない */
   if((ev==="confirm"||ev==="idle")&&SAYLAST.at&&Date.now()-SAYLAST.at<3500)return;
-  const key=ch+":"+ev;let i=rnd(L.length);if(L.length>1&&i===SAYLAST[key])i=(i+1+rnd(L.length-1))%L.length;SAYLAST[key]=i;
+  const key=ch+":"+(LT&&LT.length?tn:"")+":"+ev;let i=rnd(L.length);if(L.length>1&&i===SAYLAST[key])i=(i+1+rnd(L.length-1))%L.length;SAYLAST[key]=i;
   S.sy=S.sy||{t:0};S.sy.t=0;S.sy.at=null;sayShow(ch,L[i],LINE_END[ev]);
-  if(ev==="start"&&S.rule){const s0=S;setTimeout(()=>{if(S===s0&&!S.over)say("trial")},3300)}}
+  if(ev==="start"&&S.rule){const s0=S;setTimeout(()=>{if(S===s0&&!S.over)stSay("trial")},3300)}}
 /* 考えている最中（自分の番で、何もしないまま時間が過ぎたとき）にときどき話しかける */
 setInterval(()=>{if(!S||NET.on||!BM.st||S.over||S.busy||S.turn<1||document.hidden||!BM.st.who)return;const cfg=LINE_CFG[BM.st.who.ch];if(!cfg||!cfg.idle)return;
-  const y=S.sy=S.sy||{t:0};if(y.at==null)y.at=cfg.idle[0]+rnd(cfg.idle[1]-cfg.idle[0]+1);if(++y.t>=y.at){y.t=0;y.at=null;say("idle")}},1000);
+  const y=S.sy=S.sy||{t:0};if(y.at==null)y.at=cfg.idle[0]+rnd(cfg.idle[1]-cfg.idle[0]+1);if(++y.t>=y.at){y.t=0;y.at=null;stSay("idle")}},1000);

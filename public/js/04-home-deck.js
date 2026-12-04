@@ -12,7 +12,7 @@ function ownAdd(names){const nw=[...new Set(names)].filter(n=>byN(n)&&!byN(n).to
 const dkNew=(name,s,emp)=>({id:"d"+Date.now().toString(36)+rnd(1e4),name,main:s?s.main:emp?null:((MAINS.find(c=>owned(c.n))||{}).n||null),k:s?[...s.k]:emp?[]:NORM.filter(c=>c.d==="f").map(c=>c.n),bk:s&&BKO.includes(s.bk)?s.bk:"std"});
 const BM={mode:"solo",my:null,cpu:"preset",lv:(()=>{try{const v=parseFloat(localStorage.getItem("cpuLv"));return v>=0&&v<=1?v:.5}catch(e){return .5}})()};let DKRET=0;
 let DKS=[dkNew("花デッキ")],ACT=DKS[0].id,SELD=0,started=false,DKL=0,LP=null,TOAST="";
-try{const j=JSON.parse(localStorage.getItem(DK_KEY)||"null");if(j&&Array.isArray(j.decks)&&j.decks.length){DKS=j.decks.map(d=>({id:String(d.id),name:String(d.name||"デッキ"),main:byN(d.main)&&isMn(byN(d.main))&&!byN(d.main).tok&&owned(d.main)?d.main:null,k:[...new Set((d.k||[]).filter(n=>byN(n)&&!isMn(byN(n))&&!byN(n).tok&&owned(n)))].slice(0,12),bk:BKO.includes(d.bk)?d.bk:"std"}));ACT=DKS.some(d=>d.id===j.act)?j.act:DKS[0].id}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(DK_KEY)||"null");if(j&&Array.isArray(j.decks)&&j.decks.length){DKS=j.decks.map(d=>({id:String(d.id),name:String(d.name||"デッキ"),main:byN(d.main)&&isMn(byN(d.main))&&!byN(d.main).tok&&owned(d.main)?d.main:null,k:[...new Set((d.k||[]).filter(n=>byN(n)&&!isMn(byN(n))&&!byN(n).tok&&owned(n)))].slice(0,12),bk:BKO.includes(d.bk)?d.bk:"std",stg:typeof d.stg==="string"?d.stg:undefined}));ACT=DKS.some(d=>d.id===j.act)?j.act:DKS[0].id}}catch(e){}
 const dkSave=()=>{try{localStorage.setItem(DK_KEY,JSON.stringify({decks:DKS,act:ACT}))}catch(e){}};
 const dkFull=d=>!!d.main&&d.k.length===12,dkCnt=d=>(d.main?1:0)+d.k.length*2;
 function myDeck(id){let d=DKS.find(x=>x.id===(id||ACT));if(!d||!dkFull(d))d=dkNew("");

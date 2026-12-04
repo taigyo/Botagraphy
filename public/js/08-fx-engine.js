@@ -137,5 +137,5 @@ function fxScan(){frScan();
   document.querySelectorAll(".hmc[data-n]").forEach(w=>{const e=w.firstElementChild;if(e)fxSet(e,eqOf(w.dataset.n),w.dataset.n)});
   if(typeof S!=="undefined"&&S&&S.hand){
     document.querySelectorAll("#hand .card[data-h]").forEach(el=>{const c=S.hand[0][+el.dataset.h];fxSet(el,c?eqOf(c.n):[],c?c.n:"")});
-    document.querySelectorAll("#board [data-i]").forEach(el=>{const b=S.board[+el.dataset.i];fxSet(el,b?(b.o===0?eqOf(b.card.n):fxNorm(b.card.fx).slice(0,10)):[],b?b.card.n:"")})}
+    document.querySelectorAll("#board [data-i]").forEach(el=>{const b=S.board[+el.dataset.i];fxSet(el,b?(b.o===0?eqOf(b.card.n):(S.ofx?fxNorm(S.ofx):fxNorm(b.card.fx)).slice(0,10)):[],b?b.card.n:"")})}
   document.querySelectorAll(".ib[data-n]").forEach(el=>{const x=el.dataset.xf;fxSet(el,x!==undefined?fxNorm(x.split(",")).slice(0,10):eqOf(el.dataset.n),el.dataset.n)});}
