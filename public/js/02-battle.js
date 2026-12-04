@@ -21,7 +21,7 @@ function init(){$("pp").classList.remove("on");$("sres").classList.remove("on");
   if(typeof bui==="function")bui();
   S.deck[1].forEach(c=>{c.fx=[];c.fr=null});/* CPUのカードには自分の枠・エフェクトを出さない */
   const MN=[0,1].map(o=>S.deck[o].find(c=>c.m===1));for(let i=0;i<3;i++){dr(0);dr(1)}rcs();
-  const s0=S;S.busy=true;(typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(()=>{if(S!==s0)return;const tkf=o=>CARDS.find(c=>c.n===(MN[o]&&MN[o].tk||"牡丹のはなびら"));S.hand[0].push({...tkf(0),nw:Date.now()});S.hand[1].push({...tkf(1)});rcGive();S.busy=false;next()});
+  const s0=S;S.busy=true;(typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(()=>{if(S!==s0)return;const tkf=o=>CARDS.find(c=>c.n===(MN[o]&&MN[o].tk||"牡丹のはなびら"));S.hand[0].push({...tkf(0),nw:Date.now()});S.hand[1].push({...tkf(1)});rcGive();S.busy=false;say("start");next()});
 }
 async function next(){
   const s0=S;S.busy=true;S.turn++;LG("turn",-1,"");if(S.turn===1&&S.rule)LG("fx",-1,"試練ルール："+S.rule.text);banner(S.turn);const g=S.turn>=4?3:2;S.mana[0]+=g+S.nm[0];S.mana[1]+=g+S.nm[1];S.nm=[0,0];
@@ -152,7 +152,7 @@ const onPlace=async cell=>{S.pd=(S.pd||0)+1;try{
   while(S.q.length){const c=S.q.shift();if(S.board[c])await onPlace(c)}}finally{S.pd--}};
 async function commit(){
   if(S.over||S.busy)return;
-  S.busy=true;S.mg=[0,0];S.ppl=[];render();
+  S.busy=true;S.mg=[0,0];S.ppl=[];say("confirm");render();
   const all=[...S.st.map(s=>({...s,o:0})),...(NET.on?await netPlans():cpu()).map(s=>({...s,o:1}))];
   S.st=[];S.oPend=all.filter(s=>s.o===1).length;if(NET.on)NET.pr=mul(NET.seed^Math.imul(S.turn+1,0x9E3779B1));all.forEach(s=>{S.mana[s.o]-=s.card.c;S.hide.add(s.cell)});S.ppl=all.filter(s=>s.cell>=0).map(s=>[s.cell,s.o]);
   S.stk=[all.filter(s=>s.o===0),[]];render();await battle();const th=all.filter(s=>s.o===1);for(let k=0;k<th.length;k++){S.stk=[S.stk[0],th.slice(0,k+1)];render();const e=document.querySelector('#sk1 [data-n="'+k+'"]');if(e)e.animate(SKIN,{duration:620,easing:"cubic-bezier(.2,.85,.25,1)"});await sleep(380)}await sleep(450);await tutEv("reveal");
@@ -168,7 +168,7 @@ async function commit(){
     const gone=l.filter(s=>s!==win).map(s=>s.card.e).join("");
     S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
     S.fx={cell,k:"drop",gone};render();await sleep(win?1500:1350);
-    if(win&&!win.ex)await onPlace(cell)}
+    if(win&&!win.ex){if(win.card.m===1)say(win.o===1?"mainSelf":"mainFoe");await onPlace(cell)}}
   S.oPend=0;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();await sleep(300);
   const sm=sums(),w=wins();
   for(let i=0;i<4;i++){S.jq[i]={t:`${sm[i][0]}–${sm[i][1]}`,w:w[i],n:true};render();areaAt(i,w[i]);await sleep(750)}
@@ -176,7 +176,7 @@ async function commit(){
   await sleep(300);await tutEv("judge",{sm,w,c0,c1});
   let msg="引き分けのターン（得点なし）";
   if(c0>c1){S.pts[0]++;S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]++;S.pop=1;msg=OPN()+"が1点"}
-  lgArea(sm,w);LG("pt",c0>c1?0:c1>c0?1:-1,c0===c1?"引き分けのターン（得点なし）":`エリア ${c0}–${c1} で1点獲得（得点 ${S.pts[0]}–${S.pts[1]}）`);S.log=`エリア ${c0} – ${c1}：${msg}`;if(c0!==c1){flyPt(c0>c1?0:1);await sleep(1250)}render();await sleep(900);if(c0!==c1)await tutEv("point",{who:c0>c1?0:1});
+  lgArea(sm,w);LG("pt",c0>c1?0:c1>c0?1:-1,c0===c1?"引き分けのターン（得点なし）":`エリア ${c0}–${c1} で1点獲得（得点 ${S.pts[0]}–${S.pts[1]}）`);S.log=`エリア ${c0} – ${c1}：${msg}`;say(c0>c1?"ptFoe":c1>c0?"ptSelf":"draw");if(c0!==c1){flyPt(c0>c1?0:1);await sleep(1250)}render();await sleep(900);if(c0!==c1)await tutEv("point",{who:c0>c1?0:1});
   const over=S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max;
   if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
   S.jq=[];if(NET.on)netSum(over);

@@ -1962,12 +1962,11 @@ body.tut #arrow{z-index:5100}
 
 /* ===== v0.19 ステージ（キャラクター別×4難易度）・試練ルール ===== */
 .bmi.stc{background:#fff center top/cover no-repeat;font-size:0}
-.stgt{width:min(760px,100%)}
-.stgt .bmlvs .bmd{padding:9px 8px}
-.stgt .bmlvs .bmt{align-items:center}
-.stgt .bmd.tr{background:linear-gradient(160deg,#fffaf0,#ffe9c8);box-shadow:0 2px 6px #7a4a1a22,inset 0 0 0 2px #f0d2a0}
-.stgt .bmd.tr:hover:not(:disabled){box-shadow:0 7px 14px #7a4a1a33,inset 0 0 0 2px #e6b873}
-.stgt .bmd.tr.on{background:linear-gradient(160deg,#fff6e0,#ffd592);box-shadow:0 4px 12px #c8801a44,inset 0 0 0 3px #e89a2c}
+.stdb .bmlvs .bmd{padding:9px 8px}
+.stdb .bmlvs .bmt{align-items:center}
+.stdb .bmd.tr{background:linear-gradient(160deg,#fffaf0,#ffe9c8);box-shadow:0 2px 6px #7a4a1a22,inset 0 0 0 2px #f0d2a0}
+.stdb .bmd.tr:hover:not(:disabled){box-shadow:0 7px 14px #7a4a1a33,inset 0 0 0 2px #e6b873}
+.stdb .bmd.tr.on{background:linear-gradient(160deg,#fff6e0,#ffd592);box-shadow:0 4px 12px #c8801a44,inset 0 0 0 3px #e89a2c}
 .stgrw{list-style:none;margin:10px 4px 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:16px}
 .stgrw li{display:flex;align-items:center;gap:8px}
 .stgrw li.got{opacity:.62}
@@ -1998,6 +1997,32 @@ body.tut #arrow{z-index:5100}
 .dklk{opacity:.7}
 #home #tstA,#home #tstR{position:absolute;right:18px;z-index:6}
 #home #tstA{bottom:86px}#home #tstR{bottom:50px}
-/* ステージ画面：試練の説明で下の枠が伸びても、上の列（デッキ／ステージ一覧）を縮めず、全体をスクロールで見られるようにする */
-.bmb:has(.stgt){overflow-y:auto;overflow-x:hidden}
-.bmb:has(.stgt) .bmcols{flex:none;overflow:visible}
+
+/* ===== v0.19b ステージ詳細パネル／相手のセリフ ===== */
+.bmd.stg .bmt em{letter-spacing:.14em}
+.bmd.stg.all{background:linear-gradient(160deg,#fff9e0,#ffe8a8);box-shadow:0 2px 8px #b8841a33,inset 0 0 0 2px #f0d078}
+.bmd.stg.all:hover{box-shadow:0 7px 16px #b8841a44,inset 0 0 0 2px #e6bd4c}
+.bmd.stg.all .bmt b{color:#6b4208}.bmd.stg.all .bmt em{color:#8a5a12}
+#stdt{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:#0a2a2066;backdrop-filter:blur(4px);animation:stdin .25s ease-out both}
+@keyframes stdin{from{opacity:0}to{opacity:1}}
+.stdc{display:flex;align-items:stretch;gap:26px;width:min(940px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:24px 30px;border-radius:24px;background:linear-gradient(160deg,#fffffff2,#e8f8ee);box-shadow:0 14px 40px #0a3a2a55,inset 0 0 0 2px #ffffffd9;animation:stdup .3s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes stdup{from{transform:translateY(14px) scale(.97)}to{transform:none}}
+.stdi{flex:none;width:min(300px,34%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:2px}
+.stdi img{width:100%;max-height:52vh;object-fit:contain;transform:scaleX(-1);filter:drop-shadow(0 8px 14px #0a3a2a55)}
+.stdi b{font-size:22px;font-weight:500;letter-spacing:.14em;color:#1f4a35}
+.stdi em{font-style:normal;font-size:15px;letter-spacing:.14em;color:#a8650c}
+.stdb{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.stdb h3{margin:0;font-size:22px;font-weight:500;letter-spacing:.2em;color:#1f4a35}
+.stdb h4{margin:6px 0 0;font-size:16px;font-weight:500;letter-spacing:.2em;color:#4d7f65}
+.stdb .stgrw{margin-top:2px}
+.stdg{margin-top:auto;padding-top:8px;display:flex;gap:14px;justify-content:flex-end;align-items:center}
+.stdg .obtn{min-width:130px}
+/* 相手のセリフ（フキダシ）。キャラ画像（#pl1 の先頭）の真下 */
+.sbub{position:absolute;left:0;top:calc(100% + 12px);z-index:6;width:max-content;max-width:340px;padding:10px 18px;border-radius:18px;font-size:16px;line-height:1.55;letter-spacing:.03em;color:#5a2c52;background:#fff;box-shadow:0 5px 16px #0005,inset 0 0 0 2px #f1dff0;pointer-events:none;animation:sbin .35s cubic-bezier(.2,.9,.3,1.2) both;transform-origin:30px 0}
+.sbub::before{content:"";position:absolute;left:calc(var(--gw)/2 - 10px);top:-9px;width:18px;height:18px;background:inherit;transform:rotate(45deg);border-radius:4px 0 0 0;box-shadow:-2px -2px 3px #0002}
+.sbub.out{animation:sbout .45s ease-in both}
+.sbub.ch-fl{color:#6b3a52;background:linear-gradient(160deg,#fff,#ffeef6);box-shadow:0 5px 16px #0005,inset 0 0 0 2px #f6c9dc}
+.sbub.ch-hd{color:#d8ecdf;background:linear-gradient(160deg,#27382f,#17231d);box-shadow:0 5px 16px #0007,inset 0 0 0 2px #4e7a62;letter-spacing:.12em}
+.sbub.ch-br{color:#5b2e08;font-weight:600;background:linear-gradient(160deg,#fff7e2,#ffe0a8);box-shadow:0 5px 16px #0005,inset 0 0 0 2px #e8a64a}
+@keyframes sbin{from{opacity:0;transform:translateY(-6px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes sbout{to{opacity:0;transform:translateY(4px) scale(.96)}}

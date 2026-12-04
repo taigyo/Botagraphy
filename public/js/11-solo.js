@@ -15,7 +15,7 @@ const STAGES=[
    deck:{main:"牡丹",k:["クロッカス","ポピー","カスミソウ","チューリップ","パンジー","たんぽぽ","ネモフィラ","ラベンダー","すみれ","マリーゴールド","スイートピー","ゆり"]},
    trial:{name:"花の試練",text:"常に手札すべてのコスト-1（フルーリは-2）",cost:[1,2]}},
   {id:"vr",name:"Verdant Ruins",sub:"草",icon:"🌿",chr:"hd",who:{name:"ヘデラ",icon:"c:kz",title:"道端の蔓使い",ch:"hd"},
-   deck:{main:"クズ",k:["ギボウシ","アイビー","ナツヅタ","フジ","エノコログサ","アサガオ","カタバミ","ミント","クレマチス","ツルニチニチソウ","シロツメクサ","ドクダミ"]},
+   deck:{main:"クズ",k:["イチゴ","アイビー","ナツヅタ","フジ","エノコログサ","アサガオ","カタバミ","ミント","クレマチス","ツルニチニチソウ","シロツメクサ","ドクダミ"]},
    trial:{name:"草の試練",text:"ゲーム開始時、コスト0のクズがヘデラの手札に加わる",give:[{o:1,n:"クズ",c:0}]}},
   {id:"bg",name:"Baroque Grove",sub:"木",icon:"🌳",chr:"br",who:{name:"バロク",icon:"c:sg",title:"千年杉の番人",ch:"br"},
    deck:{main:"スギ",k:["ハナミズキ","アカマツ","ツゲ","桜","モクセイ","もみじ","イチョウ","柳","剪定","ケヤキ","ウメ","ギボウシ"]},
@@ -36,24 +36,31 @@ const tierDefault=st=>{const k=TIERS.findIndex((t,j)=>tierOpen(st,j)&&!tierDone(
 function stageInit(){if(!(BM.stage>=0&&BM.stage<STAGES.length)){const k=STAGES.findIndex(s=>stageCnt(s)<TIERS.length);BM.stage=k>=0?k:0}
   const st=STAGES[BM.stage];if(!(BM.tier>=0&&BM.tier<TIERS.length&&tierOpen(st,BM.tier)))BM.tier=tierDefault(st)}
 function stageStart(){const st=STAGES[BM.stage];if(!st||!tierOpen(st,BM.tier))return false;BM.st=stageEnc(st,TIERS[BM.tier]);return true}
-/* 対戦設定（mode=stage）：右列＝ステージ（キャラ）一覧、下＝難易度・強さ・報酬 */
-function stageCol(){return `<section class="bmc"><h3>ステージ</h3><div class="bml">${STAGES.map((s,i)=>`<button class="bmd stg${i===BM.stage?" on":""}" data-s="stage" data-id="${i}"><i class="bmi stc" style="background-image:url(${chImg(s.chr)})"></i><span class="bmt"><b>${esc(s.name)}</b><em>対戦相手：${esc(s.who.name)}　クリア ${stageCnt(s)}/${TIERS.length}</em></span></button>`).join("")}</div></section>`}
+/* 対戦設定（mode=stage）：右列＝ステージ一覧（名前とクリア状況だけ。試練までクリアしたステージは色が変わる）。クリックで詳細パネル（stageOpen）が開く */
+function stageCol(){return `<section class="bmc"><h3>ステージ</h3><div class="bml">${STAGES.map((s,i)=>{const n=stageCnt(s),all=tierDone(s,TIERS[TIERS.length-1]);return `<button class="bmd stg${all?" all":""}" data-s="stage" data-id="${i}"><span class="bmt"><b>${esc(s.name)}</b><em>${TIERS.map(t=>tierDone(s,t)?"●":"○").join("")}　クリア ${n}/${TIERS.length}${all?"　★":""}</em></span></button>`}).join("")}</div></section>`}
+function stageLv(){return ""}
 function stageRw(st,j){const t=TIERS[j],L=[],got=(f,x)=>`<li${f?' class="got"':""}>${x}${f?"<u>獲得済み</u>":""}</li>`;
   L.push(got(tierDone(st,t),`<i class="coin">B</i>初回クリアで ボタコイン +${STAGE_COIN}`));
   if(t.k==="s"){const n=stageNew(st).length;L.push(got(!n,`<i class="stri">🎴</i>${esc(st.who.name)}のデッキのカードを獲得${n?`（新しく ${n} 枚）`:""}`))}
   if(t.k==="t")L.push(got(chHas(st.chr),`<i class="stri">👤</i>キャラクター「${esc(st.who.name)}」が設定で使える`));
   return `<ul class="stgrw">${L.join("")}</ul>${t.k==="t"&&st.trial?`<p class="stgru"><b>${esc(st.trial.name)}</b>「強い」と同じ強さ＋特殊ルール：${esc(st.trial.text)}</p>`:""}`}
-function stageTiers(){const st=STAGES[BM.stage],t=TIERS[BM.tier];
-  return `<h3>${esc(st.name)}　難易度</h3><div class="bmlvs">${TIERS.map((x,j)=>{const op=tierOpen(st,j),cl=tierDone(st,x);return `<button class="bmd${j===BM.tier?" on":""}${x.k==="t"?" tr":""}" data-s="tier" data-id="${j}"${op?"":" disabled"}><span class="bmt"><b>${op?"":"🔒 "}${x.name}</b><em>${cl?"✓ クリア済み":op?"未クリア":"前の難易度をクリア"}</em></span></button>`}).join("")}</div><div class="bmlb" style="--v:${stageLvOf(st,t)}"><i></i></div>${stageRw(st,BM.tier)}`}
-function stageLv(){return `<section class="bmc bmlv stgt" id="stgt">${stageTiers()}</section>`}
-function stagePick(i){BM.stage=i;BM.tier=tierDefault(STAGES[i]);$("stgt").innerHTML=stageTiers()}
-function tierPick(j){const st=STAGES[BM.stage];if(!tierOpen(st,j))return;BM.tier=j;$("stgt").innerHTML=stageTiers()}
+/* 詳細パネル：相手のキャラ（左右反転して向かい合う）・名前・難易度・クリア報酬（試練なら試練の内容）・挑む／戻る */
+function stageDetail(){const st=STAGES[BM.stage],t=TIERS[BM.tier],w=st.who;
+  return `<div class="stdc"><div class="stdi"><img src="${chImg(st.chr)}" alt=""><b>${esc(w.name)}</b><em>${esc(w.title||"")}</em></div>
+  <div class="stdb"><h3>${esc(st.name)}</h3><div class="bmlvs">${TIERS.map((x,j)=>{const op=tierOpen(st,j),cl=tierDone(st,x);return `<button class="bmd${j===BM.tier?" on":""}${x.k==="t"?" tr":""}" data-s="tier" data-id="${j}"${op?"":" disabled"}><span class="bmt"><b>${op?"":"🔒 "}${x.name}</b><em>${cl?"✓ クリア済み":op?"未クリア":"前の難易度をクリア"}</em></span></button>`}).join("")}</div>
+  <div class="bmlb" style="--v:${stageLvOf(st,t)}"><i></i></div><h4>クリア報酬</h4>${stageRw(st,BM.tier)}
+  <div class="orow stdg"><button class="obtn" data-a="fight">挑む</button><button class="obtn sub" data-a="stclose">戻る</button></div></div></div>`}
+function stageOpen(i){BM.stage=i;BM.tier=tierDefault(STAGES[i]);chLoad(STAGES[i].chr);let o=$("stdt");if(!o){o=document.createElement("div");o.id="stdt";BMT.append(o)}o.innerHTML=stageDetail()}
+function stageClose(){const o=$("stdt");if(o)o.remove()}
+function tierPick(j){const st=STAGES[BM.stage];if(!tierOpen(st,j))return;BM.tier=j;const o=$("stdt");if(o)o.innerHTML=stageDetail()}
+function stageFight(){stageClose();bmatGo()}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("stdt"))stageClose()});
 /* ソロの入口は1つ。中のタブ（ステージ／フリー対戦）で切り替え、最後に開いた方を覚える */
 const soloTab=v=>{try{if(v)localStorage.setItem("bota_solotab",v);else return localStorage.getItem("bota_solotab")==="solo"?"solo":"stage"}catch(e){}return v||"stage"};
 const bmTabs=()=>BM.mode==="solo"||BM.mode==="stage"?`<div class="bmtabs">${[["stage",`ステージ　${STAGES.reduce((a,s)=>a+stageCnt(s),0)}/${STAGES.length*TIERS.length}`],["solo","フリー対戦"]].map(([k,n])=>`<button class="bmtab${BM.mode===k?" on":""}" data-s="tab" data-id="${k}">${n}</button>`).join("")}</div>`:"";
 /* 結果パネル */
 function stageUi(){$("sresb").textContent=BM.st?"ステージ選択へ":"対戦設定へ";$("sresn").style.display="none";$("sresm").textContent="";$("srew").innerHTML=""}
-function stageEnd(r){const st=BM.st;if(!st)return;let msg="引き分け…もう一度挑戦しよう";const rw=[];
+function stageEnd(r){const st=BM.st;if(!st)return;say(r==="あなたの勝ち"?"lose":r==="CPUの勝ち"?"win":"even");let msg="引き分け…もう一度挑戦しよう";const rw=[];
   if(r==="あなたの勝ち"){const p=stageProg(),first=!p.cleared[st.key],j=TIERS.indexOf(st.tier),nx=TIERS[j+1];p.cleared[st.key]=1;try{localStorage.setItem(STAGE_KEY,JSON.stringify(p))}catch(e){}
     msg=`${st.name}【${st.tier.name}】クリア！`;
     if(first){COIN+=STAGE_COIN;coinSave();setTimeout(()=>coinToast(STAGE_COIN),1500)/* 対戦終了の+10と重ならないようにずらす */;rw.push(`<span class="srw"><i class="coin">B</i>ボタコイン +${STAGE_COIN}</span>`)}

@@ -8,7 +8,7 @@ const CHR=[{k:"kp",n:"クプ"},{k:"br",n:"バロク"},{k:"fl",n:"フルーリ"},
  chImg=(k,ex)=>"img/ch-"+(chOk(k)?k:CHR_DEF)+(ex==="win"||ex==="lose"?"-"+ex:"")+".webp",chName=k=>(CHR.find(c=>c.k===k)||CHR[0]).n,
  chLoad=k=>["","win","lose"].forEach(x=>{const i=new Image();i.src=chImg(k,x)});
 /* 所持キャラ（v0.19）：クプ・ムージュは最初から。フルーリ・ヘデラ・バロクは、ソロステージの「試練」クリアで増える。localStorage bota_chr_v1 */
-const CHO_K="bota_chr_v1",CHO_DEF=["kp","mj"],CHO=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(CHO_K)||"null");if(Array.isArray(j))return[...CHO_DEF,...j.filter(chOk)]}catch{}return CHO_DEF})()),
+const CHO_K="bota_chr_v1",CHO_DEF=["kp"],CHO=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(CHO_K)||"null");if(Array.isArray(j))return[...CHO_DEF,...j.filter(chOk)]}catch{}return CHO_DEF})()),
  chHas=k=>CHO.has(k),choAdd=k=>{if(!chOk(k)||CHO.has(k))return false;CHO.add(k);try{localStorage.setItem(CHO_K,JSON.stringify([...CHO]))}catch{}return true};
 let PROF=(()=>{let j={};try{j=JSON.parse(localStorage.getItem(PROF_K)||"{}")||{}}catch{}const old=(localStorage.getItem(NMK)||"").slice(0,12),ok=/^(c:(\w\w)|e:.+)$/.exec(j.icon||"");
  return{icon:ok&&(ok[2]?!!ART_N[ok[2]]:true)?j.icon:"e:🌱",name:(typeof j.name==="string"?j.name:old).trim().slice(0,12)||"プレイヤー",title:EPI.includes(j.title)?j.title:"",ch:chOk(j.ch)&&chHas(j.ch)?j.ch:CHR_DEF}})();
@@ -102,11 +102,11 @@ function bmatRender(){const m=BMI[BM.mode],solo=BM.mode==="solo";
   const pre=`<button class="bmd${BM.cpu==="preset"?" on":""}" data-s="cpu" data-id="preset"><i class="bmi e">🌸</i><span class="bmt"><b>花デッキ（初期構成）</b><em>CPUの標準デッキ</em></span></button>`;
   BMT.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><button id="bmbk" class="bsb">← 戻る</button><h2>対戦設定</h2><span></span></header>
   <div class="bmb"><div class="bmmode"><b>${m[0]}</b><span>${m[1]}</span></div>${bmTabs()}
-  <div class="bmcols"><section class="bmc"><h3>あなたのデッキ</h3><div class="bml">${DKS.map(d=>tile(d,"my",d.id===BM.my)).join("")}</div><button class="obtn sub bmed" data-a="edit">✎ このデッキを編集</button></section>
-  ${solo?`<section class="bmc"><h3>CPUのデッキ</h3><div class="bml">${pre}${DKS.map(d=>tile(d,"cpu",d.id===BM.cpu)).join("")}</div></section>`:BM.mode==="stage"?stageCol():""}</div>
+  <div class="bmcols"><section class="bmc"><h3>あなたのデッキ</h3><div class="bml">${DKS.filter(bmFull).map(d=>tile(d,"my",d.id===BM.my)).join("")}</div><button class="obtn sub bmed" data-a="edit">デッキ編集画面へ</button></section>
+  ${solo?`<section class="bmc"><h3>CPUのデッキ</h3><div class="bml">${pre}${DKS.filter(bmFull).map(d=>tile(d,"cpu",d.id===BM.cpu)).join("")}</div></section>`:BM.mode==="stage"?stageCol():""}</div>
   ${solo?`<section class="bmc bmlv"><h3>CPUの強さ</h3><div class="bmlvs">${[["弱い",CPULV.weak],["普通",CPULV.mid],["強い",CPULV.strong]].map(([n,v])=>`<button class="bmd${cpuLvName(BM.lv)===n?" on":""}" data-s="lv" data-id="${v}"><span class="bmt"><b>${n}</b></span></button>`).join("")}</div><div class="bmlb" style="--v:${BM.lv}"><i></i></div></section>`:BM.mode==="stage"?stageLv():""}
   ${BM.my?"":`<p class="os bmnote">完成したデッキがないため、初期構成の花デッキを使います</p>`}
-  <div class="orow bmgo"><button class="obtn" data-a="go">${m[2]}</button></div></div>`}
+  ${BM.mode==="stage"?"":`<div class="orow bmgo"><button class="obtn" data-a="go">${m[2]}</button></div>`}</div>`}
 function bmatBack(){BMT.classList.remove("on");bsetOpen();if(BM.mode==="random"||BM.mode==="room")bsFlip(true,true)}
 function bmatGo(){if(BM.my){ACT=BM.my;dkSave()}
   if(BM.mode==="solo"||BM.mode==="stage"){if(BM.mode==="stage"){if(!stageStart())return}else BM.st=null;BMT.classList.remove("on");soloStart()}else{ON.dk=BM.my;if(BM.mode==="random")onlRandom();else onlRoomMenu()}}
@@ -115,7 +115,10 @@ BMT.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;pop(
   if(b.id==="bmbk")setTimeout(bmatBack,120);
   else if(b.dataset.s==="tab"){soloTab(b.dataset.id);bmatOpen(b.dataset.id)}
   else if(b.dataset.s==="tier")tierPick(+b.dataset.id)
-  else if(b.dataset.s){if(b.dataset.s==="my"){BM.my=b.dataset.id;ACT=BM.my;dkSave()}else if(b.dataset.s==="stage")stagePick(+b.dataset.id);else if(b.dataset.s==="lv"){BM.lv=+b.dataset.id;try{localStorage.setItem("cpuLv",BM.lv)}catch(e){}BMT.querySelector(".bmlb").style.setProperty("--v",BM.lv)}else BM.cpu=b.dataset.id;BMT.querySelectorAll(`[data-s="${b.dataset.s}"]`).forEach(x=>x.classList.toggle("on",x===b))}
+  else if(b.dataset.s==="stage")stageOpen(+b.dataset.id)
+  else if(b.dataset.a==="fight")stageFight()
+  else if(b.dataset.a==="stclose")stageClose()
+  else if(b.dataset.s){if(b.dataset.s==="my"){BM.my=b.dataset.id;ACT=BM.my;dkSave()}else if(b.dataset.s==="lv"){BM.lv=+b.dataset.id;try{localStorage.setItem("cpuLv",BM.lv)}catch(e){}BMT.querySelector(".bmlb").style.setProperty("--v",BM.lv)}else BM.cpu=b.dataset.id;BMT.querySelectorAll(`[data-s="${b.dataset.s}"]`).forEach(x=>x.classList.toggle("on",x===b))}
   else if(b.dataset.a==="edit")setTimeout(bmatEdit,150);else if(b.dataset.a==="go")setTimeout(bmatGo,150)};
 $("sresr").onclick=()=>{$("sres").classList.remove("on");init()};
 $("sresb").onclick=()=>{$("sres").classList.remove("on");bmatOpen(BM.st?"stage":"solo")};
