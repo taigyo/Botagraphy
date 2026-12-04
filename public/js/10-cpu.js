@@ -7,7 +7,7 @@ const cpuClamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const cpuLvName=v=>v<.3?"弱い":v<.7?"普通":"強い";
 /* syn＝手札・盤面とのシナジー／塞ぎの読み（0で無効）、ord＝同ターンはマス番号の小さい順に解決される事を読む、use＝カードの最低限の使い方を守る。弱いほどオフ */
 const cpuP=(lv,opt)=>Object.assign({lv,miss:.3*Math.pow(1-lv,1.6),K:1+Math.round(lv*lv*24),T:.4+(1-lv)*5,fx:cpuClamp(lv*1.3),opp:lv>.3,cm:6+Math.round(lv*lv*24),look:lv,syn:cpuClamp((lv-.25)/.6),ord:lv>.4,use:lv>.35},opt||{});
-function cpu(){return aiPlan(1,S.lv?S.lv[1]:.5,S.opt&&S.opt[1])}
+function cpu(){rcs();return aiPlan(1,S.lv?S.lv[1]:.5,S.opt&&S.opt[1])}
 
 /* 効果の価値（スコア単位）。数値つきの効果は盤面に仮適用して面の差に反映するので、ここは「盤面に出ない価値」だけ */
 const AI_V={mana:1.6,draw:1.4,cost:.55};

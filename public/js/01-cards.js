@@ -33,10 +33,12 @@ SEL.aa=(b,i)=>adj8(i).filter(j=>S.board[j]);
 const isTr=x=>!!x&&x.card.a.includes("木");
 SEL.at=()=>S.board.map((x,j)=>j).filter(j=>isTr(S.board[j]));
 SEL.tn=(b,i)=>adj(i).filter(j=>isTr(S.board[j]));
-const gm=(o,n)=>{S.mana[o]+=n;if(n>0)(S.mg||(S.mg=[0,0]))[o]=1;if(n>0)S.board.forEach((x,j)=>{if(x&&x.o===o&&x.card.f.some(f=>f.w==="m")){if(gb(j,1))(S.mq=S.mq||[]).push(j)}})};
+const gm=(o,n)=>{S.mana[o]+=n;if(n>0)(S.mg||(S.mg=[0,0]))[o]=1;if(n>0)S.board.forEach((x,j)=>{if(x&&x.o===o&&x.card.f.some(f=>f.w==="m")){if(gb(j,1))(S.mq=S.mq||[]).push(j)}});
+  /* 試練ルール（木）：効果でマナが増えたとき、ランダムな相手のカード1つ-n。S.rule.mp={n,boss?}（boss:1 ならCPU側だけ） */
+  const mp=n>0&&S.rule&&S.rule.mp;if(mp&&(!mp.boss||o===1)){const T=S.board.map((x,j)=>j).filter(j=>S.board[j]&&S.board[j].o!==o);if(T.length){const j=T[RN(T.length)];if(gb(j,-mp.n)){(S.mq=S.mq||[]).push([j,-mp.n]);LG("fx",o,`試練ルール：${S.board[j].card.n}が-${mp.n}（${cellN(j)}）`)}}}};
 const guardSet=()=>[0,1].map(o=>S.board.some(x=>x&&x.o===o&&x.card.f.some(f=>f.w==="h")));
 const fadeOut=async ix=>{ix.forEach(i=>{const el=document.querySelector(`#board [data-i="${i}"] .cd`);if(el)el.classList.add("fo")});await sleep(700)};
-const mq=async()=>{const q=S.mq||[];S.mq=[];for(const j of q){if(!S.board[j])continue;S.fx={cell:j,k:"clash",c:"buff",txt:"+1"};render();await sleep(750)}};
+const mq=async()=>{const q=S.mq||[];S.mq=[];for(const e of q){const[j,n]=Array.isArray(e)?e:[e,1];if(!S.board[j])continue;S.fx={cell:j,k:"clash",c:n<0?"debuff":"buff",txt:(n>0?"+":"")+n};render();await sleep(750)}};
 const edge=i=>{const r=i/6|0,c=i%6;return r%5===0||c%5===0};
 /* ---- 新カード用の共通部品 ---- */
 // フジ(w:"z")の隣はパワーアップ不可。プラスの加算はすべて gb() を通す

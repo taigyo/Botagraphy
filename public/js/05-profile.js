@@ -7,8 +7,11 @@ const PROF_K="bota_prof_v1",EPI=["芽吹きの園丁","深緑の守り人","花�
 const CHR=[{k:"kp",n:"クプ"},{k:"br",n:"バロク"},{k:"fl",n:"フルーリ"},{k:"hd",n:"ヘデラ"},{k:"mj",n:"ムージュ"}],CHR_DEF="kp",chOk=k=>typeof k==="string"&&CHR.some(c=>c.k===k),
  chImg=(k,ex)=>"img/ch-"+(chOk(k)?k:CHR_DEF)+(ex==="win"||ex==="lose"?"-"+ex:"")+".webp",chName=k=>(CHR.find(c=>c.k===k)||CHR[0]).n,
  chLoad=k=>["","win","lose"].forEach(x=>{const i=new Image();i.src=chImg(k,x)});
+/* 所持キャラ（v0.19）：クプ・ムージュは最初から。フルーリ・ヘデラ・バロクは、ソロステージの「試練」クリアで増える。localStorage bota_chr_v1 */
+const CHO_K="bota_chr_v1",CHO_DEF=["kp","mj"],CHO=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(CHO_K)||"null");if(Array.isArray(j))return[...CHO_DEF,...j.filter(chOk)]}catch{}return CHO_DEF})()),
+ chHas=k=>CHO.has(k),choAdd=k=>{if(!chOk(k)||CHO.has(k))return false;CHO.add(k);try{localStorage.setItem(CHO_K,JSON.stringify([...CHO]))}catch{}return true};
 let PROF=(()=>{let j={};try{j=JSON.parse(localStorage.getItem(PROF_K)||"{}")||{}}catch{}const old=(localStorage.getItem(NMK)||"").slice(0,12),ok=/^(c:(\w\w)|e:.+)$/.exec(j.icon||"");
- return{icon:ok&&(ok[2]?!!ART_N[ok[2]]:true)?j.icon:"e:🌱",name:(typeof j.name==="string"?j.name:old).trim().slice(0,12)||"プレイヤー",title:EPI.includes(j.title)?j.title:"",ch:chOk(j.ch)?j.ch:CHR_DEF}})();
+ return{icon:ok&&(ok[2]?!!ART_N[ok[2]]:true)?j.icon:"e:🌱",name:(typeof j.name==="string"?j.name:old).trim().slice(0,12)||"プレイヤー",title:EPI.includes(j.title)?j.title:"",ch:chOk(j.ch)&&chHas(j.ch)?j.ch:CHR_DEF}})();
 const profSave=()=>{try{localStorage.setItem(PROF_K,JSON.stringify(PROF));localStorage.setItem(NMK,PROF.name)}catch{}};
 /* いま使っているアイコン・二つ名は所持扱い（ショップ制になる前から使っていた人のため） */
 if(!ICO.includes(PROF.icon)){ICO.push(PROF.icon);icoSave()}if(PROF.title&&!TTO.includes(PROF.title)){TTO.push(PROF.title);ttoSave()}
@@ -37,7 +40,7 @@ function bsetClose(){$("bset").classList.remove("on");homeOpen()}
    アイコン・二つ名・キャラはクリックで「所持している一覧」を出す（他に持っていなければ出さない）。名前はクリックで入力欄（フォーカスが外れると戻る） ---- */
 const PS=document.createElement("div");PS.id="pset";document.body.append(PS);
 const icOwned=()=>[...ICON_E.map(e=>"e:"+e),...Object.keys(ART_N).map(k=>"c:"+k)].filter(i=>ICO.includes(i)),
- ttOwned=()=>EPI.filter(t=>TTO.includes(t)),chOwned=()=>CHR/* キャラは今は全員所持。入手方法が増えたらここで絞る */;
+ ttOwned=()=>EPI.filter(t=>TTO.includes(t)),chOwned=()=>CHR.filter(c=>chHas(c.k));
 let PSP="";/* いま開いている一覧：ic／tt／ch */
 const chLayers=k=>`<i class="chf" style="background-image:url(${chImg(k)})"></i><i class="chf w" style="background-image:url(${chImg(k,"win")})"></i>`;
 function psOpen(){$("home").classList.remove("on");PSP="";
@@ -87,7 +90,7 @@ $("bsc2").onclick=()=>{pop($("bsc2"));if(!bsFl)bsFlip(true);else bmatOpen("room"
 
 /* ---- 対戦設定：デッキ選択（ソロ・ランダム・ルーム共通）。自分のデッキ／ソロはCPUのデッキも選べる ---- */
 const BMT=document.createElement("div");BMT.id="bmat";document.body.append(BMT);
-const BMI={solo:["ソロ","フリー対戦：デッキと強さを自由に選ぶ","バトル開始"],random:["ランダムマッチ","世界のだれかと対戦","マッチング開始"],room:["ルーム","合言葉で友だちと対戦","ルームへ進む"],stage:["ソロ","ステージ：勝ち進んで次を解放","ステージ開始"]};
+const BMI={solo:["ソロ","フリー対戦：デッキと強さを自由に選ぶ","バトル開始"],random:["ランダムマッチ","世界のだれかと対戦","マッチング開始"],room:["ルーム","合言葉で友だちと対戦","ルームへ進む"],stage:["ソロ","ステージ：キャラクターに挑戦して、カードとキャラを手に入れよう","ステージ開始"]};
 const bmFull=d=>dkFull(d);
 function bmatOpen(mode){if(mode)BM.mode=mode;if(BM.mode==="stage")stageInit();$("home").classList.remove("on");$("bset").classList.remove("on");$("dkb").classList.remove("on");
   if(!DKS.some(d=>d.id===BM.my&&bmFull(d)))BM.my=(DKS.find(d=>d.id===ACT&&bmFull(d))||DKS.find(bmFull)||{}).id||null;
@@ -111,6 +114,7 @@ function bmatEdit(){const k=DKS.findIndex(d=>d.id===BM.my);SELD=k>=0?k:0;DKRET=1
 BMT.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;pop(b);
   if(b.id==="bmbk")setTimeout(bmatBack,120);
   else if(b.dataset.s==="tab"){soloTab(b.dataset.id);bmatOpen(b.dataset.id)}
+  else if(b.dataset.s==="tier")tierPick(+b.dataset.id)
   else if(b.dataset.s){if(b.dataset.s==="my"){BM.my=b.dataset.id;ACT=BM.my;dkSave()}else if(b.dataset.s==="stage")stagePick(+b.dataset.id);else if(b.dataset.s==="lv"){BM.lv=+b.dataset.id;try{localStorage.setItem("cpuLv",BM.lv)}catch(e){}BMT.querySelector(".bmlb").style.setProperty("--v",BM.lv)}else BM.cpu=b.dataset.id;BMT.querySelectorAll(`[data-s="${b.dataset.s}"]`).forEach(x=>x.classList.toggle("on",x===b))}
   else if(b.dataset.a==="edit")setTimeout(bmatEdit,150);else if(b.dataset.a==="go")setTimeout(bmatGo,150)};
 $("sresr").onclick=()=>{$("sres").classList.remove("on");init()};

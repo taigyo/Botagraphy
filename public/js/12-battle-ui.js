@@ -14,7 +14,8 @@ const whoMe=()=>({name:PROF.name,icon:PROF.icon,title:PROF.title,ch:PROF.ch});
 /* CPUのキャラ：人物ごとの指定。自分と同じキャラは避けて次のキャラにずらす。指定が無ければ名前から決める（毎回同じ） */
 function cpuCh(w){let k=chOk(w.ch)?w.ch:nameCh(w.name);if(k===PROF.ch)k=CHR[(CHR.findIndex(c=>c.k===k)+1)%CHR.length].k;return k}
 function nameCh(n){let h=0;for(const c of String(n||""))h=(h*31+c.charCodeAt(0))>>>0;return CHR[h%CHR.length].k}
-function whoCpu(lv){let w;if(BM.st&&BM.st.who)w=BM.st.who;else{const L=CPU_WHO.filter(x=>x.b===(lv<.34?0:lv<.67?1:2));w=L[Math.floor(Math.random()*L.length)]}return{...w,ch:cpuCh(w)}}
+/* ステージの相手は名前＝キャラクターなので、自分と同じキャラでも絵はずらさない（左右反転で向かい合う） */
+function whoCpu(lv){if(BM.st&&BM.st.who)return{...BM.st.who};const L=CPU_WHO.filter(x=>x.b===(lv<.34?0:lv<.67?1:2)),w=L[Math.floor(Math.random()*L.length)];return{...w,ch:cpuCh(w)}}
 function whoOpp(){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return{name:NET.opp||"相手",icon:op&&okIc(op.icon)?op.icon:"e:🌿",title:op&&EPI.includes(op.title)?op.title:"",ch:op&&chOk(op.ch)?op.ch:nameCh(NET.opp)}}
 /* 結果の表情：勝った側＝win／負けた側＝lose／引き分けと対戦中＝通常。o＝0自分・1相手 */
 const chEx=o=>{if(!S||!S.over)return"";const r=S.res;return r==="あなたの勝ち"?(o===0?"win":"lose"):r==="CPUの勝ち"?(o===0?"lose":"win"):""};
@@ -27,13 +28,16 @@ function plEnd(){if(!S||!S.who)return;[0,1].forEach(o=>{const f=$("pl"+o)&&$("pl
 /* only1＝相手だけ更新（オンラインで相手の情報が届いたとき） */
 /* 相手の裏面：オンラインは相手が送った装着中の裏面、ソロはCPUの名前から決める（毎回同じ） */
 function oppBk(){if(NET.on){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return op&&BKD[op.bk]?op.bk:"std"}const ks=Object.keys(BKD),n=S&&S.who&&S.who[1]?S.who[1].name:"";let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return n?ks[h%ks.length]:"std"}
-function bui(only1){if(!S)return;if(!only1)S.who=[whoMe(),NET.on?whoOpp():whoCpu(S.lv[1])];else S.who[1]=whoOpp();S.who.forEach(w=>chLoad(w.ch));plShow()}
+function bui(only1){if(!S)return;if(!only1)S.who=[whoMe(),NET.on?whoOpp():whoCpu(S.lv[1])];else S.who[1]=whoOpp();S.who.forEach(w=>chLoad(w.ch));plShow();ruleShow()}
+/* 試練ルールの札（ターン表示の下）。ルールが無ければ消す */
+function ruleShow(){let b=$("rulb");const r=S&&S.rule;if(!r){if(b)b.remove();return}if(!b){b=document.createElement("span");b.id="rulb";$("tbar").appendChild(b)}b.innerHTML=`<i>⚔</i><b>${esc(r.name)}</b><span>${esc(r.text)}</span>`}
 
 /* ---- VS画面：バトル開始時、マリガンの前に互いのプレイヤー情報を数秒見せる（タップで早送り）。S.who は bui() が先に作る ---- */
 function vsScreen(){return new Promise(res=>{const w=S&&S.who;if(!w||!w[0]||!w[1]){res();return}
   const old=$("vs");if(old)old.remove();const el=document.createElement("div");el.id="vs";
   const side=(p,c,tag)=>`<div class="vsp ${c}"><span class="vst">${tag}</span>${chHTML(p.ch,"","vsch"+(c==="r"?" flip":""))}<b>${esc(p.name)}</b><em>${p.title?esc(p.title):"&nbsp;"}</em></div>`;
-  el.innerHTML=`<div class="vsbg"></div>${side(w[0],"l","あなた")}<div class="vsv"><span>VS</span></div>${side(w[1],"r","対戦相手")}`;document.body.appendChild(el);
+  const st=BM.st&&!NET.on?BM.st:null;
+  el.innerHTML=`<div class="vsbg"></div>${side(w[0],"l","あなた")}<div class="vsv"><span>VS</span></div>${side(w[1],"r","対戦相手")}${st?`<div class="vsst"><b>${esc(st.name)}</b><span>${esc(st.tier.name)}</span></div>`:""}${S.rule?`<div class="vsr"><b>${esc(S.rule.name)}</b><span>${esc(S.rule.text)}</span></div>`:""}`;document.body.appendChild(el);
   const t0=Date.now();let done=0;const end=()=>{if(done)return;done=1;res();/* マリガン画面が出てから消す */setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),450)},60)};
   setTimeout(end,3200);el.onclick=()=>{if(Date.now()-t0>1000)end()}})}
 

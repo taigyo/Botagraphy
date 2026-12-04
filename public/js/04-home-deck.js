@@ -1,10 +1,18 @@
 /* ===== ホーム・デッキ構築 ===== */
 const DK_KEY="botagraphy.decks2",isMn=c=>c.a.includes("メイン");
 const POOL=CARDS.filter(c=>(c.d==="f"||c.d==="t")&&!c.tok),TOKS=CARDS.filter(c=>c.tok),MAINS=POOL.filter(isMn),NORM=POOL.filter(c=>!isMn(c)),byN=n=>POOL.find(c=>c.n===n)||TOKS.find(c=>c.n===n);
-const dkNew=(name,s,emp)=>({id:"d"+Date.now().toString(36)+rnd(1e4),name,main:s?s.main:emp?null:(MAINS[0]?MAINS[0].n:null),k:s?[...s.k]:emp?[]:NORM.filter(c=>c.d==="f").map(c=>c.n),bk:s&&BKO.includes(s.bk)?s.bk:"std"});
+/* ---- 所持カード（v0.19）：既定は花デッキだけ。ソロステージの「強い」クリアで、その相手のデッキが増える。
+   未所持のカードはデッキ構築の一覧に出さない。トークンは持ち主のメインを持っていれば所持扱い。localStorage bota_own_v1（既定以外の名前の配列） ---- */
+const OWN_K="bota_own_v1",OWN_DEF=POOL.filter(c=>c.d==="f").map(c=>c.n);
+const HAVE=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(OWN_K)||"null");if(Array.isArray(j))return[...OWN_DEF,...j.filter(n=>byN(n)&&!byN(n).tok)]}catch(e){}return OWN_DEF})());
+const owned=n=>{const c=byN(n);return!!c&&(c.tok?CARDS.some(m=>m.tk===n&&HAVE.has(m.n)):HAVE.has(n))};
+const ownSave=()=>{try{localStorage.setItem(OWN_K,JSON.stringify([...HAVE].filter(n=>!OWN_DEF.includes(n))))}catch(e){}};
+/* 新しく増えたカード名の配列を返す */
+function ownAdd(names){const nw=[...new Set(names)].filter(n=>byN(n)&&!byN(n).tok&&!HAVE.has(n));nw.forEach(n=>HAVE.add(n));if(nw.length)ownSave();return nw}
+const dkNew=(name,s,emp)=>({id:"d"+Date.now().toString(36)+rnd(1e4),name,main:s?s.main:emp?null:((MAINS.find(c=>owned(c.n))||{}).n||null),k:s?[...s.k]:emp?[]:NORM.filter(c=>c.d==="f").map(c=>c.n),bk:s&&BKO.includes(s.bk)?s.bk:"std"});
 const BM={mode:"solo",my:null,cpu:"preset",lv:(()=>{try{const v=parseFloat(localStorage.getItem("cpuLv"));return v>=0&&v<=1?v:.5}catch(e){return .5}})()};let DKRET=0;
 let DKS=[dkNew("花デッキ")],ACT=DKS[0].id,SELD=0,started=false,DKL=0,LP=null,TOAST="";
-try{const j=JSON.parse(localStorage.getItem(DK_KEY)||"null");if(j&&Array.isArray(j.decks)&&j.decks.length){DKS=j.decks.map(d=>({id:String(d.id),name:String(d.name||"デッキ"),main:byN(d.main)&&isMn(byN(d.main))&&!byN(d.main).tok?d.main:null,k:[...new Set((d.k||[]).filter(n=>byN(n)&&!isMn(byN(n))&&!byN(n).tok))].slice(0,12),bk:BKO.includes(d.bk)?d.bk:"std"}));ACT=DKS.some(d=>d.id===j.act)?j.act:DKS[0].id}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(DK_KEY)||"null");if(j&&Array.isArray(j.decks)&&j.decks.length){DKS=j.decks.map(d=>({id:String(d.id),name:String(d.name||"デッキ"),main:byN(d.main)&&isMn(byN(d.main))&&!byN(d.main).tok&&owned(d.main)?d.main:null,k:[...new Set((d.k||[]).filter(n=>byN(n)&&!isMn(byN(n))&&!byN(n).tok&&owned(n)))].slice(0,12),bk:BKO.includes(d.bk)?d.bk:"std"}));ACT=DKS.some(d=>d.id===j.act)?j.act:DKS[0].id}}catch(e){}
 const dkSave=()=>{try{localStorage.setItem(DK_KEY,JSON.stringify({decks:DKS,act:ACT}))}catch(e){}};
 const dkFull=d=>!!d.main&&d.k.length===12,dkCnt=d=>(d.main?1:0)+d.k.length*2;
 function myDeck(id){let d=DKS.find(x=>x.id===(id||ACT));if(!d||!dkFull(d))d=dkNew("");
@@ -47,10 +55,11 @@ function dkRender(){
   $("dkcurve").innerHTML=h;$("dkavg").textContent=`平均コスト ${n?(sum/n).toFixed(1):"-"}`;
   const R=$("dkg"),st=R.scrollTop;R.innerHTML="";HITS=0;
   [["メイン",MAINS],["通常カード",NORM],["トークン",TOKS]].forEach(([t,a])=>{const hh=document.createElement("h3");hh.textContent=t;if(t==="メイン")hh.dataset.t="メイン";R.appendChild(hh);const gg=document.createElement("div");gg.className="dkgr";
-    a.filter(dkMatch).forEach(c=>{HITS++;const e=cardEl(c);if(c.n===D.main||D.k.includes(c.n)){e.classList.add("in");e.insertAdjacentHTML("beforeend",'<b class="dkok">✓</b>')}gg.appendChild(e)});if(!gg.childElementCount)hh.remove();else R.appendChild(gg)});if(!HITS){const p=document.createElement("p");p.className="dkno";p.textContent="該当するカードがありません";R.appendChild(p)}
+    a.filter(c=>owned(c.n)).filter(dkMatch).forEach(c=>{HITS++;const e=cardEl(c);if(c.n===D.main||D.k.includes(c.n)){e.classList.add("in");e.insertAdjacentHTML("beforeend",'<b class="dkok">✓</b>')}gg.appendChild(e)});if(!gg.childElementCount)hh.remove();else R.appendChild(gg)});if(!HITS){const p=document.createElement("p");p.className="dkno";p.textContent="該当するカードがありません";R.appendChild(p)}
+  {const lk=POOL.filter(c=>!owned(c.n)).length;if(lk){const p=document.createElement("p");p.className="dkno dklk";p.textContent=`未入手のカードが、あと${lk}種あります。ソロのステージで手に入ります`;R.appendChild(p)}}
   R.scrollTop=st}
 const dkCards=D=>[...(D.main?[[byN(D.main),1]]:[]),...D.k.map(n=>[byN(n),2])];
-function dkToggle(n){const D=DKS[SELD],c=byN(n);TOAST="";if(c.tok){TOAST="トークンはデッキに入れられません";dkRender();return}
+function dkToggle(n){const D=DKS[SELD],c=byN(n);TOAST="";if(!owned(n))return;if(c.tok){TOAST="トークンはデッキに入れられません";dkRender();return}
   if(isMn(c)){D.main=D.main===n?null:n}
   else if(D.k.includes(n))D.k.splice(D.k.indexOf(n),1);
   else if(D.k.length>=12)TOAST="通常カードは12種までです。先に1種抜いてください";

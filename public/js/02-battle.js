@@ -17,17 +17,23 @@ function forceEnd(res,msg,o){if(!S||S.over)return false;o=o||{};S.halt=1;S.oPend
   render();finale(res);if(BM.st&&!NET.on)stageEnd(res);return true}
 function init(){$("pp").classList.remove("on");$("sres").classList.remove("on");if(typeof stageUi==="function")stageUi();const og=$("mg");if(og)og.remove();
   const win=Math.max(1,Math.min(20,+$("win").value||5));$("win").value=win;
-  S={win,max:win*3,turn:0,mana:[0,0],hand:[[],[]],board:Array(36).fill(null),pts:[0,0],st:[],sel:null,over:false,busy:false,log:"",res:"",hide:new Set(),fx:null,jq:[],pop:null,ini:0,nm:[0,0],stk:null,lv:[.5,Math.max(0,Math.min(1,BM.st?BM.st.lv:BM.lv==null?.5:BM.lv))],deck:[myDeck(BM.my||ACT),BM.st?stageDeck(BM.st):BM.cpu==="preset"||!DKS.some(d=>d.id===BM.cpu)?mkDeck("f").filter(c=>c.m!==0):myDeck(BM.cpu)]};
+  S={rule:BM.st&&BM.st.rule||null,win,max:win*3,turn:0,mana:[0,0],hand:[[],[]],board:Array(36).fill(null),pts:[0,0],st:[],sel:null,over:false,busy:false,log:"",res:"",hide:new Set(),fx:null,jq:[],pop:null,ini:0,nm:[0,0],stk:null,lv:[.5,Math.max(0,Math.min(1,BM.st?BM.st.lv:BM.lv==null?.5:BM.lv))],deck:[myDeck(BM.my||ACT),BM.st?stageDeck(BM.st):BM.cpu==="preset"||!DKS.some(d=>d.id===BM.cpu)?mkDeck("f").filter(c=>c.m!==0):myDeck(BM.cpu)]};
   if(typeof bui==="function")bui();
   S.deck[1].forEach(c=>{c.fx=[];c.fr=null});/* CPUのカードには自分の枠・エフェクトを出さない */
-  const MN=[0,1].map(o=>S.deck[o].find(c=>c.m===1));for(let i=0;i<3;i++){dr(0);dr(1)}
-  const s0=S;S.busy=true;(typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(()=>{if(S!==s0)return;const tkf=o=>CARDS.find(c=>c.n===(MN[o]&&MN[o].tk||"牡丹のはなびら"));S.hand[0].push({...tkf(0),nw:Date.now()});S.hand[1].push({...tkf(1)});S.busy=false;next()});
+  const MN=[0,1].map(o=>S.deck[o].find(c=>c.m===1));for(let i=0;i<3;i++){dr(0);dr(1)}rcs();
+  const s0=S;S.busy=true;(typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(()=>{if(S!==s0)return;const tkf=o=>CARDS.find(c=>c.n===(MN[o]&&MN[o].tk||"牡丹のはなびら"));S.hand[0].push({...tkf(0),nw:Date.now()});S.hand[1].push({...tkf(1)});rcGive();S.busy=false;next()});
 }
 async function next(){
-  const s0=S;S.busy=true;S.turn++;LG("turn",-1,"");banner(S.turn);const g=S.turn>=4?3:2;S.mana[0]+=g+S.nm[0];S.mana[1]+=g+S.nm[1];S.nm=[0,0];
+  const s0=S;S.busy=true;S.turn++;LG("turn",-1,"");if(S.turn===1&&S.rule)LG("fx",-1,"試練ルール："+S.rule.text);banner(S.turn);const g=S.turn>=4?3:2;S.mana[0]+=g+S.nm[0];S.mana[1]+=g+S.nm[1];S.nm=[0,0];
   if(S.turn>1){render();await sleep(1400);if(S!==s0)return;await sweep();if(S!==s0)return;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");S.ini^=1;dr(0);dr(1)}
   S.st=[];S.sel=null;S.busy=false;if(NET.on)NET.t0=Date.now();render();tutEv("turnready");
 }
+/* ---- 試練ルール（ステージの「試練」。11-solo.js の STAGES[].trial が S.rule に入る） ----
+   cost:[自分,CPU]＝手札のコストを常に-n（0未満にならない）／give:[{o,n,c}]＝開始時に手札へ加える（o=1がCPU、c=コスト）／mp:{n}＝効果でマナが増えたとき相手のカードを-n（01-cards.js の gm）。
+   手札のコストは card.c をそのまま書き換える（表示・マナ計算・CPUの思考が自然に追従）。rk＝すでに引いた分（二重に引かない） */
+function rcOne(c,o){const k=S.rule&&S.rule.cost&&S.rule.cost[o]||0;if(!k)return;const d=k-(c.rk||0);if(d>0){c.c=Math.max(0,c.c-d);c.rk=k}}
+const rcs=()=>{if(S&&S.rule&&S.rule.cost)[0,1].forEach(o=>S.hand[o].forEach(c=>rcOne(c,o)))};
+const rcGive=()=>(S.rule&&S.rule.give||[]).forEach(g=>{const c={...byCard(g.n),c:g.c};if(g.o===0)c.nw=Date.now();S.hand[g.o].push(c)});
 const left=()=>S.mana[0]-S.st.reduce((a,s)=>a+s.card.c,0);
 function sums(){const s=[[0,0],[0,0],[0,0],[0,0]];S.board.forEach((b,i)=>{if(b)s[ar(i)][b.o]+=pw(b,i)});return s}
 function wins(){return sums().map(([a,b])=>a>b?0:b>a?1:2)}
@@ -100,7 +106,7 @@ async function mulligan(){
     const els=idx.map(i=>sl[i]);await run(els,OUT,650,"forwards");
     const names=new Set(H.map(c=>c.n)),nw=[];
     for(const c of s.deck[0]){if(nw.length>=idx.length)break;if(!names.has(c.n)&&!nw.some(x=>x.n===c.n))nw.push(c)}
-    nw.forEach(c=>s.deck[0].splice(s.deck[0].indexOf(c),1));
+    nw.forEach(c=>s.deck[0].splice(s.deck[0].indexOf(c),1));nw.forEach(c=>rcOne(c,0));
     const ret=idx.slice(0,nw.length).map(i=>H[i]);
     idx.forEach((i,k)=>{if(nw[k])H[i]=nw[k]});
     s.deck[0].push(...ret);s.deck[0].sort(()=>Math.random()-.5);
@@ -252,7 +258,7 @@ document.addEventListener("mouseover",e=>{
   else info.classList.remove("on");
 });
 const HPOS=new WeakMap();/* 手札の前回位置（増減時に滑らかに動かすため） */
-function render(){
+function render(){rcs();
   $("board").classList.toggle("sel",S.sel!==null);$("board").style.setProperty("--pv",S.sel!==null&&S.hand[0][S.sel]?'"'+S.hand[0][S.sel].e+'"':'""');$("board").style.setProperty("--pi",S.sel!==null&&S.hand[0][S.sel]&&ART[S.hand[0][S.sel].n]?"var(--i-"+ART[S.hand[0][S.sel].n]+")":"none");$("turn").textContent=`ターン ${S.turn} / ${S.max}`;$("ffb").disabled=!!S.over;
   $("gl").innerHTML=gauge(0,S.pop===0);$("gr").innerHTML=gauge(1,S.pop===1);S.pop=null;
   setMana(left());
