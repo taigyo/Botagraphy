@@ -101,12 +101,17 @@ const LINE_CFG={
 };
 const LINE_END={win:1,lose:1,even:1},SAYLAST={};
 /* フキダシ（#pl1 の子）。長さに合わせて表示時間を決め、次の台詞が来たら差し替える */
-function sayShow(ch,t,end){const pl=$("pl1");if(!pl)return;let b=pl.querySelector(".sbub");if(b)b.remove();
-  b=document.createElement("span");b.className="sbub ch-"+ch;b.textContent=t;pl.append(b);
+function sayShow(ch,t,end){const pl=$("pl1");if(!pl)return;
+  /* フキダシは画面全体の最前面（カード詳細 #info／#finfo より手前）に置き、キャラ画像の真下に合わせる */
+  let L=$("sbl");if(!L){L=document.createElement("div");L.id="sbl";document.body.append(L)}
+  L.innerHTML="";const b=document.createElement("span");b.className="sbub ch-"+ch;b.textContent=t;L.append(b);sayPlace(b);
   const id=b._id=Date.now()+Math.random();SAYLAST.id=id;SAYLAST.at=Date.now();
   setTimeout(()=>{if(b.isConnected&&b._id===id)b.classList.add("out")},Math.max(2600,t.length*150)+(end?1500:0));
   setTimeout(()=>{if(b.isConnected&&b._id===id)b.remove()},Math.max(2600,t.length*150)+(end?1500:0)+450)}
-function stSay(ev){if(!S||NET.on||!BM.st||!S.who||(S.over&&!LINE_END[ev]))return;
+function sayPlace(b){const pl=$("pl1"),im=pl&&(pl.querySelector(".plc")||pl);if(!im)return;const r=im.getBoundingClientRect(),w=b.offsetWidth,x=Math.max(8,Math.min(r.left,innerWidth-w-12));
+  b.style.left=x+"px";b.style.top=(r.bottom+12)+"px";b.style.setProperty("--tx",Math.max(14,r.left+r.width/2-x-10)+"px")}
+addEventListener("resize",()=>{const b=document.querySelector("#sbl .sbub");if(b)sayPlace(b)});
+function stSay(ev){if(!S||NET.on||!BM.st||!S.who||(S.over&&!LINE_END[ev]))return;if(typeof TUT!=="undefined"&&TUT.on)return;/* チュートリアル中は話さない */
   /* 最後のポイント（決着がつく得点・最終ターン）のあとには決着のセリフが続くので、ここでは何も言わない */
   if((ev==="ptSelf"||ev==="ptFoe"||ev==="draw")&&(S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max))return;
   const ch=BM.st.who.ch,tn=TIER_TONE[BM.st.tier&&BM.st.tier.k],LT=tn&&LINES_T[ch]&&LINES_T[ch][tn]&&LINES_T[ch][tn][ev],L=LT&&LT.length?LT:LINES[ch]&&LINES[ch][ev],cfg=LINE_CFG[ch]||{};if(!L||!L.length)return;

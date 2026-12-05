@@ -77,17 +77,17 @@ FRAMES = [
  # ---- キャラ専用（ステージ報酬。ショップには並ばない）----
  dict(id="hanazono", m=ring(edges(3.0, 3.0, 6, True, 8)), g="linear-gradient(160deg,#fffaf0,#ffd9e6 35%,#fff2c8 55%,#ffb7cf 80%,#fff6e6)", sh="#ffffff", p=7, mo=corners(DAISY), go="radial-gradient(circle at 50% 50%,#fff8c0,#ffd0e0 58%,#ff9ec0)", ca="frt", gl="#ffc0d666", dd=1),
  dict(id="tsutaato", m=ring(chamfer(3.4, (10, 10, 10, 10)), chamfer(5.6, (8, 8, 8, 8)), chamfer(6.4, (7, 7, 7, 7))), g="linear-gradient(150deg,#2a3a30,#5f7f66 30%,#1b2a22 55%,#6e8c70 78%,#2d4034)", sh="#b6e8c0", p=9, mo=corners(VINE), go="linear-gradient(135deg,#d8ffd0,#6fcf7a 55%,#2f9a58)", ca="frt", gl="#7fe0a044", dd=1),
- dict(id="sennen", m=ring(rr(3.8, 5), rr(5.8, 4), rr(6.6, 3.6)), g="linear-gradient(135deg,#5a3418,#9a6a34 28%,#e7c070 50%,#7a4a22 72%,#3e220f)", aa="frw", pa=12, mo=corners(LEAF), go="linear-gradient(135deg,#ffe9a0,#e89a2c 55%,#a8561a)", ca="frt", gl="#e8a84a55", dd=1),
+ dict(id="sennen", m=ring(rr(3.8, 5), rr(5.8, 4), rr(6.6, 3.6)), g="linear-gradient(135deg,#5a3418,#9a6a34 28%,#e7c070 50%,#7a4a22 72%,#3e220f)", aa="frg", pa=12, mo=corners(LEAF), go="linear-gradient(135deg,#ffe9a0,#e89a2c 55%,#a8561a)", ca="frt", gl="#e8a84a55", dd=1),
  dict(id="gild", m=ring(rr(3.2, 7), rr(5.4, 5.2), rr(6.2, 4.6)), g="linear-gradient(135deg,#fff0b0,#e0a93a 28%,#fff3c0 50%,#c98a1e 74%,#f6d77a)", sh="#fffbe6", p=6, gl="#f6d77a88", dd=1),
  dict(id="argent", m=ring(chamfer(3.2, (14, 14, 14, 14)), chamfer(5.6, (11, 11, 11, 11)), chamfer(6.4, (10, 10, 10, 10))), g="linear-gradient(160deg,#fff,#b8c6dc 30%,#eef3fb 52%,#8fa3c4 78%,#f4f8ff)", sh="#ffffff", p=10, gl="#cfe0ffaa", dd=1),
  dict(id="sakura", m=ring(edges(2.6, 2.6, 5, False, 7)), g="linear-gradient(160deg,#ffe4ee,#ff9fc0 45%,#ffd0e0 70%,#ff86b0)", p=5, mo=corners(SAKURA), go="radial-gradient(circle at 50% 50%,#fff,#ffc0d6 60%,#ff8fb4)", gl="#ffa8c855", dd=1, cd=1, ca="frt"),
  dict(id="wakaba", m=ring(rr(3, 6)), g="linear-gradient(135deg,#d7f5a8,#6cc070 40%,#2f8f55 70%,#9ad87a)", sh="#f2ffd0", p=12, mo=corners(LEAF), go="linear-gradient(135deg,#f3ffb8,#7fd070 55%,#2f9a58)", cd=1, ca="frt"),
- dict(id="tsuru", m=ring(edges(2.8, 2.2, 4, True, 6)), g="linear-gradient(135deg,#1f6b45,#3fae6e 25%,#e9c868 50%,#3fae6e 75%,#1f6b45)", aa="frw", pa=12),
+ dict(id="tsuru", m=ring(edges(2.8, 2.2, 4, True, 6)), g="linear-gradient(135deg,#1f6b45,#3fae6e 25%,#e9c868 50%,#3fae6e 75%,#1f6b45)", aa="frg", pa=12),
  dict(id="arch", m=ring(arch(4.4)), g="linear-gradient(150deg,#fff0e6,#f0b89f 35%,#fff2ea 55%,#d99577 80%,#f6cdb9)", sh="#fff", p=12,
       mo=spots(star4(10, 12, 5) + star4(90, 12, 5) + star4(10, 48, 3.2) + star4(90, 48, 3.2)), go="linear-gradient(160deg,#fff,#ffe29a)", cd=1, ca="frt"),
  dict(id="aurora", m=ring(rr(2.6, 6), rr(4.4, 4.5), rr(5, 4)), g="conic-gradient(from var(--a),#7ef0c8,#7ab8ff,#c79bff,#ff9bd3,#ffe08a,#7ef0c8)", aa="frs", pa=10, gl="#9ad8ff66", dd=1),
  dict(id="tomoshi", m=ring(flame(3.4)), g="linear-gradient(0deg,#ff4a22,#ff9a3a 45%,#ffd36e 78%,#fff2b8)", gl="#ff8a3acc", dd=1, da="frf", pd=3),
- dict(id="umi", m=ring(rr(3.6, 7), rr(5.6, 5), rr(6.5, 4.4)), g="linear-gradient(120deg,#0b4f7a,#1aa3b8 25%,#8fe6ee 50%,#1aa3b8 75%,#0b4f7a)", aa="frw", pa=10, gl="#5fe0e855", dd=1),
+ dict(id="umi", m=ring(rr(3.6, 7), rr(5.6, 5), rr(6.5, 4.4)), g="linear-gradient(120deg,#0b4f7a,#1aa3b8 25%,#8fe6ee 50%,#1aa3b8 75%,#0b4f7a)", aa="frg", pa=10, gl="#5fe0e855", dd=1),
  dict(id="ouka", m=ring(crown(3.8)), g="linear-gradient(135deg,#f6e3ff,#b78af0 30%,#ffe58a 50%,#8a5ad8 75%,#e9d0ff)", sh="#fff4c0", p=6,
       mo=spots("".join(f"<g transform='translate({x} {y})'><path d='M0 -4.5L4.5 0L0 4.5L-4.5 0Z'/></g>" for x, y in [(50, 6.2), (6, 75), (94, 75), (50, 143.8)])), go="linear-gradient(160deg,#fff7c8,#ffd45e 55%,#e0a030)", cd=1, ca="frt"),
  dict(id="koori", m=ring(chamfer(3, (24, 8, 24, 8)), chamfer(5.6, (20, 6, 20, 6)), chamfer(6.4, (19, 5, 19, 5))), g="linear-gradient(135deg,#f2fdff,#a6e4f5 35%,#e8fbff 55%,#74c8e8 80%,#d9f6ff)", sh="#fff", p=10,
@@ -95,11 +95,42 @@ FRAMES = [
  dict(id="kintsugi", m=ring(rr(3.8, 5)), g="linear-gradient(160deg,#fffdf6,#efe6d2 55%,#fffaf0)", mo=corners(CRACK), go="linear-gradient(135deg,#fff1b0,#d9a331 50%,#fff1b0)", cd=1, ca="frt", gl="#ffe9a844", dd=1),
 ]
 
+def loop_gradient(g):
+    """linear-gradient(角度,色 位置,...) を、--gp（0%→100%）で1周期ぶん流れて元に戻る repeating-linear-gradient にする。
+    最初と最後の色が違うときは、折り返して（A..B..A）つなぎ目をなくす。"""
+    m = re.match(r"linear-gradient\((\d+deg),(.*)\)$", g)
+    ang, body = m.group(1), m.group(2)
+    parts, depth, cur = [], 0, ""
+    for ch in body:
+        if ch == "(": depth += 1
+        if ch == ")": depth -= 1
+        if ch == "," and depth == 0: parts.append(cur); cur = ""
+        else: cur += ch
+    parts.append(cur)
+    stops = []
+    for t in parts:
+        mm = re.match(r"(.*?)\s+([\d.]+)%$", t.strip())
+        stops.append([mm.group(1), float(mm.group(2))] if mm else [t.strip(), None])
+    if stops[0][1] is None: stops[0][1] = 0.0
+    if stops[-1][1] is None: stops[-1][1] = 100.0
+    i = 1
+    while i < len(stops):             # 位置の無い色は、前後の位置のあいだを等分
+        if stops[i][1] is None:
+            j = i
+            while stops[j][1] is None: j += 1
+            a0, b0 = stops[i - 1][1], stops[j][1]
+            for k in range(i, j): stops[k][1] = a0 + (b0 - a0) * (k - i + 1) / (j - i + 1)
+            i = j
+        i += 1
+    if stops[0][0].lower() != stops[-1][0].lower():
+        stops = [[c, p / 2] for c, p in stops] + [[c, 100 - p / 2] for c, p in reversed(stops[:-1])]
+    return "repeating-linear-gradient(%s,%s)" % (ang, ",".join("%s calc(%.2f%% + var(--gp))" % (c, p * 3) for c, p in stops))   # 3周期ぶんの幅（ゆったり流れる）
 def frame_css():
     o = ["""@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes frs{to{--a:360deg}}
 @keyframes frp{0%,100%{opacity:.3}50%{opacity:1}}
-@keyframes frw{from{background-position:0% 50%}to{background-position:100% 50%}}
+@property --gp{syntax:'<percentage>';inherits:false;initial-value:0%}
+@keyframes frg{from{--gp:0%}to{--gp:300%}}
 @keyframes frt{0%,100%{opacity:.62}50%{opacity:1;filter:brightness(1.35)}}
 @keyframes frf{0%,100%{opacity:.5}18%{opacity:.95}34%{opacity:.58}55%{opacity:1}76%{opacity:.52}}
 @keyframes frh{to{filter:hue-rotate(360deg)}}
@@ -114,12 +145,12 @@ def frame_css():
         v = [f"--m:{x['m']}", f"--g:{x['g']}"]
         if x.get("sh"): v += [f"--sh:{x['sh']}", "--bd:block", f"--p:{x.get('p',6)}s"]
         if x.get("aa"): v += [f"--aa:{x['aa']}", f"--pa:{x.get('pa',8)}s"]
-        if x["aa"] == "frw" if x.get("aa") else False: v += ["--gz:300% 100%"]
         if x.get("mo"): v += [f"--mo:{x['mo']}", f"--go:{x['go']}", "--cd:block"]
         if x.get("ca"): v += [f"--ca:{x['ca']}"]
         if x.get("dd"): v += ["--dd:block", f"--gl:{x.get('gl','#fff6')}"]
         if x.get("da"): v += [f"--da:{x['da']}", f"--pd:{x.get('pd',4)}s"]
         o.append(f".fr-{x['id']}{{{';'.join(v)}}}")
+        if x.get("aa") == "frg": o.append(f".fro.fr-{x['id']}>i.a{{background:{loop_gradient(x['g'])}}}")
     return "\n".join(o)
 
 # ---------- 裏面 ----------
@@ -173,7 +204,7 @@ BACKS = [
  dict(id="sumi", b="radial-gradient(circle at 30% 25%,#fafaf6,#d9d9d2 45%,#3a3a3a 100%)", pat="none", pz="100%", ring=ring(rr(5, 6), rr(6.8, 4.5), rr(7.6, 4)), rg="linear-gradient(160deg,#444,#111)", em="enso", eg="linear-gradient(160deg,#333,#000)", an="spin", p=20, spin=1),
 ]
 def back_css():
-    o = ["""@keyframes bks{from{background-position:85% 0}to{background-position:15% 0}}
+    o = ["""@keyframes bks{from{background-position:100% 0}to{background-position:0% 0}}
 @keyframes bkd{from{background-position:0 0}to{background-position:var(--dx,0px) var(--dy,0px)}}
 @keyframes bkt{0%,100%{opacity:.12}50%{opacity:1}}
 @keyframes bkp{0%,100%{filter:none}50%{filter:brightness(1.45) drop-shadow(0 0 5px #ffd27a)}}
