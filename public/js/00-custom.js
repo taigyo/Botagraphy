@@ -18,7 +18,8 @@ const FRD={
  /* キャラ専用（ステージの報酬。ショップには並ばない） */
  hanazono:{name:"花園の縁",desc:"花々が咲きこぼれる、やさしい縁。フルーリの枠"},
  tsutaato:{name:"蔦の縁",desc:"古い石の縁に、蔦が絡みつきます。ヘデラの枠"},
- sennen:{name:"千年杉の縁",desc:"古木の縁を、黄金の光が流れます。バロクの枠"}};
+ sennen:{name:"千年杉の縁",desc:"古木の縁を、黄金の光が流れます。バロクの枠"},
+ madoromi:{name:"まどろみの縁",desc:"編み地の縞が流れ、柑橘の飾りが光ります。ムージュの枠"}};
 const BKD={
  std:{name:"標準",desc:"ボタグラフィの基本の裏面"},
  moss:{name:"苔庭",desc:"格子の苔庭が、ゆっくり流れます"},
@@ -34,9 +35,10 @@ const BKD={
  sumi:{name:"墨流し",desc:"墨流しの渦が、ゆっくり回ります"},
  kaen:{name:"花園",desc:"色とりどりの花が、ゆっくり流れます。フルーリの裏面"},
  tsuta:{name:"蔦の廃墟",desc:"古い石壁に蔦が絡む、静かな裏面。ヘデラの裏面"},
- nenrin:{name:"千年杉",desc:"年輪の紋章が、ほのかに光ります。バロクの裏面"}};
+ nenrin:{name:"千年杉",desc:"年輪の紋章が、ほのかに光ります。バロクの裏面"},
+ gosui:{name:"午睡の果樹園",desc:"果実の模様の上で、紋章がゆっくり息づきます。ムージュの裏面"}};
 /* キャラ専用の枠・裏面（ショップの抽選・CPUの裏面には出さない） */
-const FR_EX=new Set(["hanazono","tsutaato","sennen"]),BK_EX=new Set(["kaen","tsuta","nenrin"]);
+const FR_EX=new Set(["hanazono","tsutaato","sennen","madoromi"]),BK_EX=new Set(["kaen","tsuta","nenrin","gosui"]);
 const FRI_K="bota_fri_v1",BKO_K="bota_bko_v1";
 let FRI=(()=>{try{const j=JSON.parse(localStorage.getItem(FRI_K)||"{}")||{},o={};for(const[k,v]of Object.entries(j))if(FRD[k]&&v>0)o[k]=v|0;return o}catch{return{}}})();
 let BKO=(()=>{try{const j=JSON.parse(localStorage.getItem(BKO_K)||"[]");return["std",...(Array.isArray(j)?j:[]).filter(k=>BKD[k]&&k!=="std")]}catch{return["std"]}})();
@@ -45,7 +47,7 @@ const friTotal=()=>Object.values(FRI).reduce((a,b)=>a+b,0);
 /* 演出の時計はページ共通（再描画しても同じ位置から続く。周期は60の約数にしてある） */
 const frClock=()=>"--dl:-"+((performance.now()/1000)%60).toFixed(2)+"s";
 const frHTML=(id,sm)=>`<span class="fro fr-${id}${sm?" sm":""}" style="${frClock()}"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></span>`;
-const bkCls=id=>({std:"",moss:"a-drift",fubuki:"a-drift",hoshi:"a-twinkle",karakusa:"a-sweep",seigaiha:"a-drift",asanoha:"a-sweep",kyokko:"a-hue",washi:"a-pulse",kagaribi:"a-pulse",hyouka:"a-twinkle",sumi:"a-spin",kaen:"a-drift",tsuta:"a-sweep",nenrin:"a-pulse"})[id]||"";
+const bkCls=id=>({std:"",moss:"a-drift",fubuki:"a-drift",hoshi:"a-twinkle",karakusa:"a-sweep",seigaiha:"a-drift",asanoha:"a-sweep",kyokko:"a-hue",washi:"a-pulse",kagaribi:"a-pulse",hyouka:"a-twinkle",sumi:"a-spin",kaen:"a-drift",tsuta:"a-sweep",nenrin:"a-pulse",gosui:"a-pulse"})[id]||"";
 const bkHTML=(id,cls,st)=>{if(!BKD[id])id="std";return`<i class="bk bk-${id} ${bkCls(id)} ${cls||""}" style="${frClock()};${st||""}">${/\bflip\b/.test(cls||"")?'<i class="g"></i>':""}<i class="p"></i><i class="r"></i><i class="e"></i><i class="s"></i></i>`};
 /* カードごとの装着中の枠（成長データ GR は 07 で定義。実行時にだけ参照する） */
 const frOf=n=>{const g=GR.cards[n];return g&&g.fr&&FRD[g.fr]&&(g.fo||[]).includes(g.fr)?g.fr:null};
@@ -62,8 +64,8 @@ const ttoSave=()=>{try{localStorage.setItem(TTO_K,JSON.stringify(TTO.filter(Bool
 const RAR_N=["","コモン","アンコモン","レア","エピック","レジェンド"];
 const RAR={
  fx:{f_mono:1,f_sepia:1,f_cool:1,f_sunset:2,f_vivid:2,fog:2,rain:2,snow:3,glow:2,leaves:3,petals:3,kira_dot:3,kira_cross:3,kira_star:4,kira_diamond:4,leak:2,komorebi:4,sway:3},
- fr:{wakaba:1,gild:2,argent:2,sakura:3,tsuru:3,arch:3,umi:3,tomoshi:4,koori:4,kintsugi:4,aurora:5,ouka:5,hanazono:4,tsutaato:4,sennen:4},
- bk:{moss:1,washi:2,fubuki:2,seigaiha:2,hoshi:3,asanoha:3,hyouka:3,sumi:4,kagaribi:4,karakusa:5,kyokko:5,kaen:4,tsuta:4,nenrin:4},
+ fr:{wakaba:1,gild:2,argent:2,sakura:3,tsuru:3,arch:3,umi:3,tomoshi:4,koori:4,kintsugi:4,aurora:5,ouka:5,hanazono:4,tsutaato:4,sennen:4,madoromi:4},
+ bk:{moss:1,washi:2,fubuki:2,seigaiha:2,hoshi:3,asanoha:3,hyouka:3,sumi:4,kagaribi:4,karakusa:5,kyokko:5,kaen:4,tsuta:4,nenrin:4,gosui:4},
  ic:{"🌸":1,"🌻":1,"🍀":1,"🌷":1,"🌿":1,"🌳":2,"🍁":2,"🍄":2,"🪻":3},
  ti:{"芽吹きの園丁":1,"朝露の詩人":1,"深緑の守り人":2,"緑陰の放浪者":2,"花嵐の使者":3,"開花の導き手":3,"巨木の継承者":4,"常緑の覇者":4,"千花の歌い手":5,"根源に触れし者":5}};
 const rarOf=(t,id)=>{if(t==="ic"&&id[0]==="c"){const c=byCard(ART_N[id.slice(2)]);return c?(c.c>=6?5:c.c>=4?4:c.c>=2?3:2):3}return(RAR[t]&&RAR[t][t==="ic"?id.slice(2):id])||1};

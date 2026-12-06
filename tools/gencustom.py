@@ -71,10 +71,14 @@ CRACK = ("<path d='M0 20L8 18L11 24L19 22' fill='none' stroke='#000' stroke-widt
 DAISY = "".join(f"<ellipse cx='11' cy='5.6' rx='2.5' ry='4.6' transform='rotate({a} 11 11)'/>" for a in range(0, 360, 45)) + "<circle cx='11' cy='11' r='2.6'/>"
 VINE = ("<path d='M2 25C11 23 8 13 16 11C20 10 23 7 23 2' fill='none' stroke='#000' stroke-width='1.7' stroke-linecap='round'/>"
         "<path d='M9 18C4 16 4 11 8 9C12 11 12 15 9 18Z'/><path d='M18 10C17 6 20 4 24 5C24 8 22 11 18 10Z'/><circle cx='4' cy='26' r='1.5'/>")
+CITRUS = ("<circle cx='11' cy='11' r='8.6' fill='none' stroke='#000' stroke-width='1.8'/>"
+          "<path d='M11 4.4V17.6M4.4 11H17.6M6.3 6.3L15.7 15.7M15.7 6.3L6.3 15.7' stroke='#000' stroke-width='1.2' stroke-linecap='round'/>"
+          "<path d='M16 3C21 2.4 24 5 24 9C19 9.4 16 7.4 16 3Z'/>")
 STUD = "<path d='M9 2L16 9L9 16L2 9Z'/>"
 
 FRAMES = [
  # ---- キャラ専用（ステージ報酬。ショップには並ばない）----
+ dict(id="madoromi", m=ring(edges(3.2, 3.2, 8, True, 10)), g="linear-gradient(135deg,#ff8a78,#ffd56a 22%,#86d9bd 44%,#ffc4cc 66%,#ff8a78)", aa="frg", pa=12, mo=corners(CITRUS), go="radial-gradient(circle at 50% 50%,#fffbc4,#ffd25e 60%,#ff9a3c)", ca="frt", gl="#ffd27a66", dd=1),
  dict(id="hanazono", m=ring(edges(3.0, 3.0, 6, True, 8)), g="linear-gradient(160deg,#fffaf0,#ffd9e6 35%,#fff2c8 55%,#ffb7cf 80%,#fff6e6)", sh="#ffffff", p=7, mo=corners(DAISY), go="radial-gradient(circle at 50% 50%,#fff8c0,#ffd0e0 58%,#ff9ec0)", ca="frt", gl="#ffc0d666", dd=1),
  dict(id="tsutaato", m=ring(chamfer(3.4, (10, 10, 10, 10)), chamfer(5.6, (8, 8, 8, 8)), chamfer(6.4, (7, 7, 7, 7))), g="linear-gradient(150deg,#2a3a30,#5f7f66 30%,#1b2a22 55%,#6e8c70 78%,#2d4034)", sh="#b6e8c0", p=9, mo=corners(VINE), go="linear-gradient(135deg,#d8ffd0,#6fcf7a 55%,#2f9a58)", ca="frt", gl="#7fe0a044", dd=1),
  dict(id="sennen", m=ring(rr(3.8, 5), rr(5.8, 4), rr(6.6, 3.6)), g="linear-gradient(135deg,#5a3418,#9a6a34 28%,#e7c070 50%,#7a4a22 72%,#3e220f)", aa="frg", pa=12, mo=corners(LEAF), go="linear-gradient(135deg,#ffe9a0,#e89a2c 55%,#a8561a)", ca="frt", gl="#e8a84a55", dd=1),
@@ -167,8 +171,10 @@ def pat_dots(): return svg("0 0 14 14", "<circle cx='7' cy='7' r='1.3' fill='#ff
 def pat_blossom(): return svg("0 0 44 44", "<g fill='#fff' fill-opacity='.5'>" + "".join(f"<circle cx='{11+7*__import__('math').cos(a)}' cy='{11+7*__import__('math').sin(a)}' r='3.6'/>" for a in [i*1.2566 for i in range(5)]) + "<circle cx='33' cy='33' r='2.6'/><circle cx='33' cy='24' r='1.6'/><circle cx='22' cy='38' r='1.8'/></g><circle cx='11' cy='11' r='2' fill='#ffd45e' fill-opacity='.9'/>")
 def pat_ivy(): return svg("0 0 36 36", "<g fill='none' stroke='#9fe0a8' stroke-opacity='.3' stroke-linecap='round'><path d='M3 33C12 30 10 20 18 18C24 17 28 12 28 4'/></g><g fill='#9fe0a8' fill-opacity='.34'><path d='M10 25C5 23 5 18 9 16C13 18 13 22 10 25Z'/><path d='M24 14C23 10 26 8 31 9C31 12 28 15 24 14Z'/></g>")
 def pat_grain(): return svg("0 0 40 40", "<g fill='none' stroke='#e8c080' stroke-opacity='.22' stroke-linecap='round'><path d='M0 8Q10 3 20 8T40 8'/><path d='M0 20Q10 15 20 20T40 20'/><path d='M0 32Q10 27 20 32T40 32'/></g>")
+def pat_fruit(): return svg("0 0 48 48", "<g fill='none' stroke='#fff' stroke-opacity='.5' stroke-width='1.2'><circle cx='12' cy='12' r='7'/><path d='M12 5.5V18.5M5.5 12H18.5M7.4 7.4L16.6 16.6M16.6 7.4L7.4 16.6' stroke-opacity='.4'/></g><g fill='none' stroke='#fff' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'><path d='M34 30Q37 38 32 43M34 30Q41 37 42 42'/></g><g fill='#fff' fill-opacity='.45'><circle cx='32' cy='43.5' r='3'/><circle cx='42' cy='42.5' r='3'/><path d='M34 30C38 27 42 28 43 31C39 33 35 33 34 30Z'/><circle cx='36' cy='10' r='1.6'/><circle cx='20' cy='36' r='1.4'/><circle cx='4' cy='30' r='1.2'/></g>")
 def E(body): return url(svg("0 0 100 100", body))
 EM = {
+ "citrus": E("<circle cx='46' cy='56' r='34' fill='none' stroke='#000' stroke-width='6'/><circle cx='46' cy='56' r='7'/><path d='M46 28V84M18 56H74M26.5 36.5L65.5 75.5M65.5 36.5L26.5 75.5' stroke='#000' stroke-width='4' stroke-linecap='round'/><path d='M66 22C78 14 92 18 94 32C80 36 68 32 66 22Z'/>"),
  "sprout": E("<path d='M50 90V46' stroke='#000' stroke-width='5' stroke-linecap='round'/><path d='M50 54C30 56 18 42 16 26C36 26 48 36 50 54Z'/><path d='M50 48C52 30 64 18 84 16C84 36 72 48 50 48Z'/>"),
  "leaf": E("<path d='M50 90C20 70 14 36 50 10C86 36 80 70 50 90Z' fill='none' stroke='#000' stroke-width='5' stroke-linejoin='round'/><path d='M50 18V96M50 50L34 38M50 64L66 50' fill='none' stroke='#000' stroke-width='4' stroke-linecap='round'/>"),
  "sakura": E("".join(f"<ellipse cx='50' cy='27' rx='13' ry='20' transform='rotate({a} 50 50)'/>" for a in range(0, 360, 72)) + "<circle cx='50' cy='50' r='6' fill='#fff' fill-opacity='.0'/>"),
@@ -187,6 +193,7 @@ EM = {
 }
 BACKS = [
  # ---- キャラ専用（ステージ報酬。ショップには並ばない）----
+ dict(id="gosui", b="linear-gradient(160deg,#ffe9d2,#ffb9a3 55%,#f48fa6)", pat=pat_fruit(), pz="48px", ring=ring(edges(4.6, 2.6, 7, True, 9)), rg="linear-gradient(160deg,#fffbe0,#ffe29a 50%,#fff3c8)", em="citrus", eg="linear-gradient(160deg,#fffbc8,#ffd25e 55%,#ff9a3c)", an="pulse", p=6),
  dict(id="kaen", b="linear-gradient(160deg,#fff3dc,#f3b6cf 60%,#c79ae0)", pat=pat_blossom(), pz="44px", ring=ring(edges(4.6, 2.6, 6, True, 8)), rg="linear-gradient(160deg,#fff,#ffd6e4)", em="bloom", eg="linear-gradient(160deg,#fff,#ffd0e0 60%,#ff9fbe)", an="drift", dx="-44px", dy="44px", p=18),
  dict(id="tsuta", b="linear-gradient(165deg,#34473b,#111b15)", pat=pat_ivy(), pz="36px", ring=ring(chamfer(4.6, (12, 12, 12, 12)), chamfer(6.8, (10, 10, 10, 10)), chamfer(7.6, (9, 9, 9, 9))), rg="linear-gradient(135deg,#cfe8d2,#6a8f73 55%,#cfe8d2)", em="ivy", eg="linear-gradient(160deg,#e8ffe0,#8fd18f 60%,#3f9a5a)", an="sweep", sw="#b8f0c488", p=8),
  dict(id="nenrin", b="linear-gradient(160deg,#6b4423,#2e1a0c)", pat=pat_grain(), pz="40px", ring=ring(rr(5, 6), rr(6.8, 4.5), rr(7.6, 4)), rg="linear-gradient(135deg,#fff0b0,#d9a331 50%,#fff0b0)", em="rings", eg="linear-gradient(160deg,#fff3c0,#d9a331 60%,#a87414)", an="pulse", p=4),

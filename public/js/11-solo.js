@@ -22,6 +22,9 @@ const STAGES=[
   {id:"bg",name:"Baroque Grove",sub:"木",icon:"🌳",chr:"br",fx:["sway","leaves"],fr:"sennen",back:"nenrin",who:{name:"バロク",icon:"c:sg",title:"千年杉の番人",ch:"br"},
    deck:{main:"スギ",k:["ハナミズキ","アカマツ","ツゲ","桜","モクセイ","もみじ","イチョウ","柳","剪定","ケヤキ","ウメ","ギボウシ"]},
    trial:{name:"木の試練",text:"効果でマナが増えたとき、ランダムな相手のカード1つ-1",mp:{n:1}}},
+  {id:"so",name:"Siesta Orchard",sub:"果物",icon:"🍎",chr:"mj",fx:["komorebi","f_sunset"],fr:"madoromi",back:"gosui",who:{name:"ムージュ",icon:"c:rg",title:"午睡の果樹園主",ch:"mj"},
+   deck:{main:"リンゴ",k:["バナナ","ブドウ","キウイ","レモン","マンゴー","メロン","ミカン","モモ","ナシ","パイナップル","サクランボ","スイカ"]},
+   trial:{name:"果実の試練",text:"ゲーム開始時、コスト0の追熟が2枚、ムージュの手札に加わる",give:[{o:1,n:"追熟",c:0},{o:1,n:"追熟",c:0}]}},
 ];
 /* 挑戦1回分（BM.st）：ステージ＋難易度。init()・stageEnd()・VS画面などはこれを読む */
 const stageLvOf=(st,t)=>st.lv&&st.lv[t.k]!=null?st.lv[t.k]:t.lv;
