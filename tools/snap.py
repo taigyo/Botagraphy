@@ -13,6 +13,7 @@ async def main(pairs,out):
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1400,'height':900})
         await pg.route('**/fonts.g*/**',lambda r:r.abort())
+        await pg.add_init_script("localStorage.setItem('bota_tut_v1','1')")   # 初回チュートリアルが画面を覆うのを避ける
         await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html'); await pg.wait_for_timeout(1500)
         for k,n in pairs:
             await pg.evaluate('(n)=>{window.mulligan=async()=>{};hmDetail(n)}',n); await pg.wait_for_timeout(3500)

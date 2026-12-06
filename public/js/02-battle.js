@@ -77,7 +77,7 @@ async function commitOld(){
   const c0=w.filter(x=>x===0).length,c1=w.filter(x=>x===1).length;
   await sleep(300);
   let msg="引き分けのターン（得点なし）";
-  if(c0>c1){S.pts[0]++;S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]++;S.pop=1;msg=OPN()+"が1点"}
+  if(c0>c1){S.pts[0]=Math.min(S.win,S.pts[0]+1);S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]=Math.min(S.win,S.pts[1]+1);S.pop=1;msg=OPN()+"が1点"}
   S.log=`エリア ${c0} – ${c1}：${msg}`;render();await sleep(900);
   S.jq=[];
   if(S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max){
@@ -132,14 +132,14 @@ document.addEventListener("click",e=>{if(!S.pk)return;if(e.target.closest("#tbar
 const useAct=async s=>{const f=s.card.f.find(x=>x.w==="a");if(!f||!f.cells(s.o).length)return;LG("act",s.o,`アクション ${s.card.n}：${f.t||""}`);S.eff=1;showCard(s.card,null,1);castAt(s.o);S.fx=null;render();await sleep(1300);await f.use(s.o,f.rnd?-1:await pick(s.o,{cells:f.cells(s.o),msg:f.msg}));await drainQ();await mq();S.fx=null;render();await sweep()};
 const drainQ=async()=>{if(S.pd||!S.q)return;while(S.q.length){const c=S.q.shift();if(S.board[c])await onPlace(c)}};
 const fire=async(b,i,f)=>{
-  if(f.off)return;const T=f.tg?f.tg(b,i):[];if(f.tg&&!T.length)return;let hv;
+  if(f.off||(f.cd&&!f.cd(b,i)))return;const T=f.tg?f.tg(b,i):[];if(f.tg&&!T.length)return;let hv;
   if(f.hvf){if(NET.on&&b.o===1)hv=await netWait("out");else{hv=f.hvf(b,i);if(NET.on)netSend({k:"out",v:hv})}if(!hv)return}else if(f.ok&&!f.ok(b,i))return;
   const cc=(s,k)=>k==="dn"?"debuff":/移動|戻/.test(s)?"mv":"buff";
-  LG("fx",b.o,`${b.card.n}：${f.t||f.s}`);
+  LG("fx",b.o,`${b.card.n}：${f.t||f.s||""}`);
   S.eff=1;showCard(b.card,pw(b,i),1);
   const T0=T.map(j=>S.board[j]),hl=k=>T.forEach((j,n)=>{if(S.board[j]!==T0[n])return;const el=document.querySelector(`#board [data-i="${j}"]`);if(el)el.classList.add(k==="dn"?"dn":"up")});
   if(f.steps){
-    for(const st of f.steps){let r;
+    for(const st of f.steps){if(st.ok&&!st.ok(b,i,T))break;let r;
       if(st.s){S.fx={cell:i,k:"clash",c:cc(st.s,st.k),txt:st.s};render();await sleep(1000);await tutEv("fx",{b,i,f})}
       r=await st.run(b,i,T);await mq();S.fx=null;render();if(st.hl)hl(st.k);await sleep(st.hl?800:300);if(r===false)break}
     await sleep(300);await sweep();await drainQ();return}
@@ -176,10 +176,10 @@ async function commit(){
   const c0=w.filter(x=>x===0).length,c1=w.filter(x=>x===1).length;
   await sleep(300);await tutEv("judge",{sm,w,c0,c1});
   let msg="引き分けのターン（得点なし）";
-  if(c0>c1){S.pts[0]++;S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]++;S.pop=1;msg=OPN()+"が1点"}
+  if(c0>c1){S.pts[0]=Math.min(S.win,S.pts[0]+1);S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]=Math.min(S.win,S.pts[1]+1);S.pop=1;msg=OPN()+"が1点"}
   lgArea(sm,w);LG("pt",c0>c1?0:c1>c0?1:-1,c0===c1?"引き分けのターン（得点なし）":`エリア ${c0}–${c1} で1点獲得（得点 ${S.pts[0]}–${S.pts[1]}）`);S.log=`エリア ${c0} – ${c1}：${msg}`;stSay(c0>c1?"ptFoe":c1>c0?"ptSelf":"draw");if(c0!==c1){flyPt(c0>c1?0:1);await sleep(1250)}render();await sleep(900);if(c0!==c1)await tutEv("point",{who:c0>c1?0:1});
-  const over=S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max;
-  if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
+  let over=S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max;
+  if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===b.o)for(const f of b.card.f)if(f.w==="v")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}over=over||S.pts[0]>=S.win||S.pts[1]>=S.win;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
   S.jq=[];if(NET.on)netSum(over);
   if(over){
     const t=sm.reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
@@ -259,7 +259,7 @@ document.addEventListener("mouseover",e=>{
   else info.classList.remove("on");
 });
 const HPOS=new WeakMap();/* 手札の前回位置（増減時に滑らかに動かすため） */
-function render(){rcs();
+function render(){rcs();hcSync();
   $("board").classList.toggle("sel",S.sel!==null);$("board").style.setProperty("--pv",S.sel!==null&&S.hand[0][S.sel]?'"'+S.hand[0][S.sel].e+'"':'""');$("board").style.setProperty("--pi",S.sel!==null&&S.hand[0][S.sel]&&ART[S.hand[0][S.sel].n]?"var(--i-"+ART[S.hand[0][S.sel].n]+")":"none");$("turn").textContent=`ターン ${S.turn} / ${S.max}`;$("ffb").disabled=!!S.over;
   $("gl").innerHTML=gauge(0,S.pop===0);$("gr").innerHTML=gauge(1,S.pop===1);S.pop=null;
   setMana(left());

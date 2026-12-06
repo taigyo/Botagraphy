@@ -10,7 +10,7 @@ const cpuP=(lv,opt)=>Object.assign({lv,miss:.3*Math.pow(1-lv,1.6),K:1+Math.round
 function cpu(){rcs();return aiPlan(1,S.lv?S.lv[1]:.5,S.opt&&S.opt[1])}
 
 /* 効果の価値（スコア単位）。数値つきの効果は盤面に仮適用して面の差に反映するので、ここは「盤面に出ない価値」だけ */
-const AI_V={mana:1.6,draw:1.4,cost:.55};
+const AI_V={mana:1.6,draw:1.4,cost:.55},AI_PT=4;   // AI_PT＝1ポイントの価値
 const AI_S={"撤去予約":1.2,"移動":1.5,"-1コスト":.9,"+トレリス":1,"相手の手札へ":-1.2,"増殖予約":2,"増殖?":1.2,"戻す":.2};
 const aiOwn=(c,j)=>S.board[j]&&S.board[j].o===c.o;
 const aiTop=(c,L)=>L.filter(j=>S.board[j]&&S.board[j].o!==c.o).sort((a,b)=>pw(S.board[b],b)-pw(S.board[a],a))[0];
@@ -26,6 +26,8 @@ function aiGather(f){const L=[f.s,...(f.steps||[]).map(x=>x.s)].filter(Boolean);
 /* 1つの効果を評価：数値は仮適用（面の差に反映）、それ以外は価値を返す */
 function aiEff(c,X,b,i,f){const P=c.P,w=f.w,s=f.s||"",num=/^[+-]\d+$/.test(s)?+s:null,fx=P.fx,tl=Math.min(c.tl,4);
   try{
+  /* av＝カードデータに書いたCPU用の価値（数値 or (c,b,i,X)=>数値。盤面への仮適用は c.vb をその中で呼ぶ） */
+  if(f.av!=null){if(w==="p"&&f.ok&&!f.ok(b,i))return 0;return(typeof f.av==="function"?f.av(c,b,i,X):f.av)*fx}
   if(w==="p"){
     if(f.ok&&!f.ok(b,i))return 0;
     const ov=CPU_FX[b.card.n+"|"+s];if(ov&&fx>.25)return ov(c,b,i);
@@ -38,6 +40,7 @@ function aiEff(c,X,b,i,f){const P=c.P,w=f.w,s=f.s||"",num=/^[+-]\d+$/.test(s)?+s
     return(AI_S[s]??.8)*fx}
   if(w==="e"){if(f.hid)return 0;const g=aiGather(f);return(g.v*tl+(g.n<0?g.n*.5*Math.min(tl,3):0))*fx}
   if(w==="l"){const g=aiGather(f),a=ar(i),d=c.d(a),pl=1/(1+Math.exp(1.7*d/X.sg));return(g.n*.9+g.v)*pl*fx}
+  if(w==="v"){const d=c.d(ar(i)),pl=1/(1+Math.exp(-1.7*d/X.sg));return 3*.9*pl*fx}   // このエリアが勝ったとき+n
   if(w==="t")return(f.n?f.n*.5:1)*fx;
   if(w==="g")return .8*fx;
   if(w==="x"||w==="m")return .5*fx;
@@ -48,7 +51,7 @@ function aiEff(c,X,b,i,f){const P=c.P,w=f.w,s=f.s||"",num=/^[+-]\d+$/.test(s)?+s
   return 0}
 /* 配置誘発（すみれ等）。実際は同ターンならマス番号の小さい順に解決されるので、その順で効くものだけ反映（ord）。
    盤面にある誘発側→今置くカード／今置くカードが誘発側→同ターンに後から解決される自軍カード */
-const aiT1=(c,f,sb,nb,cell)=>{if(f.run)return(sb.o===c.o?1:-1)*1.2*c.P.fx;if(f.n)c.vb(cell,f.n);return 0};
+const aiT1=(c,f,sb,nb,cell)=>{if(f.run)return(sb.o===c.o?1:-1)*(f.bad?-1:1)*1.2*c.P.fx;if(f.n)c.vb(cell,f.n);return 0};
 function aiTrig(c,b,i){let r=0;
   try{for(let j=0;j<36;j++){const sb=S.board[j];if(!sb||sb===b)continue;
       if(sb.vt&&c.P.ord&&j>i)continue;
@@ -63,7 +66,8 @@ const AI_BAD=5;
 const AI_USE={
   "ハナミズキ":(c,b)=>c.H.some(h=>h!==b.card&&!c.used.has(h)&&!h.hid&&h.a.includes("木")&&h.c>0)?0:-AI_BAD,   // -1コストにする木が手札にない（hvfは自分自身を数えるのでここで判定）
   "クレマチス":(c,b,i)=>SEL.op(b,i).length?0:-AI_BAD*.5,   // -4する相手カードがない
-  "ネモフィラ":()=>S.turn>5?-AI_BAD*.6:0,                   // +5は4〜5ターン目だけ
+  "ネモフィラ":()=>S.turn>5?-AI_BAD*.6:0,
+  "マンゴー":(c,b)=>S.pts[1-b.o]+1>=S.win&&S.pts[b.o]+1<S.win?-AI_BAD*2:0,   // 相手に勝利点を渡してしまう                   // +5は4〜5ターン目だけ
 };
 function aiUse(c,b,i){const card=b.card;let r=0,dead=0;const ov=AI_USE[card.n];if(ov){const v=ov(c,b,i);r+=v;if(v<0)dead-=v}
   const np=card.f.filter(f=>!f.off&&f.w==="p").length||1,bad=x=>{r-=x;dead+=x};

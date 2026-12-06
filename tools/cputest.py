@@ -18,15 +18,16 @@ SETUP='''([a,b,oa,ob,sy])=>{window.mulligan=async()=>{};
  return new Promise(res=>{const t0=Date.now(),t=setInterval(()=>{
   if(S.over||Date.now()-t0>90000){clearInterval(t);res([S.pts[0],S.pts[1],S.turn,S.over?1:0])}
   else if(!S.busy&&!S.pk&&!S.st.length&&S.turn>0){S.st=aiPlan(0,S.lv[0],S.opt[0]).map(p=>({...p,h:0}));commit()}},0)})}'''
+SL='sleep=ms=>{const s=S;return new Promise(r=>setTimeout(()=>{if(!(s&&s.halt))r()},ms))}'
 async def game(br,a,b,oa,ob,sy):
     pg=await br.new_page(viewport={'width':1400,'height':900})
     async def r02(route):
         resp=await route.fetch();body=await resp.text()
-        assert 'sleep=ms=>new Promise(r=>setTimeout(r,ms))' in body
-        await route.fulfill(response=resp,body=body.replace('sleep=ms=>new Promise(r=>setTimeout(r,ms))','sleep=ms=>Promise.resolve()'))
-    await pg.route('**/js/02-battle.js',r02);await pg.route('**/fonts.g*/**',lambda r:r.abort())
+        assert SL in body   # 02-battle.js の sleep の定義（待ち時間を消すために置き換える）
+        await route.fulfill(response=resp,body=body.replace(SL,'sleep=ms=>Promise.resolve()'))
+    await pg.route('**/js/02-battle.js',r02);await pg.route('**/fonts.g*/**',lambda r:r.abort());await pg.add_init_script("localStorage.setItem('bota_tut_v1','1')")
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html');await pg.wait_for_timeout(300)
+    await pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html',timeout=120000);await pg.wait_for_timeout(300)
     r=await pg.evaluate(SETUP,[a,b,oa,ob,sy]);await pg.close();return r,errs
 async def main(a,b,n,par,oa,ob,sy):
     async with async_playwright() as p:
