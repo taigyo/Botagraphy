@@ -67,7 +67,7 @@ const AI_USE={
   "ハナミズキ":(c,b)=>c.H.some(h=>h!==b.card&&!c.used.has(h)&&!h.hid&&h.a.includes("木")&&h.c>0)?0:-AI_BAD,   // -1コストにする木が手札にない（hvfは自分自身を数えるのでここで判定）
   "クレマチス":(c,b,i)=>SEL.op(b,i).length?0:-AI_BAD*.5,   // -4する相手カードがない
   "ネモフィラ":()=>S.turn>5?-AI_BAD*.6:0,
-  "マンゴー":(c,b)=>S.pts[1-b.o]+1>=S.win&&S.pts[b.o]+1<S.win?-AI_BAD*2:0,   // 相手に勝利点を渡してしまう                   // +5は4〜5ターン目だけ
+  "マンゴー":(c,b)=>S.pts[1-b.o]+1>=S.win?-AI_BAD*3:0,   // 相手に勝利点を渡してしまう                   // +5は4〜5ターン目だけ
 };
 function aiUse(c,b,i){const card=b.card;let r=0,dead=0;const ov=AI_USE[card.n];if(ov){const v=ov(c,b,i);r+=v;if(v<0)dead-=v}
   const np=card.f.filter(f=>!f.off&&f.w==="p").length||1,bad=x=>{r-=x;dead+=x};

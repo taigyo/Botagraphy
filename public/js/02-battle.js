@@ -133,6 +133,7 @@ const useAct=async s=>{const f=s.card.f.find(x=>x.w==="a");if(!f||!f.cells(s.o).
 const drainQ=async()=>{if(S.pd||!S.q)return;while(S.q.length){const c=S.q.shift();if(S.board[c])await onPlace(c)}};
 const fire=async(b,i,f)=>{
   if(f.off||(f.cd&&!f.cd(b,i)))return;const T=f.tg?f.tg(b,i):[];if(f.tg&&!T.length)return;let hv;
+  if(f.pre&&await f.pre(b,i)===false)return;   // pre＝演出なしで先に行う処理（false で効果ごと打ち切り。スイカ）
   if(f.hvf){if(NET.on&&b.o===1)hv=await netWait("out");else{hv=f.hvf(b,i);if(NET.on)netSend({k:"out",v:hv})}if(!hv)return}else if(f.ok&&!f.ok(b,i))return;
   const cc=(s,k)=>k==="dn"?"debuff":/移動|戻/.test(s)?"mv":"buff";
   LG("fx",b.o,`${b.card.n}：${f.t||f.s||""}`);
@@ -151,7 +152,8 @@ const onPlace=async cell=>{S.pd=(S.pd||0)+1;try{
     for(const f of sb.card.f)if(f.w==="t"&&f.on(sb,j,nb,cell))await fire(sb,j,f.run?{...f,k:f.k||"up",run:(b2,i2,T2,hv)=>f.run(sb,j,nb,cell,hv)}:{s:"+"+f.n,k:"up",tg:()=>[cell],run:()=>{gb(cell,f.n)}})}
   for(const f of nb.card.f)if(f.w==="p")await fire(nb,cell,f);
   while(S.q.length){const c=S.q.shift();if(S.board[c])await onPlace(c)}}finally{S.pd--}};
-async function commit(){
+async function commit(){try{await commitRun()}catch(e){if(e!==FIN)throw e;await finEnd()}}
+async function commitRun(){
   if(S.over||S.busy)return;
   S.busy=true;S.mg=[0,0];S.ppl=[];stSay("confirm");render();
   const all=[...S.st.map(s=>({...s,o:0})),...(NET.on?await netPlans():cpu()).map(s=>({...s,o:1}))];
@@ -181,12 +183,15 @@ async function commit(){
   let over=S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max;
   if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===b.o)for(const f of b.card.f)if(f.w==="v")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}over=over||S.pts[0]>=S.win||S.pts[1]>=S.win;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
   S.jq=[];if(NET.on)netSum(over);
-  if(over){
-    const t=sm.reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
-    let r="引き分け";for(const[x,y]of[S.pts,[c0,c1],t]){if(x!==y){r=x>y?"あなたの勝ち":"CPUの勝ち";break}}
-    LG("end",-1,"対戦終了："+r.replace("CPU",OPN()));S.over=true;S.res=r;S.busy=false;render();finale(r);if(BM.st)stageEnd(r);await tutEv("end",{r});
-  }else{S.busy=false;next()}
+  if(over){await endBattle(sm,c0,c1)  }else{S.busy=false;next()}
 }
+/* 対戦の決着（通常はターン終了時、ポイントが勝利点に届いたときはその場で） */
+async function endBattle(sm,c0,c1){
+  const t=sm.reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
+  let r="引き分け";for(const[x,y]of[S.pts,[c0,c1],t]){if(x!==y){r=x>y?"あなたの勝ち":"CPUの勝ち";break}}
+  LG("end",-1,"対戦終了："+r.replace("CPU",OPN()));S.over=true;S.res=r;S.busy=false;render();finale(r);if(BM.st)stageEnd(r);await tutEv("end",{r})}
+async function finEnd(){S.q=[];S.pd=0;S.oPend=0;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;S.lose=null;S.jq=[];if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();
+  const sm=sums(),w=wins();if(NET.on)netSum(true);await endBattle(sm,w.filter(x=>x===0).length,w.filter(x=>x===1).length)}
 function jig(big){const el=document.querySelector(".dp");if(!big&&el._a&&el._a.playState==="running")return;
   const R=big?["41% 59% 45% 55%/57% 41% 59% 43%","58% 42% 56% 44%/43% 58% 42% 57%","47% 53% 42% 58%/55% 45% 55% 45%"]:["46% 54% 48% 52%/52% 46% 54% 48%","54% 46% 53% 47%/47% 54% 46% 53%","49% 51% 47% 53%/52% 48% 52% 48%"],k=big?1.06:1.035,q=(k-1)/3;
   el._a=el.animate([{offset:.12,transform:`scale(${k},${2-k})`,borderRadius:R[0]},{offset:.38,transform:`scale(${2-k},${k})`,borderRadius:R[1]},{offset:.7,transform:`scale(${1+q},${1-q})`,borderRadius:R[2]}],{duration:big?720:820,easing:"ease-out"})}
@@ -219,6 +224,10 @@ function flyPt(o){if(RM)return;const b=$("board").getBoundingClientRect(),t=$(o?
   for(let k=0;k<10;k++){const s=(k%2?1:-1)*(40+Math.random()*60);puff(mkI(o?"pt":"lf",`left:${x0+(Math.random()-.5)*b.width*.3}px;top:${y0+(Math.random()-.5)*b.height*.3}px`),[{transform:"translate(0,0) scale(.4) rotate(0)",opacity:0},{opacity:1,offset:.15},{transform:`translate(${dx*.5+s}px,${dy*.5-60}px) scale(1.3) rotate(${s*4}deg)`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(.6) rotate(${s*8}deg)`,opacity:.9}],{duration:900+Math.random()*300,delay:k*60,easing:"cubic-bezier(.4,.1,.3,1)",fill:"backwards"})}
   setTimeout(()=>{puff(mkI("sw",`left:${x1}px;top:${y1}px;border-color:${col};box-shadow:0 0 18px ${col}`),[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-50%) scale(3)",opacity:0}],{duration:800,easing:"ease-out"});
     for(let k=0;k<12;k++){const a=k/12*6.28;puff(mkI("sh",`left:${x1}px;top:${y1}px`),[{transform:`rotate(${a}rad) translateX(10px) scaleX(.4)`,opacity:1},{transform:`rotate(${a}rad) translateX(${50+Math.random()*30}px) scaleX(1.2)`,opacity:0}],{duration:650,easing:"cubic-bezier(.1,.8,.3,1)"})}},1350)}
+/* ポイントが減るときの演出：得点盤の光が砕けて、リングがしぼみ、くすんだ花びら・葉が盤面のほうへ散っていく */
+function lostPt(o){if(RM)return;const b=$("board").getBoundingClientRect(),t=$(o?"gr":"gl").getBoundingClientRect(),x0=b.left+b.width/2,y0=b.top+b.height/2,x1=t.left+t.width/2,y1=t.top+t.height/2,dx=x0-x1,dy=y0-y1,col="#ff6b6b";
+  puff(mkI("sw",`left:${x1}px;top:${y1}px;border-color:${col};box-shadow:0 0 18px ${col}`),[{transform:"translate(-50%,-50%) scale(3)",opacity:0},{transform:"translate(-50%,-50%) scale(.3)",opacity:1}],{duration:650,easing:"ease-in"});
+  for(let k=0;k<10;k++){const s=(k%2?1:-1)*(20+Math.random()*50);puff(mkI(o?"pt":"lf",`left:${x1}px;top:${y1}px;filter:grayscale(1) brightness(.75)`),[{transform:"translate(0,0) scale(1) rotate(0)",opacity:1},{transform:`translate(${dx*.25+s}px,${dy*.25+30}px) scale(.85) rotate(${s*3}deg)`,opacity:.8,offset:.45},{transform:`translate(${dx*.5+s*1.5}px,${dy*.5+110}px) scale(.3) rotate(${s*6}deg)`,opacity:0}],{duration:1000+Math.random()*300,easing:"ease-in",delay:k*45})}}
 function finale(r){if(RM)return;const win=r==="あなたの勝ち",lose=r==="CPUの勝ち",n=win?46:lose?16:10,W=innerWidth,H=innerHeight;
   for(let k=0;k<n;k++){const sw=(Math.random()-.5)*160,s=Math.random()<.5?-1:1;puff(mkI(win&&k%3?"pt":"lf",`left:${Math.random()*W}px;top:-20px;${lose?"filter:grayscale(.7) brightness(.9);":""}${win&&k%5===0?"background:linear-gradient(135deg,#fff6c8,#f5b82e);":""}`),[{transform:`translate(0,0) rotate(0) scale(${.8+Math.random()*.9})`,opacity:0},{opacity:1,offset:.1},{transform:`translate(${sw*.6}px,${H*.5}px) rotate(${s*360}deg)`,offset:.55},{transform:`translate(${sw}px,${H+30}px) rotate(${s*720}deg)`,opacity:.9}],{duration:3200+Math.random()*2200,delay:Math.random()*1800,easing:"ease-in-out",fill:"backwards"})}}
 function castAt(o){if(RM)return;const b=$("board").getBoundingClientRect(),col=o?"#ff8fb0":"#6dffa8";
@@ -303,7 +312,7 @@ function gauge(o,pop){const N=S.win,R=46,r=R*Math.cos(Math.PI/5),V=k=>{const a=(
   const f=p=>p[0].toFixed(1)+","+p[1].toFixed(1);let sl="";
   for(let k=0;k<N;k++){const a0=-90+360*k/N,a1=-90+360*(k+1)/N,P=[[0,0],E(a0)];
     for(let j=0;j<5;j++){const v=-90+72*j;if(v>a0+1e-6&&v<a1-1e-6)P.push(V(j))}
-    P.push(E(a1));sl+=`<polygon points="${P.map(f).join(" ")}" class="sl${k<S.pts[o]?" on":""}${pop&&k===S.pts[o]-1?" new":""}"/>`}
+    P.push(E(a1));sl+=`<polygon points="${P.map(f).join(" ")}" class="sl${k<S.pts[o]||(S.lose&&S.lose.o===o&&k===S.lose.k)?" on":""}${pop&&k===S.pts[o]-1?" new":""}${S.lose&&S.lose.o===o&&k===S.lose.k?" lose":""}"/>`}
   return`<svg viewBox="-52 -52 104 104">${sl}<defs><linearGradient id="gp${o}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(${o?"--cp":"--me"}) 30%,#fff)"/><stop offset="1" style="stop-color:var(${o?"--cp":"--me"})"/></linearGradient></defs><polygon class="pg" style="stroke:url(#gp${o})" points="${[0,1,2,3,4].map(k=>f(V(k))).join(" ")}"/></svg>`}
 function arrow(d,x,y){
   const P0=[d.ox,d.oy],dx=x-P0[0],dy=y-P0[1],L=Math.hypot(dx,dy)||1,sg=Math.max(-1,Math.min(1,(innerWidth/2-x)/(innerWidth*.14))),C=[(P0[0]+x)/2+dy*.2*sg,(P0[1]+y)/2-dx*.2*sg];

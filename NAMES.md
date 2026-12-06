@@ -48,10 +48,10 @@
 FRD BKD FR_EX FRI_K FRI BKO friSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K TTO ICO ttoSave RAR_N RAR rarOf priceOf rarHTML
 
 ### 01-cards.js
-LBL TM mk CARDS mkDeck pw EF adj fl SEL B D TODO TX adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire addPt hcSync AN
+LBL TM mk CARDS mkDeck pw EF adj fl SEL B D TODO TX adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire FIN addPt hcSync AN
 
 ### 02-battle.js
-$ rnd sleep dr ar S tutEv OWN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins commitOld PIN actT skh selectAct mulligan sweep rm isAct pick useAct drainQ fire onPlace commit jig unpin FXL RM fxc windAt clashAt spdAt areaAt flyPt finale castAt vanish2 inR DIS vanish SKIN battle banner info PF placeInfo showCard setMana HPOS render gauge arrow DR openBd
+$ rnd sleep dr ar S tutEv OWN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins commitOld PIN actT skh selectAct mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 inR DIS vanish SKIN battle banner info PF placeInfo showCard setMana HPOS render gauge arrow DR openBd
 
 ### 03-art-detail.js
 ART ARTV stkV BGI drawBG MODE stk mdBtns ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick tiltTick
