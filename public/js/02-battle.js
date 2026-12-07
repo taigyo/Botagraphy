@@ -1,5 +1,5 @@
 const $=i=>document.getElementById(i),rnd=n=>Math.floor(Math.random()*n),sleep=ms=>{const s=S;return new Promise(r=>setTimeout(()=>{if(!(s&&s.halt))r()},ms))};
-const dr=o=>{const c=S.deck[o].pop();if(c&&S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else if(c&&o===0)setTimeout(()=>vanish2(c),600)};
+const dr=o=>{const c=S.deck[o].pop();if(c&&S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else if(c)spill(o,c)};
 const ar=i=>(i>=18?2:0)+(i%6>=3?1:0);
 let S;
 /* チュートリアル（13-tutorial.js）への通知。チュートリアルが無い間は何もしない。待たせたいとき（await tutEv）は、説明が終わるまで進行が止まる */
@@ -121,7 +121,7 @@ const sweep=async()=>{const d=[];S.board.forEach((b,i)=>{if(b&&pw(b,i)<=0)d.push
 const rm=async(ix,gs)=>{ix=ix.filter(i=>S.board[i]);if(!ix.length)return[];
  const g=gs||guardSet(),tr=[],dd=[];
  ix.forEach(i=>adj(i).forEach(j=>{const x=S.board[j];if(x&&!ix.includes(j))for(const f of x.card.f)if(f.w==="x"&&f.on(j,i))tr.push([x,j,f,i])}));
- const why=RMW;RMW="";ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else if(b.o===0)setTimeout(()=>vanish2(c),600)}else{(S.yard||(S.yard=[[],[]]))[b.o].push(b.card);for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
+ const why=RMW;RMW="";ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else spill(b.o,c)}else{(S.yard||(S.yard=[[],[]]))[b.o].push(b.card);for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
  render();for(const[x,j,f,i]of tr)if(S.board[j]===x&&(!f.can||f.can(x,j,i)))await fire(x,j,f.run?{s:f.s,t:f.t,k:f.k||"up",run:(b,jj)=>f.run(b,jj,i)}:{s:"+1マナ",k:"up",run:()=>{gm(x.o,1)}});
  for(const[b,i,f]of dd)await fire(b,i,{s:f.s,t:f.t,k:f.k||"up",run:()=>f.run(b)});return ix};
 const isAct=c=>!!c&&c.a.includes("アクション");
@@ -137,6 +137,7 @@ const fire=async(b,i,f)=>{
   if(f.hvf){if(NET.on&&b.o===1)hv=await netWait("out");else{hv=f.hvf(b,i);if(NET.on)netSend({k:"out",v:hv})}if(!hv)return}else if(f.ok&&!f.ok(b,i))return;
   const cc=(s,k)=>k==="dn"?"debuff":/移動|戻/.test(s)?"mv":"buff";
   LG("fx",b.o,`${b.card.n}：${f.t||f.s||""}`);
+  if(f.quiet){await f.run(b,i,T,hv);await mq();render();await sweep();await drainQ();return}   // 予約系：盤面のラベルも演出の待ちも出さない（ログには残す）
   S.eff=1;showCard(b.card,pw(b,i),1);
   const T0=T.map(j=>S.board[j]),hl=k=>T.forEach((j,n)=>{if(S.board[j]!==T0[n])return;const el=document.querySelector(`#board [data-i="${j}"]`);if(el)el.classList.add(k==="dn"?"dn":"up")});
   if(f.steps){
@@ -237,7 +238,15 @@ function castAt(o){if(RM)return;const b=$("board").getBoundingClientRect(),col=o
 function vanish2(c){if(RM)return;const h=$("hand").getBoundingClientRect(),m=3.5,sx=m*84,w=document.createElement("div");w.style.cssText=`position:fixed;left:${h.left}px;top:${h.top}px;width:${h.width}px;height:${h.height}px;pointer-events:none;z-index:40`;
   w.innerHTML=`<button class="card nw${ART[c.n]?" ill ac-"+ART[c.n]:""}" style="--x:${sx}px;--y:${(m*m*2.4).toFixed(1)}px;--r:${m*4}deg;z-index:7;animation:wind .95s cubic-bezier(.16,1,.3,1) backwards,vcut .5s .42s ease-in forwards;--ac:${c.d==="f"?"#f4a6c0":"#8ccf9c"}"><b>${c.c}</b><i class="em">${c.e}</i><em>${c.n}</em><span class="tx"><span>${c.t}</span></span><small>${c.p==null?"✦":c.p}</small></button>`;
   document.body.appendChild(w);setTimeout(()=>w.remove(),1100);const x=h.left+h.width/2+sx,y=h.top+h.height*.5;
+  vburst(x,y)}
+function vburst(x,y){
   for(let k=0;k<14;k++){const a=Math.random()*6.28,d=50+Math.random()*80,s=Math.random()<.5?-1:1;puff(mkI(k%2?"pt":"lf",`left:${x+(Math.random()-.5)*60}px;top:${y+(Math.random()-.5)*90}px`),[{transform:"translate(0,0) rotate(0) scale(.5)",opacity:0},{opacity:1,offset:.25},{transform:`translate(${Math.cos(a)*d+30}px,${Math.sin(a)*d-50}px) rotate(${s*420}deg) scale(1)`,opacity:0}],{duration:1000+Math.random()*400,delay:520+Math.random()*300,easing:"ease-out",fill:"backwards"})}}
+/* 相手の手札があふれたとき：裏面が手札の端に飛び込んで、光って消える。続けて起きたぶんは少しずらす */
+function ovanish(){if(RM)return;const o=$("oh").getBoundingClientRect(),n=ovanish.n=(ovanish.n||0)+1,m=3.5,sx=m*104+(n-1)*46,sy=-m*m*4.8,w=document.createElement("div");
+  w.className="ovf";w.style.cssText=`position:fixed;left:${o.left}px;top:${o.top}px;width:0;height:0;pointer-events:none;z-index:40`;
+  w.innerHTML=bkHTML(typeof oppBk==="function"?oppBk():"std","oc flip",`--x:${sx}px;--y:${sy.toFixed(1)}px;--r:${-m*4}deg;animation:wind .95s cubic-bezier(.16,1,.3,1) backwards,vcut .6s .75s ease-in forwards`);
+  document.body.appendChild(w);setTimeout(()=>{w.remove();ovanish.n--},1450);setTimeout(()=>vburst(o.left+sx,o.top+sy+40),330)}
+const spill=(o,c)=>{const s=S;setTimeout(()=>{if(S===s)o?ovanish():vanish2(c)},600)};
 function inR(el,e){if(!el.classList.contains("on"))return false;const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}
 const DIS=new Set();
 function vanish(c){if(RM)return;const h=$("hand").getBoundingClientRect(),x=Math.min(h.left+h.width/2+330,innerWidth-110),y=h.top+h.height*.45,g=mkI("cg",`left:${x-48}px;top:${y-68}px`);g.textContent=c.e;
@@ -258,6 +267,12 @@ const showCard=(c,p,F)=>{const info=F?finfo:INFO;if(F){finfo._c=c;finfo._p=p}els
   placeInfo(info,!!F);info.classList.add("on");tiltKick()};
 function setMana(m){const d=$("drop"),n=$("dn");if(d.dataset.v===String(m))return;const first=d.dataset.v===undefined;d.dataset.v=m;if(first){n.textContent=m;return}
   n.style.opacity=0;setTimeout(()=>{n.textContent=m;n.style.opacity=1;jig(1)},110)}
+/* 相手のマナ（#pl1 の名札の下）。数字は前の値が消えて次が浮かび、増減（+n／-n）がふわっと出て消える */
+function setOMana(m){const e=document.querySelector("#pl1 .om");if(!e)return;const old=+e.dataset.v;if(old===m)return;e.dataset.v=m;const n=e.querySelector("b");
+  n.getAnimations().forEach(a=>a.cancel());n.textContent=m;n.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"none"}],{duration:450,delay:180,fill:"backwards",easing:"ease-out"});
+  const gh=document.createElement("s");gh.textContent=old;e.append(gh);gh.animate([{opacity:1},{opacity:0,transform:"translateY(-6px)"}],{duration:300,fill:"forwards"}).onfinish=()=>gh.remove();
+  const d=document.createElement("u");d.textContent=(m>old?"+":"")+(m-old);d.className=m>old?"up":"dn";e.append(d);
+  d.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none",offset:.2},{opacity:1,offset:.7},{opacity:0,transform:"translateY(-6px)"}],{duration:1500,fill:"forwards"}).onfinish=()=>d.remove()}
 ["contextmenu","dragstart","selectstart"].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest("input,select"))e.preventDefault()}));
 document.addEventListener("mouseover",e=>{
   if(PIN||DR||e.target.closest("#finfo,.md"))return;
@@ -271,12 +286,14 @@ const HPOS=new WeakMap();/* 手札の前回位置（増減時に滑らかに動�
 function render(){rcs();hcSync();
   $("board").classList.toggle("sel",S.sel!==null);$("board").style.setProperty("--pv",S.sel!==null&&S.hand[0][S.sel]?'"'+S.hand[0][S.sel].e+'"':'""');$("board").style.setProperty("--pi",S.sel!==null&&S.hand[0][S.sel]&&ART[S.hand[0][S.sel].n]?"var(--i-"+ART[S.hand[0][S.sel].n]+")":"none");$("turn").textContent=`ターン ${S.turn} / ${S.max}`;$("ffb").disabled=!!S.over;
   $("gl").innerHTML=gauge(0,S.pop===0);$("gr").innerHTML=gauge(1,S.pop===1);S.pop=null;
-  setMana(left());
+  setMana(left());setOMana(S.mana[1]);
   $("board").innerHTML=S.board.map((b,i)=>{
     const hid=S.hide.has(i),x=b&&!hid?b.card:null,st=S.st.find(s=>s.cell===i)||(S.stk&&hid?S.stk[0].find(s=>s.cell===i):null),f=S.fx&&S.fx.cell===i?S.fx:null,r=Math.floor(i/6),c=i%6;
     let inner="";
     if(f&&f.k==="clash")inner=`<span class="cd">${f.txt}</span>`;
-    else if(x)inner=`<span class="cd${f?" drop":""}"><u class="ej${ART[x.n]?" ic ic-"+ART[x.n]:""}">${ART[x.n]?"":x.e}</u><small>${pw(b,i)}</small></span>`;
+    else if(x){/* 常在効果で数値が変わったら、数字を少しポップ（再描画をまたいでも続きから。ラベルで隠れていた間の変化は見えた時に） */
+      const sv=pwSt(b,i),now=Date.now();if(sv!==(b.sv||0)){b.sv=sv;b.spt=now}const age=now-(b.spt||0);
+      inner=`<span class="cd${f?" drop":""}"><u class="ej${ART[x.n]?" ic ic-"+ART[x.n]:""}">${ART[x.n]?"":x.e}</u><small${age<550?` class="spop" style="animation-delay:-${age}ms"`:""}>${pw(b,i)}</small></span>`}
     else if(st)inner=`<span class="cd${S.land===i?" land":""}">${ART[st.card.n]?`<u class="ej ic ic-${ART[st.card.n]}"></u>`:st.card.e}<small>${st.card.p}</small></span>`;
     if(f&&f.gone)inner+=`<i class="gone">${f.gone}</i>`;
     const cl=`cell${r===2?" rb":""}${c===2?" cr":""}${x?" o"+b.o:""}${st?" st":""}${f?(f.k==="clash"?" clash"+(f.c?" fx-"+f.c:""):" fx"):""}${S.pk&&S.pk.cells&&S.pk.cells.includes(i)?" tg":""}`;
@@ -286,7 +303,8 @@ function render(){rcs();hcSync();
   $("ov").innerHTML=[0,1,2,3].map(i=>{const q=S.jq[i];if(!q)return"<div></div>";const h=`<div class="q w${q.w}${q.n?" pop":""}${q.out?" out":""}">${q.t}</div>`;q.n=false;return h}).join("");
   const dis=S.over||S.busy||!!S.pk;
   const hn=S.hand[0].length,stp=hn>1?Math.min([0,0,142,126,116,108,102,96][hn]||96,780/(hn-1)):0;
-  const D=c=>c.c>left()||dis||(isAct(c)&&!actT(0,c).length),prevD=new Set(DIS);DIS.clear();S.hand[0].forEach(c=>{if(D(c))DIS.add(c)});
+  const full=!S.board.some((x,j)=>!x&&!S.st.some(s=>s.cell===j));
+  const D=c=>c.c>left()||dis||(isAct(c)?!actT(0,c).length:full),prevD=new Set(DIS);DIS.clear();S.hand[0].forEach(c=>{if(D(c))DIS.add(c)});
   $("hand").innerHTML=S.hand[0].map((c,i)=>{const m=i-(hn-1)/2,hx=m*stp,hy=m*m*2.4,hr=m*4,pv=HPOS.get(c),mv=pv&&!(c.nw&&Date.now()-c.nw<1800)&&(Math.abs(pv.x-hx)>.5||Math.abs(pv.y-hy)>.5||Math.abs(pv.r-hr)>.3);HPOS.set(c,{x:hx,y:hy,r:hr});return`<button class="card${ART[c.n]?" ill ac-"+ART[c.n]:""}${mv?" mv":""}${S.sel===i?" on":""}${S.pk&&S.pk.hand&&S.pk.hand.includes(i)?" pk":""}${c.nw&&Date.now()-c.nw<1800?" nw":""}" data-h="${i}" style="${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${(m*stp).toFixed(1)}px;--y:${(m*m*2.4).toFixed(1)}px;--r:${(m*4).toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(c.nw?(Date.now()-c.nw)/1000:0)).toFixed(2)}s;--ac:${c.d==="f"?"#f4a6c0":"#8ccf9c"}" ${DIS.has(c)?(prevD.has(c)?"data-dis":"data-dis data-fd"):""}><b>${c.c}</b><i class="em">${c.e}</i><em>${c.n}</em><span class="tx"><span>${c.t}</span></span><small>${c.p==null?"✦":c.p}</small></button>`}).join("");
   {const OBK=typeof oppBk==="function"?oppBk():"std",n=S.turn>0?S.hand[1].length+(S.oPend||0):0,pc=S.ohc||0,T=S.ohT||(S.ohT=[]),P=S.ohP||(S.ohP=[]),stp=n>1?Math.min(104,640/(n-1)):0,now=Date.now();
     for(let i=pc;i<n;i++)T[i]=now;T.length=n;S.ohc=n;

@@ -8,8 +8,8 @@
 - 過去の衝突：`OWN`（02のログ用関数と所持管理で衝突 → 所持は `HAVE` に）、`say`（14のセリフ用が13のチュートリアル説明用を上書き → セリフ側を `stSay` に改名）。
 
 ## 衝突チェック結果
-- 対象：js120522.zip（v0.22時点）の全15ファイル、トップレベル宣言 576個（うち関数として使う定数を含む）。
-- **ファイル間での重複宣言：なし**（2026-12-05 確認）。
+- 対象：v0.28 の全15ファイル（tools/map.py で再生成）。
+- **ファイル間での重複宣言：なし**（2026-12-07 確認）。
 
 ## 使ってはいけない・注意の名前
 - `OWN` … 02-battle.js のログ用関数として使用済み。所持カードは `HAVE`（04）。
@@ -48,16 +48,16 @@
 FRD BKD FR_EX FRI_K FRI BKO friSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K TTO ICO ttoSave RAR_N RAR rarOf priceOf rarHTML
 
 ### 01-cards.js
-LBL TM mk CARDS mkDeck pw EF adj fl SEL B D TODO TX adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire FIN addPt hcSync AN
+LBL TM mk CARDS mkDeck pw EF adj fl SEL B D TODO TX adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire FIN addPt hcSync pwSt AN
 
 ### 02-battle.js
-$ rnd sleep dr ar S tutEv OWN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins commitOld PIN actT skh selectAct mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 inR DIS vanish SKIN battle banner info PF placeInfo showCard setMana HPOS render gauge arrow DR openBd
+$ rnd sleep dr ar S tutEv OWN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins commitOld PIN actT skh selectAct mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info PF placeInfo showCard setMana setOMana HPOS render gauge arrow DR openBd
 
 ### 03-art-detail.js
 ART ARTV stkV BGI drawBG MODE stk mdBtns ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick tiltTick
 
 ### 04-home-deck.js
-DK_KEY POOL OWN_K HAVE owned ownSave ownAdd dkNew BM DKS dkSave dkFull myDeck homeOpen hmCard homeRender hmDetail HITS dkMatch cardEl emptyEl dkRender dkCards dkToggle dkDetail dkb BKP bkpRender bkpOpen
+DK_KEY POOL DEF_MAIN OWN_K HAVE owned ownSave ownAdd dkNew BM DKS dkSave dkFull myDeck homeOpen hmCard homeRender hmDetail HITS dkMatch cardEl emptyEl dkRender dkCards dkToggle dkDetail dkb BKP bkpRender bkpOpen
 
 ### 05-profile.js
 NMK PROF_K CHR CHO_K PROF profSave avStyle profShow setName COIN_K coinShow coinSave coinToast coinAdd PNAME SRV wsUrl esc deckLabel ON bsFl pop bsFlip bsetOpen bsetClose PS icOwned PSP chLayers psOpen psSync psClk psClose psList psName soloStart BMT BMI bmFull bmatOpen bmatRender bmatBack bmatGo bmatEdit onl onlShow onlClose noSrv wsOpen wsSend errView menuView onlRoomMenu onlRandom onRoomMsg connectRoom slot onlRandomDirect lobbyView startView OA

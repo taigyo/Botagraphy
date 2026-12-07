@@ -47,11 +47,11 @@ const noUp=(j,o=(S.board[j]||{}).o)=>adj(j).some(k=>S.board[k]&&S.board[k].o!==o
 const gb=(j,n)=>{const x=S.board[j];if(!x||(n>0&&noUp(j)))return false;x.bonus=(x.bonus||0)+n;return true};
 const RN=n=>NET.on?prnd(n):rnd(n);   // 公開情報の乱数（オンラインは両端末で同じ列）
 const byCard=n=>CARDS.find(c=>c.n===n);
-const addHand=(o,n)=>{const c={...byCard(n)};if(S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else if(o===0)setTimeout(()=>vanish2(c),600)};
+const addHand=(o,n)=>{const c={...byCard(n)};if(S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else spill(o,c)};
 const addDeck=(o,n)=>{const D=S.deck[o];D.splice(rnd(D.length+1),0,NET.on&&o===1?PH():{...byCard(n)})};
-const grassToHand=o=>{const D=S.deck[o];if(NET.on&&o===1){D.pop();if(S.hand[1].length<7)S.hand[1].push(PH());return}
+const grassToHand=o=>{const D=S.deck[o];if(NET.on&&o===1){const x=D.pop();if(S.hand[1].length<7)S.hand[1].push(PH());else if(x)spill(1,x);return}
  const g=D.map((c,k)=>k).filter(k=>D[k].a.includes("草"));if(!g.length)return;const c=D.splice(g[rnd(g.length)],1)[0];
- if(S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else if(o===0)setTimeout(()=>vanish2(c),600)};
+ if(S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else spill(o,c)};
 // 増殖：隣接するランダムな空きマスに同じカードを1つ配置（配置扱い＝S.qで効果が発動）
 const emAdj=(b,i)=>adj(i).filter(j=>!S.board[j]&&(!S.pl||!S.pl[j]||S.pl[j].every(x=>x!==b.o)));
 const spawnAt=async(b,j)=>{S.board[j]={o:b.o,card:{...b.card}};S.hide.delete(j);S.fx={cell:j,k:"drop"};render();await sleep(1350);(S.q=S.q||[]).push(j)};
@@ -66,7 +66,7 @@ const deckFx=async i=>{if(RM)return;const e=document.querySelector(`#board [data
  [[h.left+h.width/2-23,h.top+h.height*.6,"#6dffa8"],[b.left+b.width/2-23,-80,"#ff8fb0"]].forEach(([x1,y1,col],k)=>puff(mkI("dfl ac-dm",`left:${x0}px;top:${y0}px;border-color:${col};box-shadow:0 0 14px ${col}`),[{transform:"scale(.3) rotate(-8deg)",opacity:0},{transform:"scale(1.15) rotate(0)",opacity:1,offset:.25},{transform:"scale(1.15) rotate(0)",opacity:1,offset:.42},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.35) rotate(${k?-14:14}deg)`,opacity:.15}],{duration:1300,delay:k*120,easing:"ease-in-out",fill:"backwards"}));
  await sleep(1450)};
 const dkL=(b,i)=>adj(i).filter(j=>S.board[j]&&pw(S.board[j],j)<=1);
-const prolifRsv={w:"p",t:"次のターン終了時、増殖する",s:"増殖予約",k:"up",run:b=>{b.pr=S.turn+1}};
+const prolifRsv={w:"p",t:"次のターン終了時、増殖する",s:"増殖予約",k:"up",quiet:1,run:b=>{b.pr=S.turn+1}};
 const prolifGo={w:"e",hid:1,ok:(b,i)=>b.pr===S.turn&&emAdj(b,i).length>0,steps:[{s:"増殖",k:"up",run:async(b,i)=>{await prolif(b,i)}}]};
 /* ---- 果物・ひまわり（第3弾）の部品 ---- */
 const isFr=x=>!!x&&x.card.a.includes("果物");
@@ -103,7 +103,7 @@ const CARDS=[
 ,["🤍","ハナミズキ","クラウドナイン",2,2,["木"],[{w:"p",t:"自分の手札の木を1つ選び、-1コスト",s:"-1コスト",k:"up",hvf:b=>S.hand[b.o].some(c=>c.a.includes("木")&&c.c>0),run:async b=>{const H=S.hand[b.o],ix=H.map((c,k)=>k).filter(k=>H[k].hid||(H[k].a.includes("木")&&H[k].c>0));const i=await pick(b.o,{hand:ix,msg:"-1コストにする木を選んでください"});if(H[i]&&!H[i].hid&&H[i].c>0)H[i].c--}}],void 0,"t"],
 ["🌲","アカマツ","多行松",3,1,["木"],[{w:"h",t:"周囲の自分の木が撤去されたとき、代わりにそれを-1コストして手札に加える"}],void 0,"t"],
 ["🌿","ツゲ","キンメツゲ",2,2,["木"],[{w:"x",t:"端にいる間、隣接するカードが撤去されたとき、+1マナ",on:j=>edge(j)}],void 0,"t"],
-["🌸","桜","ソメイヨシノ",2,2,["木","花"],[{w:"p",t:"次ターン終了時、これを撤去し、+2マナ",s:"撤去予約",k:"up",run:b=>{b.rm=S.turn+1}},{w:"e",hid:1,tg:SEL.me,ok:b=>b.rm===S.turn,steps:[{run:async(b,i)=>{await fadeOut([i]);const r=await rm([i]);if(!r.length)return false}},{s:"+2マナ",k:"up",run:b=>{gm(b.o,2)}}]}],void 0,"t"],
+["🌸","桜","ソメイヨシノ",2,2,["木","花"],[{w:"p",t:"次ターン終了時、これを撤去し、+2マナ",s:"撤去予約",k:"up",quiet:1,run:b=>{b.rm=S.turn+1}},{w:"e",hid:1,tg:SEL.me,ok:b=>b.rm===S.turn,steps:[{run:async(b,i)=>{await fadeOut([i]);const r=await rm([i]);if(!r.length)return false}},{s:"+2マナ",k:"up",run:b=>{gm(b.o,2)}}]}],void 0,"t"],
 ["🌼","モクセイ","キンモクセイ",3,2,["木","花"],[B(-1,"aa","周囲のカードすべて-1")],void 0,"t"],
 ["🍁","もみじ","イロハモミジ",4,5,["木"],[{w:"t",t:"このエリアに自分の木を配置したとき、+1マナ",s:"+1マナ",on:(sb,si,nb,ni)=>nb.o===sb.o&&ar(ni)===ar(si)&&nb.card.a.includes("木"),run:sb=>{gm(sb.o,1)}}],void 0,"t"],
 ["🍂","イチョウ","藤九郎",5,5,["木"],[{w:"e",t:"ターン終了時、+1マナ",s:"+1マナ",k:"up",run:b=>{gm(b.o,1)}}],void 0,"t"]
@@ -143,7 +143,7 @@ const CARDS=[
 ["🍈","メロン","アンデスメロン",4,4,["果物"],[{w:"g",t:"自分のポイントが増えるたび、このエリアのカードすべて+1し、マナ+1",tg:SEL.az,steps:[{s:"+1",k:"up",hl:1,run:(b,i,T)=>{T.forEach(j=>gb(j,1))}},{s:"+1マナ",k:"up",run:b=>{gm(b.o,1)}}]}],void 0,"t"],
 ["🍊","ミカン","宮川早生",2,1,["果物"],[{w:"s",t:"自分のポイントの数分+1",pw:b=>S.pts[b.o]}],void 0,"t"],
 ["🍑","モモ","白鳳",3,4,["果物"],[{w:"p",t:"自分が2ポイントなら、マナ+3",s:"+3マナ",k:"up",cd:b=>S.pts[b.o]===2,run:b=>{gm(b.o,3)},av:(c,b)=>S.pts[b.o]===2?AI_V.mana*3:0},{w:"t",t:"隣接マスに相手のカードが配置されたとき、-2",s:"-2",k:"dn",bad:1,av:-1,tg:SEL.me,on:(sb,si,nb,ni)=>nb.o!==sb.o&&adj(si).includes(ni),run:(sb,j)=>{gb(j,-2)}}],void 0,"t"],
-["🍐","ナシ","幸水",3,2,["果物"],[{w:"p",t:"次ターン終了時、マナ+2",s:"マナ予約",k:"up",av:()=>AI_V.mana*2*.7,run:b=>{b.mr=S.turn+1}},{w:"e",hid:1,t:"予約していたマナ+2",tg:SEL.me,ok:b=>b.mr===S.turn,steps:[{s:"+2マナ",k:"up",run:b=>{gm(b.o,2)}}]},{w:"c",t:"自分のポイントが2か3ならコスト-2",n:2,hc:o=>S.pts[o]===2||S.pts[o]===3}],void 0,"t"],
+["🍐","ナシ","幸水",3,2,["果物"],[{w:"p",t:"次ターン終了時、マナ+2",s:"マナ予約",k:"up",quiet:1,av:()=>AI_V.mana*2*.7,run:b=>{b.mr=S.turn+1}},{w:"e",hid:1,t:"予約していたマナ+2",tg:SEL.me,ok:b=>b.mr===S.turn,steps:[{s:"+2マナ",k:"up",run:b=>{gm(b.o,2)}}]},{w:"c",t:"自分のポイントが2か3ならコスト-2",n:2,hc:o=>S.pts[o]===2||S.pts[o]===3}],void 0,"t"],
 ["🍍","パイナップル","MD-2",2,2,["果物"],[{w:"p",t:"自分のポイントを-1し、相手のランダムなカード2つ-2",s:"-1点 / -2 × 2",k:"dn",ok:b=>S.pts[b.o]>0&&SEL.op(b).length>0,steps:[{s:"-1点",k:"dn",run:async b=>{if(!await addPt(b.o,-1))return false}},{s:"-2",k:"dn",run:async b=>{const L=SEL.op(b),a=[];while(a.length<2&&L.length)a.push(L.splice(RN(L.length),1)[0]);for(const j of a)await bonusAt(j,-2)}}],av:(c,b)=>{const L=SEL.op(b),v=-2*Math.min(1,2/L.length);L.forEach(j=>c.vb(j,v));return -AI_PT*.7}}],void 0,"t"],
 ["🍎","リンゴ","サンふじ",6,1,["果物","メイン"],[{w:"p",t:"自分のポイント+1",s:"+1点",k:"up",av:()=>AI_PT,run:async b=>{await addPt(b.o,1)}},{w:"v",t:"このエリアが勝ったとき+3",s:"+3",k:"up",tg:(b,i)=>noUp(i)?[]:[i],run:(b,i)=>{gb(i,3)}}],1,"t","追熟"],
 ["🍎","追熟","トークン",0,null,["アクション","果物"],[{w:"a",t:"手札の果物をすべて+1",rnd:1,cells:o=>S.hand[o].map((c,k)=>k).filter(k=>S.hand[o][k].hid||(S.hand[o][k].p!=null&&S.hand[o][k].a.includes("果物"))),use:async o=>{S.hand[o].forEach(c=>{if(!c.hid&&c.p!=null&&c.a.includes("果物"))c.p++});render();if(o===0)document.querySelectorAll("#hand [data-h]").forEach(e=>e.classList.add("up"));await sleep(900)}}],0,"t",void 0,1],
@@ -151,5 +151,6 @@ const CARDS=[
 ["🍉","スイカ","クリムゾン・スイート",5,5,["果物"],[{w:"p",t:"自分のポイント-1",s:"-1点",k:"dn",cd:b=>S.pts[b.o]>0,av:()=>-AI_PT,run:async b=>{await addPt(b.o,-1)}},{w:"e",t:"ターン終了時、1枚引き、15%の確率でこれを撤去し、自分のポイント+2",s:"撤去",k:"dn",tg:SEL.me,av:c=>AI_V.draw*Math.min(c.tl,4)*.9,pre:b=>{if(!S.deck[b.o].length)return false;dr(b.o);if(RN(100)>=15)return false},steps:[{s:"撤去",k:"dn",run:async(b,i)=>{await fadeOut([i]);const r=await rm([i]);if(!r.length)return false}},{s:"+2点",k:"up",run:async b=>{await addPt(b.o,2)}}]}],void 0,"t"]
 ].map(mk);
 const mkDeck=d=>CARDS.filter(c=>c.d===d).flatMap(c=>c.m?[{...c}]:[{...c},{...c}]).sort(()=>Math.random()-.5);
-const pw=(b,i)=>{const st=b.card.f.filter(f=>f.w==="s").reduce((s,f)=>s+f.pw(b,i),0);return Math.max(0,(b.card.p||0)+(b.bonus||0)+(st>0&&noUp(i,b.o)?0:st))};
+const pwSt=(b,i)=>{const st=b.card.f.filter(f=>f.w==="s").reduce((s,f)=>s+f.pw(b,i),0);return st>0&&noUp(i,b.o)?0:st};   // 常在効果ぶんの増減
+const pw=(b,i)=>Math.max(0,(b.card.p||0)+(b.bonus||0)+pwSt(b,i));
 const AN=["左上","右上","左下","右下"];

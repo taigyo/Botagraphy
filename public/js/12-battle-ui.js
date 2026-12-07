@@ -21,7 +21,7 @@ function whoOpp(){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return
 const chEx=o=>{if(!S||!S.over)return"";const r=S.res;return r==="あなたの勝ち"?(o===0?"win":"lose"):r==="CPUの勝ち"?(o===0?"lose":"win"):""};
 /* キャラ画像。相手（o=1）は左右反転（絵は右向き＝CSSの .flip）。cls＝大きさ違いのクラス */
 const chHTML=(k,ex,cls)=>`<i class="chf ${cls||""}${ex?" ex-"+ex:""}" data-ch="${k}" style="background-image:url(${chImg(k,ex)})"></i>`;
-const plHTML=(w,o)=>`${chHTML(w.ch,chEx(o),"plc"+(o===1?" flip":""))}<span class="ptx"><b>${esc(w.name)}</b>${w.title?`<em>${esc(w.title)}</em>`:""}</span>`;
+const plHTML=(w,o)=>`${chHTML(w.ch,chEx(o),"plc"+(o===1?" flip":""))}<span class="ptx"><b>${esc(w.name)}</b>${w.title?`<em>${esc(w.title)}</em>`:""}${o===1?`<span class="om" title="相手のマナ" data-v="${S.mana[1]}"><b>${S.mana[1]}</b></span>`:""}</span>`;
 function plShow(){[0,1].forEach(o=>{const e=$("pl"+o);if(e&&S.who&&S.who[o])e.innerHTML=plHTML(S.who[o],o)})}
 /* 対戦が終わったら（または新しい対戦で戻るとき）表情だけ差し替える（02-battle.js の render から） */
 function plEnd(){if(!S||!S.who)return;[0,1].forEach(o=>{const f=$("pl"+o)&&$("pl"+o).querySelector(".plc"),w=S.who[o];if(!f||!w)return;const ex=chEx(o);f.style.backgroundImage=`url(${chImg(w.ch,ex)})`;f.classList.remove("ex-win","ex-lose");void f.offsetWidth;if(ex)f.classList.add("ex-"+ex)})}
@@ -60,7 +60,7 @@ const lgClose=()=>{lgdHide();LGW.classList.remove("on")};
 LGW.onmouseover=e=>{const u=e.target.closest&&e.target.closest(".lgc"),c=u&&byN(u.dataset.n);if(!c){lgdHide();return}
   if(LGD._n!==c.n||!LGD.classList.contains("on")){LGD.style.setProperty("--ac",IC[c.d]);LGD.innerHTML=ibHTML(c,c.p,false);LGD._n=c.n;fitPF(LGD)}LGD.classList.add("on")};
 LGW.onmouseleave=lgdHide;
-LGW.onclick=e=>{if(e.target===LGW||e.target.closest(".lgx0"))lgClose()};
+LGW.onclick=e=>{const u=e.target.closest(".lgc"),c=u&&byN(u.dataset.n);if(c){lgdHide();openBd(c,c.p);return}if(e.target===LGW||e.target.closest(".lgx0"))lgClose()};
 $("lgb").onclick=lgOpen;
 
 /* ---- 降参 ---- */
@@ -70,4 +70,5 @@ const ffShut=()=>FFW.classList.remove("on");
 function surrender(){if(!S||S.over)return;if(NET.on){netSend({k:"ff"});netOut({t:"done"})}LG("end",0,"降参しました");forceEnd("CPUの勝ち","降参しました",{nopay:1})}
 FFW.onclick=e=>{const b=e.target.closest("[data-f]");if(b){pop(b);const y=b.dataset.f==="y";ffShut();if(y)surrender();return}if(e.target===FFW)ffShut()};
 $("ffb").onclick=()=>{if(!S||S.over||$("mg"))return;FFW.classList.add("on")};
-addEventListener("keydown",e=>{if(e.key==="Escape"){ffShut();lgClose()}});
+/* Esc：詳細が開いていれば詳細だけ閉じる（閉じる処理は02）。capture で先に状態を見る */
+addEventListener("keydown",e=>{if(e.key==="Escape"){ffShut();if(!$("bdt").classList.contains("on"))lgClose()}},true);

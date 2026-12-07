@@ -1624,7 +1624,7 @@ body:has(#hmdt.on) #home>:not(#hmdt),body:has(#dkdt.on) #dkb>:not(#dkdt),body:ha
 .cb.l0{background-color:rgba(32,92,58,.64)}
 .cb.l1{background-color:rgba(98,42,86,.64)}
 /* ログ：カード名ホバーで、パネルの左に詳細 */
-.lgc{text-decoration:underline dotted #7aa18a;text-underline-offset:3px;cursor:help;border-radius:6px;padding:0 2px;transition:background .3s}
+.lgc{text-decoration:underline dotted #7aa18a;text-underline-offset:3px;cursor:pointer;border-radius:6px;padding:0 2px;transition:background .3s}
 .lgc:hover{background:#ffe9a8aa;transition-duration:.15s}
 #lgd{position:fixed;top:50%;left:max(8px,calc(50% - min(660px,92vw)/2 - 252px));width:232px;transform:translateY(-50%) scale(.96);opacity:0;transition:opacity .12s,transform .12s;pointer-events:none;z-index:3}
 #lgd.on{opacity:1;transform:translateY(-50%)}
@@ -2147,3 +2147,18 @@ body.tut #arrow{z-index:5100}
 @keyframes sliceOut{0%{transform:scale(1);opacity:1}25%{transform:scale(1.12);opacity:1;filter:brightness(2.2) saturate(0)}100%{transform:scale(.35);opacity:0;filter:brightness(.6) saturate(0)}}
 /* 追熟：合成画像 */
 .card.ill.ac-jk,.dkc.ill.ac-jk{background-image:url(img/card-ill-ac-jk-a8a8ed.webp)}
+
+/* ===== v0.28 バトルの見た目 ===== */
+/* 効果ラベル表示中のマスは、カードのエフェクトを出さない（ラベルの地色の上に乗って見えるため） */
+#board .cell.clash>.fxo{visibility:hidden}
+/* 常在効果でパワーが変わったときの小さなポップ */
+#board .cell .cd small.spop{animation:spop .55s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes spop{40%{scale:1.45;filter:brightness(1.35)}}
+/* 相手のマナ：名札の下の小さなしずく */
+#pl1 .ptx{position:relative}
+.om{position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:800;color:#fff;text-shadow:0 2px 4px #0a4b7a;background:radial-gradient(circle at 32% 26%,#fffd 0 8%,#fff0 28%),radial-gradient(circle at 50% 55%,#7fcdf7aa,#3f9bdcdd 72%,#2a78b8);box-shadow:0 4px 10px #0004,inset 0 0 0 2px #ffffff88}
+.om>*{grid-area:1/1;text-decoration:none}
+.om>u{position:absolute;left:calc(100% + 6px);font-size:18px;white-space:nowrap}
+.om>u.up{color:#d4ffe4;text-shadow:0 1px 3px #0b4a2a,0 0 6px #0b4a2a}
+.om>u.dn{color:#ffe0ee;text-shadow:0 1px 3px #6a1a45,0 0 6px #6a1a45}
+.ptx .om>b{font-size:23px;letter-spacing:0}
