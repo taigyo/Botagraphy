@@ -2,20 +2,20 @@
 const NMK="bota_name",PID=sessionStorage.getItem("bota_pid")||(()=>{const v=Math.random().toString(36).slice(2,12);sessionStorage.setItem("bota_pid",v);return v})();
 
 /* ---- プロフィール（アイコン・名前・称号）とボタコイン。どちらもlocalStorageに保存 ---- */
-const HOLT_TT="双葉の案内役";   // ホルト専用の二つ名（最初から所持。ショップには並ばない）
-const PROF_K="bota_prof_v1",EPI=[HOLT_TT,"芽吹きの園丁","深緑の守り人","花嵐の使者","朝露の詩人","巨木の継承者","緑陰の放浪者","開花の導き手","常緑の覇者","根源に触れし者","千花の歌い手"],ICON_E=["🌱","🌸","🌻","🍀","🌳","🍁","🌷","🍄","🪻","🌿"],ART_N=Object.fromEntries(Object.entries(ART).map(([n,k])=>[k,n]));
+const HOLT_TT="双葉の案内役";   // CPUのホルトが名乗る二つ名（プレイヤーは使えないので EPI に入れない）
+const PROF_K="bota_prof_v1",EPI=["芽吹きの園丁","深緑の守り人","花嵐の使者","朝露の詩人","巨木の継承者","緑陰の放浪者","開花の導き手","常緑の覇者","根源に触れし者","千花の歌い手"],ICON_E=["🌱","🌸","🌻","🍀","🌳","🍁","🌷","🍄","🪻","🌿"],ART_N=Object.fromEntries(Object.entries(ART).map(([n,k])=>[k,n]));
 /* キャラクター：5人×表情3（img/ch-キー.webp／-win／-lose）。絵はみんな右向き＝左側の自分はそのまま、右側の相手は左右反転して向かい合う */
-const CHR=[{k:"kp",n:"クプ"},{k:"br",n:"バロク"},{k:"fl",n:"フルーリ"},{k:"hd",n:"ヘデラ"},{k:"mj",n:"ムージュ"},{k:"ht",n:"ホルト"}],CHR_DEF="kp",chOk=k=>typeof k==="string"&&CHR.some(c=>c.k===k),
- chImg=(k,ex)=>"img/ch-"+(chOk(k)?k:CHR_DEF)+(ex==="win"||ex==="lose"?"-"+ex:"")+".webp",chName=k=>(CHR.find(c=>c.k===k)||CHR[0]).n,
+const CHR=[{k:"kp",n:"クプ"},{k:"br",n:"バロク"},{k:"fl",n:"フルーリ"},{k:"hd",n:"ヘデラ"},{k:"mj",n:"ムージュ"},{k:"ht",n:"ホルト",npc:1}],CHR_DEF="kp",chOk=k=>typeof k==="string"&&CHR.some(c=>c.k===k),
+ chPl=k=>CHR.some(c=>c.k===k&&!c.npc),   // プレイヤーが持てるキャラ（npc はCPU専用）
+  chImg=(k,ex)=>"img/ch-"+(chOk(k)?k:CHR_DEF)+(ex==="win"||ex==="lose"?"-"+ex:"")+".webp",chName=k=>(CHR.find(c=>c.k===k)||CHR[0]).n,
  chLoad=k=>["","win","lose"].forEach(x=>{const i=new Image();i.src=chImg(k,x)});
 /* 所持キャラ（v0.19）：クプ・ムージュは最初から。フルーリ・ヘデラ・バロクは、ソロステージの「試練」クリアで増える。localStorage bota_chr_v1 */
-const CHO_K="bota_chr_v1",CHO_DEF=["kp","ht"],CHO=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(CHO_K)||"null");if(Array.isArray(j))return[...CHO_DEF,...j.filter(chOk)]}catch{}return CHO_DEF})()),
- chHas=k=>CHO.has(k),choAdd=k=>{if(!chOk(k)||CHO.has(k))return false;CHO.add(k);try{localStorage.setItem(CHO_K,JSON.stringify([...CHO]))}catch{}return true};
+const CHO_K="bota_chr_v1",CHO_DEF=["kp"],CHO=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(CHO_K)||"null");if(Array.isArray(j))return[...CHO_DEF,...j.filter(chPl)]}catch{}return CHO_DEF})()),
+ chHas=k=>CHO.has(k),choAdd=k=>{if(!chPl(k)||CHO.has(k))return false;CHO.add(k);try{localStorage.setItem(CHO_K,JSON.stringify([...CHO]))}catch{}return true};
 let PROF=(()=>{let j={};try{j=JSON.parse(localStorage.getItem(PROF_K)||"{}")||{}}catch{}const old=(localStorage.getItem(NMK)||"").slice(0,12),ok=/^(c:(\w\w)|e:.+)$/.exec(j.icon||"");
  return{icon:ok&&(ok[2]?!!ART_N[ok[2]]:true)?j.icon:"e:🌱",name:(typeof j.name==="string"?j.name:old).trim().slice(0,12)||"プレイヤー",title:EPI.includes(j.title)?j.title:"",ch:chOk(j.ch)&&chHas(j.ch)?j.ch:CHR_DEF}})();
 const profSave=()=>{try{localStorage.setItem(PROF_K,JSON.stringify(PROF));localStorage.setItem(NMK,PROF.name)}catch{}};
 /* いま使っているアイコン・二つ名は所持扱い（ショップ制になる前から使っていた人のため） */
-if(!TTO.includes(HOLT_TT))TTO.push(HOLT_TT);
 if(!ICO.includes(PROF.icon)){ICO.push(PROF.icon);icoSave()}if(PROF.title&&!TTO.includes(PROF.title)){TTO.push(PROF.title);ttoSave()}
 const avStyle=ic=>ic.startsWith("c:")?`background:var(--i-${ic.slice(2)}) center/cover no-repeat`:"",avTxt=ic=>ic.startsWith("e:")?ic.slice(2):"";
 function profShow(){const h=$("hprof");if(!h)return;const av=h.querySelector(".av");av.style.cssText=avStyle(PROF.icon);av.textContent=avTxt(PROF.icon);av.classList.toggle("e",PROF.icon.startsWith("e:"));

@@ -9,10 +9,10 @@ const CPU_WHO={name:"ホルト",icon:"e:🤖",title:HOLT_TT,ch:"ht"};
 const okIc=ic=>typeof ic==="string"&&/^(c:\w\w|e:.{1,8})$/u.test(ic)&&(!ic.startsWith("c:")||!!ART_N[ic.slice(2)]);
 const whoMe=()=>({name:PROF.name,icon:PROF.icon,title:PROF.title,ch:PROF.ch});
 /* オンラインの相手がキャラを送ってこないときは、名前から決める（毎回同じ） */
-function nameCh(n){let h=0;for(const c of String(n||""))h=(h*31+c.charCodeAt(0))>>>0;return CHR[h%CHR.length].k}
+function nameCh(n){let h=0;for(const c of String(n||""))h=(h*31+c.charCodeAt(0))>>>0;const L=CHR.filter(c=>!c.npc);return L[h%L.length].k}
 /* ソロの相手：ステージはそのステージのキャラ、フリー対戦（CPU対戦）はいつもホルト */
 function whoCpu(){return{...(BM.st&&BM.st.who||CPU_WHO)}}
-function whoOpp(){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return{name:NET.opp||"相手",icon:op&&okIc(op.icon)?op.icon:"e:🌿",title:op&&EPI.includes(op.title)?op.title:"",ch:op&&chOk(op.ch)?op.ch:nameCh(NET.opp)}}
+function whoOpp(){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return{name:NET.opp||"相手",icon:op&&okIc(op.icon)?op.icon:"e:🌿",title:op&&EPI.includes(op.title)?op.title:"",ch:op&&chPl(op.ch)?op.ch:nameCh(NET.opp)}}
 /* 結果の表情：勝った側＝win／負けた側＝lose／引き分けと対戦中＝通常。o＝0自分・1相手 */
 const chEx=o=>{if(!S||!S.over)return"";const r=S.res;return r==="あなたの勝ち"?(o===0?"win":"lose"):r==="CPUの勝ち"?(o===0?"lose":"win"):""};
 /* キャラ画像。相手（o=1）は左右反転（絵は右向き＝CSSの .flip）。cls＝大きさ違いのクラス */

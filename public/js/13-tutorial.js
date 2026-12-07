@@ -4,10 +4,10 @@
    ・画面全体を #tut が覆う。誘導する場所だけ穴（スポットライト）を開け、ほかは暗くして、穴以外のクリックは受け付けない。
    ・誘導は T.say（タップで進む説明）／T.click（指定した場所を押すまで待つ）／T.drag（カードを指定マスへドラッグ）。
    ・バトル中は 02-battle.js の tutEv(名前) から通知を受け、初めての出来事（衝突・効果・判定・得点…）で止めて説明する。
-   ・キャラクター画像：img/tutorial-char.webp（表情違い：tutorial-char-smile.webp / -wow.webp / -think.webp）を置くと自動で使う。無ければ仮のキャラを表示。 */
-const TUTC={name:"ガイド",img:"img/tutorial-char",win:3,lv:.12,gift:100,cps:28};
+   ・案内役はホルト。表情は normal（img/tutorial-holt.webp）と happy（-happy.webp）。常に上下に揺れ、happy は少し速い。 */
+const TUTC={name:"ホルト",img:"img/tutorial-holt",win:3,lv:.12,gift:100,cps:28};
 const TUT_K="bota_tut_v1",TUT_BAK="bota_tut_bak",TUT_ABORT={tut:"abort"};
-const TUT={on:false,ab:false,mode:"free",tg:null,allow:[],done:null,pad:8,cur:{},pend:new Set(),seen:{},pr:{},el:{}};
+const TUT={on:false,ab:false,mode:"free",tg:null,allow:[],done:null,pad:8,cur:{},pend:new Set(),seen:{},el:{}};
 const tutNew=()=>!localStorage.getItem(TUT_K)&&!Object.keys(localStorage).some(k=>/^(bota|botagraphy|cpuLv)/.test(k));
 
 /* ---- 待ち合わせ（スキップで全部ほどく） ---- */
@@ -24,32 +24,26 @@ function rectOf(t){if(typeof t==="function")t=t();if(!t)return null;const L=Arra
 const hit=(list,t)=>list.some(a=>typeof a==="function"?a(t):typeof a==="string"?!!t.closest(a):!!(a&&a.contains&&a.contains(t)));
 
 /* ---- DOM ---- */
-const TUT_PH=`<svg class="tt-ph" viewBox="0 0 160 190" aria-hidden="true"><defs><linearGradient id="tpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffef6"/><stop offset="1" stop-color="#dcf1cf"/></linearGradient><linearGradient id="tpl" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3fa86f"/><stop offset="1" stop-color="#a9e6bb"/></linearGradient><radialGradient id="tpc"><stop offset="0" stop-color="#ffa9c8"/><stop offset="1" stop-color="#ffa9c800"/></radialGradient><radialGradient id="tpf"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#f4b13c"/></radialGradient></defs>
-<ellipse cx="80" cy="176" rx="46" ry="8" fill="#0a3a2a22"/><path d="M80 66 C80 50 77 40 80 24" stroke="url(#tpl)" stroke-width="5" fill="none" stroke-linecap="round"/>
-<path class="tt-lf a" d="M80 40 C58 40 44 28 42 12 C64 10 78 22 80 40Z" fill="url(#tpl)"/><path class="tt-lf b" d="M80 32 C100 32 114 22 116 6 C94 4 82 16 80 32Z" fill="url(#tpl)"/><circle cx="80" cy="22" r="6" fill="url(#tpf)"/>
-<ellipse cx="80" cy="122" rx="56" ry="52" fill="url(#tpb)" stroke="#b9e2c5" stroke-width="3"/><circle cx="46" cy="136" r="13" fill="url(#tpc)"/><circle cx="114" cy="136" r="13" fill="url(#tpc)"/>
-<g class="ex-n"><ellipse cx="62" cy="120" rx="6" ry="8.5" fill="#2b4a3a"/><ellipse cx="98" cy="120" rx="6" ry="8.5" fill="#2b4a3a"/><circle cx="64" cy="116" r="2.4" fill="#fff"/><circle cx="100" cy="116" r="2.4" fill="#fff"/><path d="M71 141 Q80 150 89 141" stroke="#2b4a3a" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
-<g class="ex-s"><path d="M54 123 Q62 110 70 123" stroke="#2b4a3a" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M90 123 Q98 110 106 123" stroke="#2b4a3a" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M68 138 Q80 156 92 138Z" fill="#e8667f" stroke="#2b4a3a" stroke-width="3" stroke-linejoin="round"/></g>
-<g class="ex-w"><ellipse cx="62" cy="118" rx="8" ry="10.5" fill="#2b4a3a"/><ellipse cx="98" cy="118" rx="8" ry="10.5" fill="#2b4a3a"/><circle cx="65" cy="113" r="3.2" fill="#fff"/><circle cx="101" cy="113" r="3.2" fill="#fff"/><ellipse cx="80" cy="145" rx="6" ry="8" fill="#e8667f" stroke="#2b4a3a" stroke-width="3"/></g>
-<g class="ex-t"><ellipse cx="62" cy="120" rx="6" ry="8" fill="#2b4a3a"/><ellipse cx="98" cy="120" rx="6" ry="8" fill="#2b4a3a"/><circle cx="64" cy="117" r="2.2" fill="#fff"/><circle cx="100" cy="117" r="2.2" fill="#fff"/><path d="M72 144 Q80 139 88 144" stroke="#2b4a3a" stroke-width="3.5" fill="none" stroke-linecap="round"/></g></svg>`;
 function tutBuild(){if(TUT.el.root)return;const r=document.createElement("div");r.id="tut";r.dataset.mode="free";
   r.innerHTML=`<div class="tt-dim"></div><i class="tt-glow"></i><i class="tt-ring"></i><div class="tt-bl t"></div><div class="tt-bl b"></div><div class="tt-bl l"></div><div class="tt-bl r"></div><div class="tt-bl c"></div><i class="tt-fg">👆</i>
-<div class="tt-box off"><div class="tt-ch" data-ex="normal"><img class="tt-im" alt="" hidden>${TUT_PH}</div><div class="tt-bub"><b class="tt-nm"></b><p class="tt-tx"></p><i class="tt-nx">▼</i></div></div>
+<div class="tt-box off"><div class="tt-ch"><img class="tt-im" alt=""></div><div class="tt-bub"><b class="tt-nm"></b><p class="tt-tx"></p><i class="tt-nx">▼</i></div></div>
 <button class="tt-skip" type="button">スキップ ⏭</button><div class="tt-cf" hidden><p>チュートリアルをスキップしますか？</p><div><button type="button" data-k="no">つづける</button><button type="button" data-k="yes" class="sub">スキップ</button></div></div>`;
   document.body.appendChild(r);const E=TUT.el;E.root=r;["dim","glow","ring","fg","box","ch","im","bub","nm","tx","nx","skip","cf"].forEach(k=>E[k]=r.querySelector(".tt-"+k));E.bl=[...r.querySelectorAll(".tt-bl")];E.nm.textContent=TUTC.name;
+  /* 浮遊。速さは再生速度で変える（表情が切り替わっても位置が飛ばない） */
+  E.bob=E.ch.animate([{translate:"0 5px"},{translate:"0 -9px"}],{duration:1700,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
+  ["",'-happy'].forEach(x=>{new Image().src=TUTC.img+x+".webp"});chFace();
   E.skip.onclick=()=>{E.cf.hidden=false;TUT.paused=1};E.cf.onclick=e=>{const b=e.target.closest("button");if(!b)return;E.cf.hidden=true;TUT.paused=0;if(b.dataset.k==="yes")tutAbort()};
   E.box.addEventListener("click",()=>{if(TUT.mode==="free")hideBox()});addEventListener("resize",()=>TUT.on&&place())}
 
-/* ---- キャラクター（画像があれば画像、無ければ仮キャラ） ---- */
-const chProbe=s=>new Promise(r=>{if(TUT.pr[s]!==undefined)return r(TUT.pr[s]);const i=new Image();i.onload=()=>r(TUT.pr[s]=true);i.onerror=()=>r(TUT.pr[s]=false);i.src=s});
-async function chFace(ex){const E=TUT.el;E.ch.dataset.ex=ex;for(const s of[`${TUTC.img}-${ex}.webp`,`${TUTC.img}.webp`])if(await chProbe(s)){E.im.src=s;E.im.hidden=false;E.ch.classList.add("img");return}E.im.hidden=true;E.ch.classList.remove("img")}
+/* ---- キャラクター（ex："happy" か、それ以外は normal） ---- */
+function chFace(ex){const E=TUT.el,h=ex==="happy";E.im.src=TUTC.img+(h?"-happy":"")+".webp";E.bob.updatePlaybackRate(h?1.6:1)}
 
 /* ---- 吹き出し（1文字ずつ表示。タップで全文／次へ） ---- */
 function setText(html,ex){const E=TUT.el,p=E.tx;p.innerHTML=html;const sp=[];
   const walk=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.nodeValue){const s=document.createElement("span");s.className="c";s.textContent=ch;f.appendChild(s);sp.push(s)}c.replaceWith(f)}else walk(c)});walk(p);
-  TUT.sp=sp;TUT.ti=0;TUT.typing=true;E.root.classList.remove("rdy");E.ch.classList.add("talk");clearInterval(TUT.tm);
-  TUT.tm=setInterval(()=>{const s=sp[TUT.ti++];if(s)s.classList.add("v");if(TUT.ti>=sp.length)finType()},TUTC.cps);E.box.classList.remove("off");chFace(ex||"normal")}
-function finType(){clearInterval(TUT.tm);(TUT.sp||[]).forEach(s=>s.classList.add("v"));TUT.typing=false;TUT.el.ch.classList.remove("talk");TUT.el.root.classList.add("rdy")}
+  TUT.sp=sp;TUT.ti=0;TUT.typing=true;E.root.classList.remove("rdy");clearInterval(TUT.tm);
+  TUT.tm=setInterval(()=>{const s=sp[TUT.ti++];if(s)s.classList.add("v");if(TUT.ti>=sp.length)finType()},TUTC.cps);E.box.classList.remove("off");chFace(ex)}
+function finType(){clearInterval(TUT.tm);(TUT.sp||[]).forEach(s=>s.classList.add("v"));TUT.typing=false;TUT.el.root.classList.add("rdy")}
 const hideBox=()=>{TUT.el.box.classList.add("off");clearInterval(TUT.tm);TUT.typing=false};
 function advance(){if(TUT.typing){finType();return}if(TUT.adv){const a=TUT.adv;TUT.adv=null;a()}}
 /* 吹き出しの置き場所：穴と重ならない隅を選ぶ（at で指定も可：bl/br/tl/tr） */
@@ -148,80 +142,80 @@ function tutEnd(){TUT.on=false;window.TUTH=null;cancelAnimationFrame(TUT.raf);cl
 /* ① あいさつ（ホーム） */
 async function sHome(){
   await tsleep(500);
-  await say(["はじめまして！ボタグラフィへようこそ♪","ここは、植物のカードを育てて、ガーデンバトルで遊ぶゲームだよ。","これから、遊び方をいっしょに体験してみよう！"],{ex:"smile"});
-  await say("ここが「ホーム」。右上の数字は、あなたが持っている「ボタコイン」だよ。カードを育てるときに使うんだ。",{tg:"#hcoin"});
-  await click("#hbD","まずは「Cards」を押して、持っているカードを見に行こう！",{ex:"smile",pad:-26,zone:"#hbD"})}
+  await say(["ピピッ。はじめまして！案内役のホルトです。","ボタグラフィは、植物のカードを育てて、カードバトルで遊ぶゲームです。","これから、遊び方をいっしょに体験していきましょう！"],{ex:"happy"});
+  await say("ここが「ホーム」です。右上の数字は、あなたが持っている「ボタコイン」。カードを育てるときに使います。",{tg:"#hcoin"});
+  await click("#hbD","まずは「Cards」を押して、持っているカードを見に行きましょう！",{pad:-26,zone:"#hbD"})}
 /* ② カード一覧 */
 async function sCards(){
   await until(()=>$("dkb").classList.contains("on"));const sr=$("dksearch");if(sr&&sr.value){sr.value="";dkRender()}await tsleep(600);
-  await say("ここが「カード一覧」。ゲームに登場する、いろんな植物のカードが並んでいるよ。",{tg:"#dkg",ex:"smile"});
-  await say("左側は、あなたのデッキ。12種類を2枚ずつとメインカード1枚の計25枚そろえて、バトルで使うんだ。今回は用意したデッキを使うから、おまかせで大丈夫！",{tg:"#dkl"});
+  await say("ここが「カード一覧」です。あなたが持っている植物のカードが並んでいます。",{tg:"#dkg"});
+  await say("左側は、あなたのデッキです。25枚そろえて、バトルで使います。今回は用意したデッキを使うので、おまかせで大丈夫です！",{tg:"#dkl"});
   const card=()=>document.querySelector('#dkg .dkc[data-n="たんぽぽ"]');const c0=card();if(c0)c0.scrollIntoView({block:"center",behavior:"instant"});await tsleep(250);
-  await click(card,"それじゃあ「たんぽぽ」をクリックして、くわしく見てみよう！");
+  await click(card,"それでは「たんぽぽ」をクリックして、くわしく見てみましょう！");
   await until(()=>$("dkdt").classList.contains("on"));await tsleep(900);
-  await say("これが「たんぽぽ」のカード。植物のイラストが描かれた、1枚のカードだよ。",{tg:"#dkdt .dcard",pad:14,ex:"smile"});
-  await say("右側では、「コスト」はカードを置くのに必要なマナ、「パワー」はカードの強さだよ。効果もここで確認できるんだ。",{tg:"#dkdt .rd-sheet"});
-  await click("#dkdt .rd-gr","カードは「成長」させることができるよ！「成長」ボタンを押してみよう！",{ex:"smile"})}
+  await say("これが「たんぽぽ」のカードです。きれいなイラストですね。",{tg:"#dkdt .dcard",pad:14});
+  await say("右側で、カードの情報を確認できます。「コスト」は置くのに必要なマナ、「パワー」はカードの強さです。効果もここに書いてあります。",{tg:"#dkdt .rd-sheet"});
+  await click("#dkdt .rd-gr","カードは「成長」させることができます！「成長」ボタンを押してみましょう！",{})}
 /* ③ 成長（コイン100枚 → たんぽぽLv10 → 固有エフェクト装着） */
 async function sGrow(){
   await until(()=>CUST.classList.contains("on"));await tsleep(1100);const c=byN("たんぽぽ"),grow='#cust .rg-btn[data-c="grow"]';
-  await say("ここが「成長」画面。ボタコインを使って、カードのレベルを上げられるよ。",{tg:"#cust .rg-mid",ex:"smile"});
-  await say("レベルが上がるたびに、カードを飾る「エフェクト」がひとつ手に入るんだ。",{tg:"#cust .rg-li"});
-  await say("でも、いまはボタコインが0枚…。そこで！今回は特別に、ボタコインを"+TUTC.gift+"枚プレゼントするね！",{tg:"#cust .rg-coin",ex:"wow"});
+  await say("ここが「成長」画面です。ボタコインを使って、カードのレベルを上げられます。",{tg:"#cust .rg-mid"});
+  await say("レベルが上がるたびに、カードを飾る「エフェクト」がひとつ手に入ります。",{tg:"#cust .rg-li"});
+  await say("いまはボタコインが0枚ですね…。そこで！今回は特別に、ボタコインを"+TUTC.gift+"枚プレゼントします！",{tg:"#cust .rg-coin",ex:"happy"});
   COIN+=TUTC.gift;coinSave();coinToast(TUTC.gift);custLeft();await tsleep(500);
-  await say("レベルアップには、1レベルにつきボタコイン10枚が必要だよ。さっそく「成長」を押してみよう！",{tg:"#cust .rg-coin"});
-  await click(grow,"「成長」を押してみてね！",{ex:"smile"});
-  await tutLevelPop("レベルアップ！新しいエフェクトが手に入ったよ！");
+  await say("レベルアップには、1レベルにつきボタコインが10枚必要です。さっそく使ってみましょう！",{tg:"#cust .rg-coin"});
+  await click(grow,"「成長」を押してください！",{});
+  await tutLevelPop("レベルアップ！新しいエフェクトを手に入れました！");
   /* 2〜9レベルは、演出を省いてまとめて成長 */
-  await say("同じように10回押せばレベル10。でもちょっと大変だから、今回は特別に、まとめて成長させちゃうね！",{tg:"#cust .rg-pi",ex:"wow"});
+  await say("同じように10回押すとレベル10です。少し大変なので、今回は特別に、まとめて成長させます！",{tg:"#cust .rg-pi",ex:"happy"});
   setStep({mode:"lock",tg:"#cust .rg-pi",hide:true});await tsleep(300);
   {const og=window.gup;TUT.o.gup=og;window.gup=()=>{};try{while(gst(c.n).lv<9&&COIN>=GNEED){growCard(c);RGPEND=null;custLeft();const n=CUST.querySelector(".rg-num");if(n){n.classList.remove("lvp");void n.offsetWidth;n.classList.add("lvp")}await tsleep(300)}}finally{window.gup=og}CNEW=null;custList();custLeft()}
-  await say("レベル9まで一気に上がったよ！あと1回、「成長」を押してみて！",{tg:"#cust .rg-pi",ex:"smile"});
-  await click(grow,"次はレベル10。「成長」を押そう！");
-  await tutLevelPop("レベル10！10の倍数のレベルでは、そのカードだけの特別なエフェクトがもらえるよ。「たんぽぽの綿毛」をゲット！",true);
+  await say("レベル9まで一気に上がりました！レベル10まで、あと1回です。",{tg:"#cust .rg-pi"});
+  await click(grow,"「成長」を押してください！");
+  await tutLevelPop("レベル10！10の倍数のレベルでは、そのカードだけの特別なエフェクトがもらえます。「たんぽぽの綿毛」をゲットです！",true);
   /* 固有エフェクトを装着 */
   const row='#cust .crow[data-id="tanpopo_fluff"]';await until(()=>q1(row));q1(row).scrollIntoView({block:"nearest",behavior:"instant"});await tsleep(250);
-  await click(row,"もらったエフェクトは、クリックで装着できるよ。「たんぽぽの綿毛」を選んでみよう！",{ex:"smile"});
+  await click(row,"もらったエフェクトは、クリックで装着できます。「たんぽぽの綿毛」を選んでみましょう！",{});
   await until(()=>gst("たんぽぽ").eq.includes("tanpopo_fluff"));await tsleep(500);
   await tsleep(600);
-  await say("見て！「たんぽぽ」に、ふわふわ綿毛のエフェクトがついたよ♪",{tg:"#cust .rg-stage .dcard,#cust .rg-stage .dkw",pad:16,ex:"wow"});
-  await say("装着中のエフェクトは、カードの下に表示されるよ。手札やバトルの盤面でも、綿毛が舞うんだ。",{tg:"#cust .rg-dock",ex:"smile"});
-  await click('#cust [data-c="close"]',"「戻る」を押して、もとの画面に戻ろう！")}
+  await say("見てください！「たんぽぽ」に、ふわふわ綿毛のエフェクトがつきました♪",{tg:"#cust .rg-stage .dcard,#cust .rg-stage .dkw",pad:16,ex:"happy"});
+  await say("装着中のエフェクトは、カードの下に表示されます。手札やバトルの盤面でも、綿毛が舞いますよ。",{tg:"#cust .rg-dock"});
+  await click('#cust [data-c="close"]',"「戻る」を押して、もとの画面に戻りましょう！")}
 /* レベルアップ演出を見せて、OKを押してもらう */
 async function tutLevelPop(text,uniq){await until(()=>GRES.classList.contains("on"));
-  await say(text,{tg:"#gres .gu-box",ex:"wow"});
-  await until(()=>GRES.dataset.rdy==="1");await click("#gres .gu-ok","「OK」を押して閉じよう！");await until(()=>!GRES.classList.contains("on"));await tsleep(400)}
+  await say(text,{tg:"#gres .gu-box",ex:"happy"});
+  await until(()=>GRES.dataset.rdy==="1");await click("#gres .gu-ok","「OK」を押して閉じてください！");await until(()=>!GRES.classList.contains("on"));await tsleep(400)}
 /* ④ ホームへ戻る */
 async function sBack(){
   await until(()=>!CUST.classList.contains("on"));$("dkdt").classList.remove("on");await tsleep(300);
-  await click("#dkbk","「戻る」を押して、ホームに戻ろう！");await until(()=>$("home").classList.contains("on"));try{homeRender()}catch(e){}await tsleep(500)}
+  await click("#dkbk","「戻る」を押して、ホームに戻りましょう！");await until(()=>$("home").classList.contains("on"));try{homeRender()}catch(e){}await tsleep(500)}
 /* ⑤ バトル（ホーム → バトル設定 → 対戦） */
 async function sBattle(){
-  await say("つぎは、いよいよバトル！ホームの「Battle」から始めるよ。",{ex:"smile"});
-  await click("#hbB","「Battle」を押してみよう！",{pad:-26,zone:"#hbB"});
+  await say("次は、いよいよバトルです！ホームの「Battle」から始めます。",{});
+  await click("#hbB","「Battle」を押してみましょう！",{pad:-26,zone:"#hbB"});
   await until(()=>$("bset").classList.contains("on"));await tsleep(700);
-  await say("ここで対戦のしかたを選ぶよ。「ソロ」はCPUとの対戦。「ランダム」「オンライン」「ルーム」では、ほかのプレイヤーと対戦できるんだ。",{tg:"#bset .bscs"});
-  await click("#bsc1","まずは「ソロ」を選ぼう！");
+  await say("ここで対戦のしかたを選びます。「ソロ」はCPUとの対戦です。ほかの項目では、ほかのプレイヤーと対戦できます。",{tg:"#bset .bscs"});
+  await click("#bsc1","まずは「ソロ」を選びましょう！");
   await until(()=>$("bmat").classList.contains("on"));await tsleep(700);
-  await say("ここが、ソロの対戦設定画面だよ。",{tg:"#bmat .bmb",ex:"smile"});
-  await say("左側は、バトルに使うデッキ。今回は、用意したデッキを使うよ。",{tg:"#bmat .bmcols>section:nth-child(1)"});
-  await say("右側は「ステージ」。キャラクターごとに用意されていて、クリアすると、デッキやカード枠、カード裏面、キャラクターがもらえるんだ。",{tg:"#bmat .bmcols>section:nth-child(2)"});
-  await click('#bmat [data-s="stage"][data-id="0"]',"今回は、「Floral Garden」に挑戦しよう！ステージを押してみてね！",{ex:"smile"});
+  await say("ここが、ソロの対戦設定画面です。「フリー対戦」では、わたしがお相手しますよ。",{tg:"#bmat .bmb"});
+  await say("左側は、バトルに使うデッキです。今回は、用意したデッキを使います。",{tg:"#bmat .bmcols>section:nth-child(1)"});
+  await say("右側は「ステージ」です。キャラクターごとに用意されていて、クリアすると、デッキやカード枠、カード裏面、キャラクターがもらえます。",{tg:"#bmat .bmcols>section:nth-child(2)"});
+  await click('#bmat [data-s="stage"][data-id="0"]',"今回は「Floral Garden」に挑戦します。ステージを押してください！",{});
   await until(()=>$("stdt"));tierPick(0);await tsleep(600);
-  await say("ここがステージの詳細。左に、対戦相手のフルーリが出ているよ。",{tg:"#stdt .stdi",ex:"smile"});
-  await say("難易度は、弱い・ふつう・強い・試練の4つ。いまは、いちばんやさしい「弱い」が選ばれているよ。",{tg:"#stdt .bmlvs"});
-  await say("その下には、クリアしたときにもらえる報酬が出ているよ。",{tg:"#stdt .stgrw"});
-  await say("今回は練習だから、報酬はもらえないけど、本番ではちゃんともらえるよ！",{ex:"smile"});
-  await click('#stdt [data-a="fight"]',"「挑む」を押してね！",{swallow:true});
+  await say("ここがステージの詳細です。左にいるのが、対戦相手のフルーリさんです。",{tg:"#stdt .stdi"});
+  await say("難易度は、弱い・ふつう・強い・試練の4つ。いまは、いちばんやさしい「弱い」が選ばれています。",{tg:"#stdt .bmlvs"});
+  await say("その下には、クリアしたときにもらえる報酬が表示されています。",{tg:"#stdt .stgrw"});
+  await say("今回は練習なので報酬はありませんが、本番ではちゃんともらえます！",{});
+  await click('#stdt [data-a="fight"]',"「挑む」を押してください！",{swallow:true});
   tutBattleStart();
   /* ここからは 02-battle.js からの通知（tutEv）で進む。マリガン → ターン1…（下の BH） */
   await until(()=>$("mg"));await tsleep(500);
-  await click(["#mg .row","#mgb"],"最初の手札だよ。気に入らないカードは、選んで入れ替えられるんだ（「マリガン」）。そのままなら「Confirm」を押そう！",{allow:["#mg .slot","#mgb"],done:"#mgb"});
+  await click(["#mg .row","#mgb"],"最初の手札です。気に入らないカードは、選んで入れ替えられます（「マリガン」）。そのままでよければ「Confirm」を押してください！",{allow:["#mg .slot","#mgb"],done:"#mgb"});
   await tw(r=>{TUT.fin=r})}
 /* ⑥ おわかれ */
 async function sBye(){
   homeOpen();await tsleep(900);
-  await say(["おつかれさま！これでゲームの基本はバッチリだよ。","カードを育てて、デッキを作って、いろんな相手とバトルしてみてね。","それじゃあ、またね！いってらっしゃい♪"],{ex:"smile"});
+  await say(["おつかれさまでした！これでゲームの基本はバッチリです。","カードを育てて、デッキを作って、いろんな相手とバトルしてみてください。","フリー対戦で、またお会いしましょう。いってらっしゃい♪"],{ex:"happy"});
   setStep({mode:"lock",dim:false,hide:true})}
 
 /* ---- バトル開始の準備（デッキ・手札・相手の強さ・勝ち点） ---- */
@@ -243,38 +237,39 @@ const cellQ=i=>`#board [data-i="${i}"]`,freeMode=()=>setStep({mode:"free",hide:t
 /* ---- バトル中の通知ごとの説明（初めての出来事だけ止める） ---- */
 const BH={
   turnready(){if(TUT.turnBusy)return;TUT.turnBusy=1;(async()=>{try{const s0=S;if(S.turn===1)await tutT1();else if(S.turn===2)await tutT2();else if(S.turn===3&&S===s0)await tutT3()}catch(e){if(e!==TUT_ABORT)console.error(e)}TUT.turnBusy=0})()},
-  async reveal(){if(TUT.seen.reveal)return;TUT.seen.reveal=1;await say("カードを置いたら、お互いのカードが「同時」にオープンされるよ！",{tg:"#board",ex:"wow"});freeMode()},
-  async clash(d){if(TUT.seen.clash)return;TUT.seen.clash=1;await say(["同じマスに置いてしまうと「衝突」！パワーが高い方のカードが残るよ。","負けたカードは盤面から消えて、使ったマナは返ってくるよ。パワーが同じなら、どちらも消えちゃうんだ。"],{tg:cellQ(d.cell),ex:"wow"});freeMode()},
-  async fx(d){if(TUT.seen.fx)return;TUT.seen.fx=1;const w=d.b.o===0?"あなた":"相手";await say([""+w+"の「"+d.b.card.n+"」の効果が発動したよ！","効果には、置いたときに発動するものや、ターンの終わりに発動するものなど、いろいろあるんだ。くわしくはカードの詳細を見てね。"],{tg:cellQ(d.i),ex:"smile"});freeMode()},
-  async judge(){if(TUT.seen.judge)return;TUT.seen.judge=1;await say(["ターンの最後は「エリア判定」。エリアごとにパワーの合計を比べて、大きい方がそのエリアの勝ち！","勝ったエリアが多い方が、1点もらえるよ。"],{tg:"#board",ex:"smile"});freeMode()},
-  async point(d){if(TUT.seen.point)return;TUT.seen.point=1;await say(d.who===0?"1点ゲット！ポイントは、この五角形のゲージにたまっていくよ。":"相手に1点入ったよ。ポイントは、この五角形のゲージにたまっていくんだ。",{tg:d.who===0?"#gl":"#gr",ex:d.who===0?"smile":"think"});freeMode()},
+  async reveal(){if(TUT.seen.reveal)return;TUT.seen.reveal=1;await say("置いたカードは、お互いに「同時」にオープンされます！",{tg:"#board"});freeMode()},
+  async clash(d){if(TUT.seen.clash)return;TUT.seen.clash=1;await say(["同じマスに置くと「衝突」です！パワーが高い方のカードが残ります。","負けたカードは盤面から消えますが、使ったマナは戻ってきます。パワーが同じなら、どちらも消えてしまいます。"],{tg:cellQ(d.cell)});freeMode()},
+  async fx(d){if(TUT.seen.fx)return;TUT.seen.fx=1;const w=d.b.o===0?"あなた":"相手";await say([""+w+"の「"+d.b.card.n+"」の効果が発動しました！","効果には、置いたときに発動するものや、ターンの終わりに発動するものなど、いろいろあります。くわしくはカードの詳細で確認できます。"],{tg:cellQ(d.i)});freeMode()},
+  async judge(){if(TUT.seen.judge)return;TUT.seen.judge=1;await say(["ターンの最後は「エリア判定」です。エリアごとにパワーの合計を比べて、大きい方がそのエリアの勝ちになります！","勝ったエリアが多い方に、1点が入ります。"],{tg:"#board"});freeMode()},
+  async point(d){if(TUT.seen.point)return;TUT.seen.point=1;await say(d.who===0?"1点ゲットです！ポイントは、この五角形のゲージにたまっていきます。":"相手に1点入りました。ポイントは、この五角形のゲージにたまっていきます。",{tg:d.who===0?"#gl":"#gr",ex:d.who===0?"happy":"normal"});freeMode()},
   async end(d){await tsleep(2200);const r=d.r;
-    await say(r==="あなたの勝ち"?["勝利！おめでとう！"]:r==="CPUの勝ち"?["負けちゃったけど、だいじょうぶ！"]:["引き分けだったね！"],{dim:false,ex:r==="あなたの勝ち"?"smile":"normal"});
-    await say("バトルが終わると、勝っても負けても、ボタコインがもらえるよ。コインで、カードをどんどん育てよう！",{dim:false,tg:"#hcoin",ex:"smile"});
+    await say(r==="あなたの勝ち"?["勝利です！おめでとうございます！"]:r==="CPUの勝ち"?["負けてしまいましたが、大丈夫です！"]:["引き分けでしたね！"],{dim:false,ex:r==="あなたの勝ち"?"happy":"normal"});
+    await say("バトルが終わると、勝っても負けても、ボタコインがもらえます。コインで、カードをどんどん育てましょう！",{dim:false,tg:"#hcoin",ex:"happy"});
     if(TUT.fin){const f=TUT.fin;TUT.fin=null;f()}}};
 /* ターン1：盤面・得点・手札・マナの説明 → カードを置いて Confirm */
 async function tutT1(){
-  await say("バトル開始！まずは、ルールを順番に説明するね。",{ex:"smile"});
-  await say("ここが盤面。6×6のマスが、4つの「エリア」に分かれているよ。",{tg:"#board"});
-  await say("各エリアの角にある数字が、そのエリアにあるカードのパワーの合計。左があなた、右が相手だよ。",{tg:"#cn .cb"});
-  await say(["エリアを多く取ったターンは、1点もらえるよ。この五角形がポイントで、先にためきった方が勝ち！","本当は5点先取だけど、今回はお試しの"+TUTC.win+"点でOK！"],{tg:"#gl"});
-  await say("下にあるのが手札。左上の数字が「コスト」、右下の数字が「パワー」だよ。",{tg:()=>[...document.querySelectorAll("#hand [data-h]")],pad:18});
-  await say("左下のしずくは「マナ」。カードを置くには、コスト分のマナを使うよ。マナはターンごとに増えていくんだ。",{tg:"#drop"});
-  const k=tutCard("たんぽぽ");if(k<0){await click("#go","置けるカードがないときは、そのまま「Confirm」！",{after:"free"});return}
+  await say("バトル開始です！まずは、ルールを順番に説明します。",{});
+  await say("ここが盤面です。6×6のマスが、4つの「エリア」に分かれています。",{tg:"#board"});
+  await say("各エリアの角にある数字は、そのエリアにあるカードのパワーの合計です。左があなた、右が相手です。",{tg:"#cn .cb"});
+  await say(["エリアを多く取ったターンは、1点もらえます。この五角形がポイントで、先にためきった方の勝ちです！","本来は5点先取ですが、今回はお試しの"+TUTC.win+"点先取です！"],{tg:"#gl"});
+  await say("下にあるのが手札です。左上の数字が「コスト」、下の数字が「パワー」です。暗くなっているカードは、いまは出せません。",{tg:()=>[...document.querySelectorAll("#hand [data-h]")],pad:18});
+  await say("右下のしずくは「マナ」です。カードを置くには、コスト分のマナを使います。マナはターンごとに増えていきます。",{tg:"#drop"});
+  await say("相手のマナは、相手の名前の下で確認できます。",{tg:"#pl1 .om"});
+  const k=tutCard("たんぽぽ");if(k<0){await click("#go","置けるカードがないときは、そのまま「Confirm」を押してください！",{after:"free"});return}
   const cell=tutCell([14,13,8,7,15]),nm=S.hand[0][k].n;
-  await drag(k,cell,"「"+nm+"」を、光っているマスまでドラッグして置いてみよう！",{});
-  await say("いいね！置いたカードは、まだ相手には見えていないよ。",{tg:cellQ(cell),ex:"smile"});
-  await click("#go","相手も同時にカードを置くよ。準備ができたら「Confirm」！",{after:"free",ex:"smile"})}
+  await drag(k,cell,"「"+nm+"」を、光っているマスまでドラッグして置いてみましょう！",{});
+  await say("いいですね！置いたカードは、まだ相手には見えていません。",{tg:cellQ(cell),ex:"happy"});
+  await click("#go","相手も同時にカードを置きます。準備ができたら「Confirm」を押してください！",{after:"free"})}
 /* ターン2：マナの増加 → もう1枚置く（CPUのカードと衝突させる） */
 async function tutT2(){
-  await say("ターンが進んで、マナが増えたよ！毎ターン、マナが増えて、カードも1枚引けるんだ。",{tg:"#drop",ex:"smile"});
-  const k=tutCard();if(k<0){await click("#go","マナは次のターンに持ち越せるよ。置けるカードがないときは、そのまま「Confirm」でOK！",{after:"free"});return}
+  await say("ターンが進んで、マナが増えました！毎ターン、マナが増えて、カードも1枚引けます。",{tg:"#drop"});
+  const k=tutCard();if(k<0){await click("#go","マナは次のターンに持ち越せます。置けるカードがないときは、そのまま「Confirm」で大丈夫です！",{after:"free"});return}
   const cell=tutCell([20,21,9,15,22,16]),nm=S.hand[0][k].n;TUT.clash={turn:2,cell};
-  await drag(k,cell,"もう1枚置こう！今度は「"+nm+"」を、光っているマスにドラッグしてね。",{});
-  await click("#go","「Confirm」で決定！",{after:"free"})}
+  await drag(k,cell,"もう1枚置きましょう！今度は「"+nm+"」を、光っているマスにドラッグしてください。",{});
+  await click("#go","「Confirm」で決定です！",{after:"free"})}
 /* ターン3：ここからは自由に */
-async function tutT3(){await say(["ここからは、自由にプレイしてみよう！","手札を盤面にドラッグして、「Confirm」で決定だよ。",TUTC.win+"点とったら勝ちだよ！"],{ex:"smile",dim:false});
-  TUT.hint=true;setStep({mode:"free",text:"手札をドラッグして、「Confirm」で決定！",ex:"smile",hint:true});await tsleep(9000);if(TUT.mode==="free")hideBox()}
+async function tutT3(){await say(["ここからは、自由にプレイしてみましょう！","手札を盤面にドラッグして、「Confirm」で決定します。",TUTC.win+"点とったら勝ちです！"],{ex:"happy",dim:false});
+  TUT.hint=true;setStep({mode:"free",text:"手札をドラッグして、「Confirm」で決定！",hint:true});await tsleep(9000);if(TUT.mode==="free")hideBox()}
 
 /* ---- 起動：ホームのテストボタン／はじめて開いたとき（保存データも無い人だけ）に自動で始める ---- */
 $("tutb").onclick=()=>tutStart();

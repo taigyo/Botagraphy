@@ -74,7 +74,7 @@ const rng32=a=>()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math
 /* 毎日15種：エフェクト・カード枠・カード裏面・アイコン・二つ名を3つずつ。レア度が高いほど出にくい（重み 12/8/5/3/1）。値段はレア度×10。品ぞろえは種（日付）で決まる */
 const SHOP_ORDER=["fx","fr","bk","ic","ti"],RAR_W=[0,12,8,5,3,1];
 function shopLineup(key){const r=rng32(hash32("botagraphy-shop4:"+key)),pool={fx:Object.keys(FXG).filter(k=>!FX_UQ.has(k)),fr:Object.keys(FRD).filter(k=>!FR_EX.has(k)),bk:Object.keys(BKD).filter(k=>k!=="std"&&!BK_EX.has(k)),
-  ic:[...ICON_E.map(e=>"e:"+e),...Object.keys(ART_N).map(k=>"c:"+k)].filter(x=>x!=="e:🌱"),ti:EPI.filter(t=>t!==HOLT_TT)},out=[];
+  ic:[...ICON_E.map(e=>"e:"+e),...Object.keys(ART_N).map(k=>"c:"+k)].filter(x=>x!=="e:🌱"),ti:[...EPI]},out=[];
  for(const x of SHOP_ORDER){const p=pool[x];for(let i=0;i<3&&p.length;i++){const w=p.map(id=>RAR_W[rarOf(x,id)]);let q=r()*w.reduce((s,v)=>s+v,0),j=0;while(j<p.length-1&&q>=w[j]){q-=w[j];j++}
    const id=p.splice(j,1)[0];out.push({t:x,id,k:x+":"+id,rar:rarOf(x,id),price:priceOf(x,id)})}}
  return out}
