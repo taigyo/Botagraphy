@@ -3,19 +3,15 @@
    ログの書き込み（LG）は 02-battle.js。ここは表示だけ。 */
 
 /* ---- 名前・アイコン・二つ名 ----
-   icon は "e:🌱"（絵文字）か "c:キー"（カード絵。キーは ART の値）。ch＝キャラクター（05 の CHR のキー）。b＝強さの帯（0弱い／1普通／2強い）
-   ステージの相手は 11-solo.js の STAGES[].who、フリー対戦は強さの帯に合う中から毎回ランダム */
-const CPU_WHO=[
-  {name:"ワカバ",icon:"e:🌱",title:"芽吹きの見習い",ch:"kp",b:0},{name:"ポポ",icon:"e:🌼",title:"綿毛の旅人",ch:"mj",b:0},{name:"ミツバ",icon:"e:🍀",title:"幸運の探し手",ch:"fl",b:0},
-  {name:"モミジ",icon:"e:🍁",title:"紅葉の語り部",ch:"br",b:1},{name:"ヒナ",icon:"e:🌷",title:"春風の育て手",ch:"mj",b:1},{name:"キノ",icon:"e:🍄",title:"木陰の収集家",ch:"hd",b:1},
-  {name:"オオキ",icon:"e:🌳",title:"森の大賢者",ch:"br",b:2},{name:"ハナノ",icon:"e:🌸",title:"千年桜の女王",ch:"fl",b:2},{name:"ムラサキ",icon:"e:🪻",title:"紫苑の策士",ch:"hd",b:2}];
+   icon は "e:🌱"（絵文字）か "c:キー"（カード絵。キーは ART の値）。ch＝キャラクター（05 の CHR のキー）
+   ステージの相手は 11-solo.js の STAGES[].who、フリー対戦はホルト */
+const CPU_WHO={name:"ホルト",icon:"e:🤖",title:HOLT_TT,ch:"ht"};
 const okIc=ic=>typeof ic==="string"&&/^(c:\w\w|e:.{1,8})$/u.test(ic)&&(!ic.startsWith("c:")||!!ART_N[ic.slice(2)]);
 const whoMe=()=>({name:PROF.name,icon:PROF.icon,title:PROF.title,ch:PROF.ch});
-/* CPUのキャラ：人物ごとの指定。自分と同じキャラは避けて次のキャラにずらす。指定が無ければ名前から決める（毎回同じ） */
-function cpuCh(w){let k=chOk(w.ch)?w.ch:nameCh(w.name);if(k===PROF.ch)k=CHR[(CHR.findIndex(c=>c.k===k)+1)%CHR.length].k;return k}
+/* オンラインの相手がキャラを送ってこないときは、名前から決める（毎回同じ） */
 function nameCh(n){let h=0;for(const c of String(n||""))h=(h*31+c.charCodeAt(0))>>>0;return CHR[h%CHR.length].k}
-/* ステージの相手は名前＝キャラクターなので、自分と同じキャラでも絵はずらさない（左右反転で向かい合う） */
-function whoCpu(lv){if(BM.st&&BM.st.who)return{...BM.st.who};const L=CPU_WHO.filter(x=>x.b===(lv<.34?0:lv<.67?1:2)),w=L[Math.floor(Math.random()*L.length)];return{...w,ch:cpuCh(w)}}
+/* ソロの相手：ステージはそのステージのキャラ、フリー対戦（CPU対戦）はいつもホルト */
+function whoCpu(){return{...(BM.st&&BM.st.who||CPU_WHO)}}
 function whoOpp(){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return{name:NET.opp||"相手",icon:op&&okIc(op.icon)?op.icon:"e:🌿",title:op&&EPI.includes(op.title)?op.title:"",ch:op&&chOk(op.ch)?op.ch:nameCh(NET.opp)}}
 /* 結果の表情：勝った側＝win／負けた側＝lose／引き分けと対戦中＝通常。o＝0自分・1相手 */
 const chEx=o=>{if(!S||!S.over)return"";const r=S.res;return r==="あなたの勝ち"?(o===0?"win":"lose"):r==="CPUの勝ち"?(o===0?"lose":"win"):""};
@@ -26,9 +22,11 @@ function plShow(){[0,1].forEach(o=>{const e=$("pl"+o);if(e&&S.who&&S.who[o])e.in
 /* 対戦が終わったら（または新しい対戦で戻るとき）表情だけ差し替える（02-battle.js の render から） */
 function plEnd(){if(!S||!S.who)return;[0,1].forEach(o=>{const f=$("pl"+o)&&$("pl"+o).querySelector(".plc"),w=S.who[o];if(!f||!w)return;const ex=chEx(o);f.style.backgroundImage=`url(${chImg(w.ch,ex)})`;f.classList.remove("ex-win","ex-lose");void f.offsetWidth;if(ex)f.classList.add("ex-"+ex)})}
 /* only1＝相手だけ更新（オンラインで相手の情報が届いたとき） */
-/* 相手の裏面：オンラインは相手が送った装着中の裏面、ソロはCPUの名前から決める（毎回同じ） */
-function oppBk(){if(NET.on){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return op&&BKD[op.bk]?op.bk:"std"}if(BM.st&&BM.st.back&&BKD[BM.st.back])return BM.st.back;const ks=Object.keys(BKD).filter(k=>!BK_EX.has(k)),n=S&&S.who&&S.who[1]?S.who[1].name:"";let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return n?ks[h%ks.length]:"std"}
-function bui(only1){if(!S)return;if(!only1)S.who=[whoMe(),NET.on?whoOpp():whoCpu(S.lv[1])];else S.who[1]=whoOpp();S.who.forEach(w=>chLoad(w.ch));plShow();ruleShow()}
+/* フリー対戦でCPUに持たせた自分のデッキ（初期構成の花・ステージ・オンラインは null） */
+const cpuDk=()=>NET.on||BM.st?null:DKS.find(d=>d.id===BM.cpu&&dkFull(d))||null;
+/* 相手の裏面：オンラインは相手が送った装着中の裏面、ステージはキャラ専用、フリー対戦はCPUに持たせたデッキの設定 */
+function oppBk(){if(NET.on){const op=ON.st&&ON.st.players&&ON.st.players[1-NET.you];return op&&BKD[op.bk]?op.bk:"std"}const k=BM.st?BM.st.back:(cpuDk()||{}).bk;return BKD[k]?k:"std"}
+function bui(only1){if(!S)return;if(!only1)S.who=[whoMe(),NET.on?whoOpp():whoCpu()];else S.who[1]=whoOpp();S.who.forEach(w=>chLoad(w.ch));plShow();ruleShow()}
 /* 試練ルールの札（ターン表示の下）。ルールが無ければ消す */
 function ruleShow(){let b=$("rulb");const r=S&&S.rule;if(!r){if(b)b.remove();return}if(!b){b=document.createElement("span");b.id="rulb";$("tbar").appendChild(b)}b.innerHTML=`<i>⚔</i><b>${esc(r.name)}</b><span>${esc(r.text)}</span>`}
 

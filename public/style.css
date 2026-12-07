@@ -2037,6 +2037,7 @@ body.tut #arrow{z-index:5100}
 .sbub.ch-fl{color:#6b3a52;background:linear-gradient(160deg,#fff,#ffeef6);box-shadow:0 5px 16px #0005,inset 0 0 0 2px #f6c9dc}
 .sbub.ch-hd{color:#d8ecdf;background:linear-gradient(160deg,#27382f,#17231d);box-shadow:0 5px 16px #0007,inset 0 0 0 2px #4e7a62;letter-spacing:.12em}
 .sbub.ch-mj{color:#6b4130;background:linear-gradient(160deg,#fffbe6,#ffe6cc 55%,#ffd3c8);box-shadow:0 5px 16px #0005,inset 0 0 0 2px #f4b27e}
+.sbub.ch-ht{color:#14503f;background:linear-gradient(160deg,#fff,#e2faf0);box-shadow:0 5px 16px #0005,inset 0 0 0 2px #7fd6b4}
 .sbub.ch-br{color:#5b2e08;font-weight:600;background:linear-gradient(160deg,#fff7e2,#ffe0a8);box-shadow:0 5px 16px #0005,inset 0 0 0 2px #e8a64a}
 @keyframes sbin{from{opacity:0;transform:translateY(-6px) scale(.85)}to{opacity:1;transform:none}}
 @keyframes sbout{to{opacity:0;transform:translateY(4px) scale(.96)}}

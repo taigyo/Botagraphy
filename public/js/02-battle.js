@@ -14,13 +14,13 @@ function forceEnd(res,msg,o){if(!S||S.over)return false;o=o||{};S.halt=1;S.oPend
   S.fx=null;S.hide.clear();S.stk=null;S.eff=0;S.jq=[];S.sel=null;
   if(S.st.length){[...S.st].sort((a,b)=>a.h-b.h).forEach(s=>S.hand[0].splice(Math.min(s.h,S.hand[0].length),0,s.card));S.st=[]}
   S.log=msg;if(o.nopay)S.paid=1;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");
-  render();finale(res);if(BM.st&&!NET.on)stageEnd(res);return true}
+  render();finale(res);if(BM.st&&!NET.on)stageEnd(res);else sayEnd(res);return true}
 function init(){$("pp").classList.remove("on");$("sres").classList.remove("on");if(typeof stageUi==="function")stageUi();const og=$("mg");if(og)og.remove();
   const win=Math.max(1,Math.min(20,+$("win").value||5));$("win").value=win;
   S={rule:BM.st&&BM.st.rule||null,win,max:win*3,turn:0,mana:[0,0],hand:[[],[]],board:Array(36).fill(null),pts:((BM.st&&BM.st.rule&&BM.st.rule.pts)||[0,0]).slice(),st:[],sel:null,over:false,busy:false,log:"",res:"",hide:new Set(),fx:null,jq:[],pop:null,ini:0,nm:[0,0],stk:null,lv:[.5,Math.max(0,Math.min(1,BM.st?BM.st.lv:BM.lv==null?.5:BM.lv))],deck:[myDeck(BM.my||ACT),BM.st?stageDeck(BM.st):BM.cpu==="preset"||!DKS.some(d=>d.id===BM.cpu)?mkDeck("f").filter(c=>c.m!==0):myDeck(BM.cpu)]};
   if(typeof bui==="function")bui();
-  /* CPUのカードには自分の枠・エフェクトを出さない。ただしステージの相手は、そのキャラ専用のエフェクト(S.ofx＝盤面の全カード)と枠を持つ */
-  const sg0=BM.st&&!NET.on?BM.st:null;S.ofx=sg0&&sg0.fx?[...sg0.fx]:null;S.deck[1].forEach(c=>{c.fx=S.ofx?[...S.ofx]:[];c.fr=sg0&&sg0.fr||null});
+  /* CPUの枠・エフェクト：ステージはキャラ専用（S.ofx＝盤面の全カード）。フリー対戦で自分のデッキを持たせたら、そのカードの装着どおり（S.oeq）。初期構成の花は無し */
+  const sg0=BM.st&&!NET.on?BM.st:null;S.ofx=sg0&&sg0.fx?[...sg0.fx]:null;S.oeq=typeof cpuDk==="function"&&!!cpuDk();S.deck[1].forEach(c=>{c.fx=S.oeq?eqOf(c.n):S.ofx?[...S.ofx]:[];c.fr=S.oeq?frOf(c.n):sg0&&sg0.fr||null});
   const MN=[0,1].map(o=>S.deck[o].find(c=>c.m===1));for(let i=0;i<3;i++){dr(0);dr(1)}rcs();
   const s0=S;S.busy=true;(typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(()=>{if(S!==s0)return;const tkf=o=>CARDS.find(c=>c.n===(MN[o]&&MN[o].tk||"牡丹のはなびら"));S.hand[0].push({...tkf(0),nw:Date.now()});S.hand[1].push({...tkf(1)});rcGive();S.busy=false;stSay("start");next()});
 }
@@ -190,7 +190,7 @@ async function commitRun(){
 async function endBattle(sm,c0,c1){
   const t=sm.reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
   let r="引き分け";for(const[x,y]of[S.pts,[c0,c1],t]){if(x!==y){r=x>y?"あなたの勝ち":"CPUの勝ち";break}}
-  LG("end",-1,"対戦終了："+r.replace("CPU",OPN()));S.over=true;S.res=r;S.busy=false;render();finale(r);if(BM.st)stageEnd(r);await tutEv("end",{r})}
+  LG("end",-1,"対戦終了："+r.replace("CPU",OPN()));S.over=true;S.res=r;S.busy=false;render();finale(r);if(BM.st)stageEnd(r);else sayEnd(r);await tutEv("end",{r})}
 async function finEnd(){S.q=[];S.pd=0;S.oPend=0;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;S.lose=null;S.jq=[];if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();
   const sm=sums(),w=wins();if(NET.on)netSum(true);await endBattle(sm,w.filter(x=>x===0).length,w.filter(x=>x===1).length)}
 function jig(big){const el=document.querySelector(".dp");if(!big&&el._a&&el._a.playState==="running")return;

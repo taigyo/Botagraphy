@@ -60,7 +60,7 @@ ART ARTV stkV BGI drawBG MODE stk mdBtns ibHTML escRe linkText grBtn blobPathD O
 DK_KEY POOL DEF_MAIN OWN_K HAVE owned ownSave ownAdd dkNew BM DKS dkSave dkFull myDeck homeOpen hmCard homeRender hmDetail HITS dkMatch cardEl emptyEl dkRender dkCards dkToggle dkDetail dkb BKP bkpRender bkpOpen
 
 ### 05-profile.js
-NMK PROF_K CHR CHO_K PROF profSave avStyle profShow setName COIN_K coinShow coinSave coinToast coinAdd PNAME SRV wsUrl esc deckLabel ON bsFl pop bsFlip bsetOpen bsetClose PS icOwned PSP chLayers psOpen psSync psClk psClose psList psName soloStart BMT BMI bmFull bmatOpen bmatRender bmatBack bmatGo bmatEdit onl onlShow onlClose noSrv wsOpen wsSend errView menuView onlRoomMenu onlRandom onRoomMsg connectRoom slot onlRandomDirect lobbyView startView OA
+NMK HOLT_TT PROF_K CHR CHO_K PROF profSave avStyle profShow setName COIN_K coinShow coinSave coinToast coinAdd PNAME SRV wsUrl esc deckLabel ON bsFl pop bsFlip bsetOpen bsetClose PS icOwned PSP chLayers psOpen psSync psClk psClose psList psName soloStart BMT BMI bmFull bmatOpen bmatRender bmatBack bmatGo bmatEdit onl onlShow onlClose noSrv wsOpen wsSend errView menuView onlRoomMenu onlRandom onRoomMsg connectRoom slot onlRandomDirect lobbyView startView OA
 
 ### 06-online.js
 NET mul prnd absO OPN PH hashStr netOut netFlush netSend netPush netWait netPlans netSum netCheck netRecv netState netStartGame initOnline netForfeitWin netLeave netReconnect NE endShow netEndUpdate netBack netToLobby nbTxt netBanner NB
@@ -81,11 +81,11 @@ CPULV cpuClamp cpuLvName cpuP cpu AI_V AI_S aiOwn aiTop CPU_FX aiGather aiEff ai
 STAGE_KEY TIERS STAGES stageLvOf stageEnc stageNames stageDeck stageProg tierDone tierOpen stageCnt tierDefault stageInit stageStart stageCol stageLv stageDeckHas stageDeckGet stageRw stageDetail stageOpen stageClose tierPick stageFight soloTab bmTabs stageUi stageEnd
 
 ### 12-battle-ui.js
-CPU_WHO okIc whoMe cpuCh nameCh whoCpu whoOpp chEx chHTML plHTML plShow plEnd oppBk bui ruleShow vsScreen LGW LGI LGN lgNames lgLink LGD lgdHide lgHTML lgRender lgLive lgOpen lgClose FFW ffShut surrender
+CPU_WHO okIc whoMe nameCh whoCpu whoOpp chEx chHTML plHTML plShow plEnd cpuDk oppBk bui ruleShow vsScreen LGW LGI LGN lgNames lgLink LGD lgdHide lgHTML lgRender lgLive lgOpen lgClose FFW ffShut surrender
 
 ### 13-tutorial.js
 TUTC TUT_K TUT tutNew tw tsleep until q1 rectOf hit TUT_PH tutBuild chProbe chFace setText finType hideBox advance place allowOf setStep sents say click drag GATE gate nudge loop tutStart tutAbort closeAll tutEnd sHome sCards sGrow tutLevelPop sBack sBattle sBye tutBattleStart tutRig tutClash tutOk tutCard tutCell cellQ BH tutT1 tutT2 tutT3
 
 ### 14-lines.js
-LINES LINES_T TIER_TONE LINE_CFG LINE_END sayShow sayPlace stSay
+LINES LINES_T TIER_TONE LINE_CFG LINE_END sayShow sayPlace sayCh sayEnd stSay
 
