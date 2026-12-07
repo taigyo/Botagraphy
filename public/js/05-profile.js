@@ -28,7 +28,7 @@ let PNAME=PROF.name;
 const SRV=(()=>{const q=new URLSearchParams(location.search).get("server");if(q)return q.replace(/\/$/,"");if(/^https?:$/.test(location.protocol)&&!/(claude\.ai|claudeusercontent\.com)$/.test(location.hostname))return location.origin;return null})();
 const wsUrl=p=>SRV.replace(/^http/,"ws")+p;
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const deckLabel=()=>{const d=DKS.find(x=>x.id===(ON.dk||ACT));return d&&dkFull(d)?d.name:"花デッキ（初期構成）"};
+const deckLabel=()=>{const d=DKS.find(x=>x.id===(ON.dk||ACT));return d&&dkFull(d)?d.name:"初期デッキ"};
 const ON={ws:null,room:null,via:"",st:null,go:null,timer:0,log:[],dk:""};
 let bsFl=false;
 const pop=el=>{el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")};
@@ -105,7 +105,7 @@ function bmatRender(){const m=BMI[BM.mode],solo=BM.mode==="solo";
   <div class="bmcols"><section class="bmc"><h3>あなたのデッキ</h3><div class="bml">${DKS.filter(bmFull).map(d=>tile(d,"my",d.id===BM.my)).join("")}</div><button class="obtn sub bmed" data-a="edit">デッキ編集画面へ</button></section>
   ${solo?`<section class="bmc"><h3>CPUのデッキ</h3><div class="bml">${pre}${DKS.filter(bmFull).map(d=>tile(d,"cpu",d.id===BM.cpu)).join("")}</div></section>`:BM.mode==="stage"?stageCol():""}</div>
   ${solo?`<section class="bmc bmlv"><h3>CPUの強さ</h3><div class="bmlvs">${[["弱い",CPULV.weak],["普通",CPULV.mid],["強い",CPULV.strong]].map(([n,v])=>`<button class="bmd${cpuLvName(BM.lv)===n?" on":""}" data-s="lv" data-id="${v}"><span class="bmt"><b>${n}</b></span></button>`).join("")}</div><div class="bmlb" style="--v:${BM.lv}"><i></i></div></section>`:BM.mode==="stage"?stageLv():""}
-  ${BM.my?"":`<p class="os bmnote">完成したデッキがないため、初期構成の花デッキを使います</p>`}
+  ${BM.my?"":`<p class="os bmnote">完成したデッキがないため、初期デッキを使います</p>`}
   ${BM.mode==="stage"?"":`<div class="orow bmgo"><button class="obtn" data-a="go">${m[2]}</button></div>`}</div>`}
 function bmatBack(){BMT.classList.remove("on");bsetOpen();if(BM.mode==="random"||BM.mode==="room")bsFlip(true,true)}
 function bmatGo(){if(BM.my){ACT=BM.my;dkSave()}
@@ -158,7 +158,7 @@ function lobbyView(){const s=ON.st;if(!s)return;const me=s.players[s.you],op=s.p
   if(!room){if(me&&me.deck!==deckLabel())wsSend({t:"deck",deck:deckLabel(),bk:deckBk(ON.dk)});else if(both&&me&&!me.ready)wsSend({t:"ready",v:true});
     onlShow(`<h3>対戦相手が見つかりました</h3><div class="osp"><i></i><i></i><i></i></div><p class="os">${esc(op?op.name:"")}</p><div class="orow"><button class="obtn sub" data-a="leave">キャンセル</button></div>`);return}
   const ds=DKS.filter(dkFull),cur=ON.dk&&ds.some(d=>d.id===ON.dk)?ON.dk:(ds.some(d=>d.id===ACT)?ACT:(ds[0]?ds[0].id:""));ON.dk=cur;
-  const sel=ds.length?`<select id="odsel">${ds.map(d=>`<option value="${esc(d.id)}"${d.id===cur?" selected":""}>${esc(d.name)}</option>`).join("")}</select>`:`<span class="os">花デッキ（初期構成）</span>`;
+  const sel=ds.length?`<select id="odsel">${ds.map(d=>`<option value="${esc(d.id)}"${d.id===cur?" selected":""}>${esc(d.name)}</option>`).join("")}</select>`:`<span class="os">初期デッキ</span>`;
   onlShow(`<h3>対戦設定</h3><div class="ocode">${esc(ON.room)}${room?`<button class="obtn sub mini" data-a="copy">コピー</button><button class="obtn sub mini" data-a="link">招待リンク</button>`:""}</div><div class="osls">${slot(me,1)}${slot(op,0)}</div><div class="odk"><label>使うデッキ</label>${sel}</div><p class="os">${both?"デッキを選んで、準備OKを押してください":"相手の参加を待っています…"}</p><div class="orow"><button class="obtn" data-a="ready" ${both?"":"disabled"}>${me&&me.ready?"準備を取り消す":"準備OK"}</button><button class="obtn sub" data-a="leave">退室</button></div>`);
   const e=$("odsel");if(e)e.onchange=()=>{ON.dk=e.value;wsSend({t:"deck",deck:deckLabel(),bk:deckBk(ON.dk)})};
   if(me&&me.deck!==deckLabel())wsSend({t:"deck",deck:deckLabel(),bk:deckBk(ON.dk)});

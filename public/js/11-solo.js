@@ -22,9 +22,9 @@ const STAGES=[
   {id:"bg",name:"Baroque Grove",sub:"木",icon:"🌳",chr:"br",fx:["sway","leaves"],fr:"sennen",back:"nenrin",who:{name:"バロク",icon:"c:sg",title:"千年杉の番人",ch:"br"},
    deck:{main:"スギ",k:["ハナミズキ","アカマツ","ツゲ","桜","モクセイ","もみじ","イチョウ","柳","剪定","ケヤキ","ウメ","ギボウシ"]},
    trial:{name:"木の試練",text:"効果でマナが増えたとき、ランダムな相手のカード1つ-1",mp:{n:1}}},
-  {id:"so",name:"Siesta Orchard",sub:"果物",icon:"🍎",chr:"mj",fx:["komorebi","f_sunset"],fr:"madoromi",back:"gosui",who:{name:"ムージュ",icon:"c:rg",title:"午睡の果樹園主",ch:"mj"},
+  {id:"so",name:"Siesta Orchard",sub:"果物",icon:"🍎",chr:"mj",fx:["f_vivid","kira_dot"],fr:"madoromi",back:"gosui",who:{name:"ムージュ",icon:"c:rg",title:"午睡の果樹園主",ch:"mj"},
    deck:{main:"リンゴ",k:["バナナ","ブドウ","キウイ","レモン","マンゴー","メロン","ミカン","モモ","ナシ","パイナップル","サクランボ","スイカ"]},
-   trial:{name:"果実の試練",text:"ゲーム開始時、コスト0の追熟が2枚、ムージュの手札に加わる",give:[{o:1,n:"追熟",c:0},{o:1,n:"追熟",c:0}]}},
+   trial:{name:"果実の試練",text:"ムージュは2ポイントから始まる",pts:[0,2]}},
 ];
 /* 挑戦1回分（BM.st）：ステージ＋難易度。init()・stageEnd()・VS画面などはこれを読む */
 const stageLvOf=(st,t)=>st.lv&&st.lv[t.k]!=null?st.lv[t.k]:t.lv;
@@ -89,5 +89,5 @@ function stageEnd(r){const st=BM.st;if(!st)return;
   /* テスト用：ステージの進行・所持カード・所持キャラを「全部開ける」「最初に戻す」（押すとページを読み込み直す） */
   const H=$("home"),mk=(id,t,f)=>{const b=document.createElement("button");b.id=id;b.className="gdbg";b.textContent=t;b.onclick=()=>{f();location.reload()};H.append(b)};
   mk("tstA","ステージ全解放（テスト）",()=>{try{const c={};STAGES.forEach(s=>TIERS.forEach(t=>c[s.id+":"+t.k]=1));localStorage.setItem(STAGE_KEY,JSON.stringify({cleared:c}));localStorage.setItem(OWN_K,JSON.stringify(POOL.map(c=>c.n)));localStorage.setItem(CHO_K,JSON.stringify(CHR.map(c=>c.k)));localStorage.setItem(BKO_K,JSON.stringify([...BKO,...STAGES.map(s=>s.back)]));const f={...FRI};STAGES.forEach(s=>f[s.fr]=Math.max(f[s.fr]||0,STAGE_FR_N));localStorage.setItem(FRI_K,JSON.stringify(f))}catch(e){}});
-  mk("tstR","ステージ進行リセット（テスト）",()=>{try{[STAGE_KEY,OWN_K,CHO_K].forEach(k=>localStorage.removeItem(k));/* ショップで買った枠・裏面はそのまま、キャラ専用品と獲得したデッキだけ戻す */localStorage.setItem(BKO_K,JSON.stringify(BKO.filter(k=>k!=="std"&&!BK_EX.has(k))));const f={...FRI};FR_EX.forEach(k=>delete f[k]);localStorage.setItem(FRI_K,JSON.stringify(f));const k=DKS.filter(d=>!d.stg);if(k.length!==DKS.length){DKS=k.length?k:[dkNew("花デッキ")];if(!DKS.some(d=>d.id===ACT))ACT=DKS[0].id;dkSave()}}catch(e){}});
+  mk("tstR","ステージ進行リセット（テスト）",()=>{try{[STAGE_KEY,OWN_K,CHO_K].forEach(k=>localStorage.removeItem(k));/* ショップで買った枠・裏面はそのまま、キャラ専用品と獲得したデッキだけ戻す */localStorage.setItem(BKO_K,JSON.stringify(BKO.filter(k=>k!=="std"&&!BK_EX.has(k))));const f={...FRI};FR_EX.forEach(k=>delete f[k]);localStorage.setItem(FRI_K,JSON.stringify(f));const k=DKS.filter(d=>!d.stg);if(k.length!==DKS.length){DKS=k.length?k:[dkNew("初期デッキ")];if(!DKS.some(d=>d.id===ACT))ACT=DKS[0].id;dkSave()}}catch(e){}});
 })();

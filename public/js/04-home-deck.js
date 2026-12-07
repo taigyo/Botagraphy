@@ -3,15 +3,17 @@ const DK_KEY="botagraphy.decks2",isMn=c=>c.a.includes("メイン");
 const POOL=CARDS.filter(c=>(c.d==="f"||c.d==="t")&&!c.tok),TOKS=CARDS.filter(c=>c.tok),MAINS=POOL.filter(isMn),NORM=POOL.filter(c=>!isMn(c)),byN=n=>POOL.find(c=>c.n===n)||TOKS.find(c=>c.n===n);
 /* ---- 所持カード（v0.19）：既定は花デッキだけ。ソロステージの「強い」クリアで、その相手のデッキが増える。
    未所持のカードはデッキ構築の一覧に出さない。トークンは持ち主のメインを持っていれば所持扱い。localStorage bota_own_v1（既定以外の名前の配列） ---- */
-const OWN_K="bota_own_v1",OWN_DEF=POOL.filter(c=>c.d==="f").map(c=>c.n);
+/* 初期デッキ（プレイヤーの既定）。メイン＋通常12枚。所持の既定は、これと従来の花デッキ（d:"f"）の和集合 */
+const DEF_MAIN="ひまわり",DEF_K=["バナナ","ポピー","桜","レモン","ツゲ","たんぽぽ","ブドウ","フジ","モクセイ","スイートピー","クレマチス","イチョウ"];
+const OWN_K="bota_own_v1",OWN_DEF=[...new Set([...POOL.filter(c=>c.d==="f").map(c=>c.n),DEF_MAIN,...DEF_K])];
 const HAVE=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(OWN_K)||"null");if(Array.isArray(j))return[...OWN_DEF,...j.filter(n=>byN(n)&&!byN(n).tok)]}catch(e){}return OWN_DEF})());
 const owned=n=>{const c=byN(n);return!!c&&(c.tok?CARDS.some(m=>m.tk===n&&HAVE.has(m.n)):HAVE.has(n))};
 const ownSave=()=>{try{localStorage.setItem(OWN_K,JSON.stringify([...HAVE].filter(n=>!OWN_DEF.includes(n))))}catch(e){}};
 /* 新しく増えたカード名の配列を返す */
 function ownAdd(names){const nw=[...new Set(names)].filter(n=>byN(n)&&!byN(n).tok&&!HAVE.has(n));nw.forEach(n=>HAVE.add(n));if(nw.length)ownSave();return nw}
-const dkNew=(name,s,emp)=>({id:"d"+Date.now().toString(36)+rnd(1e4),name,main:s?s.main:emp?null:((MAINS.find(c=>owned(c.n))||{}).n||null),k:s?[...s.k]:emp?[]:NORM.filter(c=>c.d==="f").map(c=>c.n),bk:s&&BKO.includes(s.bk)?s.bk:"std"});
+const dkNew=(name,s,emp)=>({id:"d"+Date.now().toString(36)+rnd(1e4),name,main:s?s.main:emp?null:DEF_MAIN,k:s?[...s.k]:emp?[]:[...DEF_K],bk:s&&BKO.includes(s.bk)?s.bk:"std"});
 const BM={mode:"solo",my:null,cpu:"preset",lv:(()=>{try{const v=parseFloat(localStorage.getItem("cpuLv"));return v>=0&&v<=1?v:.5}catch(e){return .5}})()};let DKRET=0;
-let DKS=[dkNew("花デッキ")],ACT=DKS[0].id,SELD=0,started=false,DKL=0,LP=null,TOAST="";
+let DKS=[dkNew("初期デッキ")],ACT=DKS[0].id,SELD=0,started=false,DKL=0,LP=null,TOAST="";
 try{const j=JSON.parse(localStorage.getItem(DK_KEY)||"null");if(j&&Array.isArray(j.decks)&&j.decks.length){DKS=j.decks.map(d=>({id:String(d.id),name:String(d.name||"デッキ"),main:byN(d.main)&&isMn(byN(d.main))&&!byN(d.main).tok&&owned(d.main)?d.main:null,k:[...new Set((d.k||[]).filter(n=>byN(n)&&!isMn(byN(n))&&!byN(n).tok&&owned(n)))].slice(0,12),bk:BKO.includes(d.bk)?d.bk:"std",stg:typeof d.stg==="string"?d.stg:undefined}));ACT=DKS.some(d=>d.id===j.act)?j.act:DKS[0].id}}catch(e){}
 const dkSave=()=>{try{localStorage.setItem(DK_KEY,JSON.stringify({decks:DKS,act:ACT}))}catch(e){}};
 const dkFull=d=>!!d.main&&d.k.length===12,dkCnt=d=>(d.main?1:0)+d.k.length*2;

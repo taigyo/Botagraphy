@@ -17,7 +17,7 @@ function forceEnd(res,msg,o){if(!S||S.over)return false;o=o||{};S.halt=1;S.oPend
   render();finale(res);if(BM.st&&!NET.on)stageEnd(res);return true}
 function init(){$("pp").classList.remove("on");$("sres").classList.remove("on");if(typeof stageUi==="function")stageUi();const og=$("mg");if(og)og.remove();
   const win=Math.max(1,Math.min(20,+$("win").value||5));$("win").value=win;
-  S={rule:BM.st&&BM.st.rule||null,win,max:win*3,turn:0,mana:[0,0],hand:[[],[]],board:Array(36).fill(null),pts:[0,0],st:[],sel:null,over:false,busy:false,log:"",res:"",hide:new Set(),fx:null,jq:[],pop:null,ini:0,nm:[0,0],stk:null,lv:[.5,Math.max(0,Math.min(1,BM.st?BM.st.lv:BM.lv==null?.5:BM.lv))],deck:[myDeck(BM.my||ACT),BM.st?stageDeck(BM.st):BM.cpu==="preset"||!DKS.some(d=>d.id===BM.cpu)?mkDeck("f").filter(c=>c.m!==0):myDeck(BM.cpu)]};
+  S={rule:BM.st&&BM.st.rule||null,win,max:win*3,turn:0,mana:[0,0],hand:[[],[]],board:Array(36).fill(null),pts:((BM.st&&BM.st.rule&&BM.st.rule.pts)||[0,0]).slice(),st:[],sel:null,over:false,busy:false,log:"",res:"",hide:new Set(),fx:null,jq:[],pop:null,ini:0,nm:[0,0],stk:null,lv:[.5,Math.max(0,Math.min(1,BM.st?BM.st.lv:BM.lv==null?.5:BM.lv))],deck:[myDeck(BM.my||ACT),BM.st?stageDeck(BM.st):BM.cpu==="preset"||!DKS.some(d=>d.id===BM.cpu)?mkDeck("f").filter(c=>c.m!==0):myDeck(BM.cpu)]};
   if(typeof bui==="function")bui();
   /* CPUのカードには自分の枠・エフェクトを出さない。ただしステージの相手は、そのキャラ専用のエフェクト(S.ofx＝盤面の全カード)と枠を持つ */
   const sg0=BM.st&&!NET.on?BM.st:null;S.ofx=sg0&&sg0.fx?[...sg0.fx]:null;S.deck[1].forEach(c=>{c.fx=S.ofx?[...S.ofx]:[];c.fr=sg0&&sg0.fr||null});
@@ -30,7 +30,7 @@ async function next(){
   S.st=[];S.sel=null;S.busy=false;if(NET.on)NET.t0=Date.now();render();tutEv("turnready");
 }
 /* ---- 試練ルール（ステージの「試練」。11-solo.js の STAGES[].trial が S.rule に入る） ----
-   cost:[自分,CPU]＝手札のコストを常に-n（0未満にならない）／give:[{o,n,c}]＝開始時に手札へ加える（o=1がCPU、c=コスト）／mp:{n}＝効果でマナが増えたとき相手のカードを-n（01-cards.js の gm）。
+   cost:[自分,CPU]＝手札のコストを常に-n（0未満にならない）／give:[{o,n,c}]＝開始時に手札へ加える（o=1がCPU、c=コスト）／pts:[自分,CPU]＝開始時のポイント／mp:{n}＝効果でマナが増えたとき相手のカードを-n（01-cards.js の gm）。
    手札のコストは card.c をそのまま書き換える（表示・マナ計算・CPUの思考が自然に追従）。rk＝すでに引いた分（二重に引かない） */
 function rcOne(c,o){const k=S.rule&&S.rule.cost&&S.rule.cost[o]||0;if(!k)return;const d=k-(c.rk||0);if(d>0){c.c=Math.max(0,c.c-d);c.rk=k}}
 const rcs=()=>{if(S&&S.rule&&S.rule.cost)[0,1].forEach(o=>S.hand[o].forEach(c=>rcOne(c,o)))};
