@@ -1,17 +1,20 @@
 /* ===== チュートリアル（クリック誘導） =====
    流れ：あいさつ → カード一覧 → 成長（コイン100枚・たんぽぽLv10・固有エフェクト装着）→ バトル → ホームでおわかれ
+   バトルは初期デッキ・通常の5点先取で、勝てば Floral Garden「弱い」のクリアになる。1・2ターン目は手札とCPUの手が固定（下の tutRig／tutCpu）。
    仕組み：
    ・画面全体を #tut が覆う。誘導する場所だけ穴（スポットライト）を開け、ほかは暗くして、穴以外のクリックは受け付けない。
-   ・誘導は T.say（タップで進む説明）／T.click（指定した場所を押すまで待つ）／T.drag（カードを指定マスへドラッグ）。
+   ・誘導は say（タップで進む説明）／click（指定した場所を押すまで待つ）／drag（指定カードを好きな場所へドラッグ）。
    ・バトル中は 02-battle.js の tutEv(名前) から通知を受け、初めての出来事（衝突・効果・判定・得点…）で止めて説明する。
    ・案内役はホルト。表情は normal（img/tutorial-holt.webp）と happy（-happy.webp）。常に上下に揺れ、happy は少し速い。 */
-const TUTC={name:"ホルト",img:"img/tutorial-holt",win:3,lv:.12,gift:100,cps:28};
+const TUTC={name:"ホルト",img:"img/tutorial-holt",win:5,gift:100,cps:28};
 const TUT_K="bota_tut_v1",TUT_BAK="bota_tut_bak",TUT_ABORT={tut:"abort"};
 const TUT={on:false,ab:false,mode:"free",tg:null,allow:[],done:null,pad:8,cur:{},pend:new Set(),seen:{},el:{}};
 const tutNew=()=>!localStorage.getItem(TUT_K)&&!Object.keys(localStorage).some(k=>/^(bota|botagraphy|cpuLv)/.test(k));
 
 /* ---- 待ち合わせ（スキップで全部ほどく） ---- */
 const tw=setup=>new Promise((res,rej)=>{let cl=null;const fin=()=>{TUT.pend.delete(h);if(cl)cl()},h=e=>{fin();rej(e)};TUT.pend.add(h);cl=setup(v=>{fin();res(v)})||null});
+/* ステージ初クリアの報酬コインは、テスト実行（終了時にコインを戻す）でも残す */
+function tutKeep(n){if(!TUT.on||!TUT.sandbox)return;TUT.snap.coin+=n;try{const b=JSON.parse(localStorage.getItem(TUT_BAK));b.coin+=n;localStorage.setItem(TUT_BAK,JSON.stringify(b))}catch(e){}}
 const tsleep=ms=>tw(r=>{const i=setTimeout(r,ms);return()=>clearTimeout(i)});
 const until=fn=>tw(r=>{const i=setInterval(()=>{try{if(fn())r(true)}catch(e){}},60);return()=>clearInterval(i)});
 const q1=s=>typeof s==="string"?document.querySelector(s):s;
@@ -75,11 +78,12 @@ async function click(tg,text,o){o=o||{};
   setStep({...o,mode:"click",tg,text:last});
   await tw(r=>{TUT.onDone=r;if(o.until){const i=setInterval(()=>{try{if(o.until())r()}catch(e){}},60);return()=>{clearInterval(i);TUT.onDone=null}}return()=>{TUT.onDone=null}});
   setStep(o.after==="free"?{mode:"free",hide:true}:{mode:"lock",dim:false,hide:true})}
-/* カードを指定マスへドラッグ（持ち上げる前はカード、持ち上げたらマス を光らせる） */
-async function drag(k,cell,text,o){const ss=text!=null?sents(text):[],last=ss.length?ss.pop():text;if(ss.length)await say(ss,{ex:(o||{}).ex});const cs=`#hand [data-h="${k}"]`,ts=`#board [data-i="${cell}"]`,dn=()=>typeof DR!=="undefined"&&DR&&DR.on;
-  setStep({...o,mode:"click",tg:()=>q1(dn()?ts:cs),allow:(()=>{const f=t=>dn()?!!t.closest(ts):!!t.closest(cs);f.pred=1;return f})(),text:last,fg:{a:()=>q1(cs),b:()=>q1(ts),idle:()=>!dn()}});
-  await until(()=>S.st.some(s=>s.cell===cell));setStep({mode:"lock",dim:false,hide:true})}
-
+/* 指定した名前の手札をドラッグしてもらう。植物は好きな空きマスへ、アクションは盤面の上ならどこでも。戻り値は置いたマス（アクションは -1） */
+async function drag(name,text){const k=()=>S.hand[0].findIndex(c=>c.n===name),card=S.hand[0][k()];
+  const ss=sents(text),last=ss.pop(),cs=()=>q1(`#hand [data-h="${k()}"]`),dn=()=>typeof DR!=="undefined"&&DR&&DR.on;if(ss.length)await say(ss,{tg:cs,pad:12});
+  const f=t=>!!t.closest(`#hand [data-h="${k()}"]`);f.pred=1;
+  setStep({mode:"click",tg:()=>dn()?q1("#board"):cs(),allow:f,text:last,fg:{a:cs,b:()=>q1(isAct(card)?"#board":cellQ([14,13,8,7,15,20].find(i=>!S.board[i]&&!S.st.some(s=>s.cell===i)))),idle:()=>!dn()}});
+  await until(()=>S.st.some(s=>s.card===card));setStep({mode:"lock",dim:false,hide:true});return S.st.find(s=>s.card===card).cell}
 /* ---- 入力ゲート：穴以外のクリック・押下を握りつぶす（pointerup/move は通す＝ドラッグの後始末のため） ---- */
 const GATE=["click","dblclick","mousedown","pointerdown","touchstart","contextmenu","auxclick"];
 function gate(e){if(!TUT.on)return;const t=e.target&&e.target.closest?e.target:document.body;if(t.closest(".tt-skip,.tt-cf"))return;if(TUT.paused){e.stopImmediatePropagation();e.preventDefault();return}
@@ -97,7 +101,7 @@ addEventListener("pointerdown",()=>{if(TUT.on&&typeof LP!=="undefined")clearTime
 function nudge(){const E=TUT.el;[E.ring,E.box].forEach(e=>{e.classList.remove("nd");void e.offsetWidth;e.classList.add("nd")})}
 
 /* ---- 毎フレーム：穴・枠・ブロッカー・指の位置を更新 ---- */
-function loop(){if(!TUT.on)return;TUT.raf=requestAnimationFrame(loop);const E=TUT.el,m=TUT.mode;
+function loop(){if(!TUT.on)return;TUT.raf=requestAnimationFrame(loop);const E=TUT.el,m=TUT.mode;E.root.classList.toggle("drg",!!(typeof DR!=="undefined"&&DR&&DR.on));/* ドラッグ中は吹き出しをどけて、どのマスにも置けるように */
   if(m==="free"){E.fg.style.display="none";return}
   const r=rectOf(TUT.tg),P=TUT.pad,c=TUT.cur,W=innerWidth,H=innerHeight;
   const g=r?{x:r.x-P,y:r.y-P,w:r.w+2*P,h:r.h+2*P,rad:Math.max(12,Math.min(44,r.rad+P))}:{x:W/2,y:H/2,w:0,h:0,rad:0};
@@ -116,7 +120,7 @@ function loop(){if(!TUT.on)return;TUT.raf=requestAnimationFrame(loop);const E=TU
   E.glow.style.display=E.ring.style.display=(r&&(m==="click"||m==="talk"))?"":"none"}
 
 /* ---- 開始・終了 ---- */
-async function tutStart(){if(TUT.on)return;const sandbox=!tutNew();TUT.on=true;TUT.ab=false;TUT.sandbox=sandbox;TUT.seen={};TUT.pend.clear();TUT.bt=0;TUT.clash=null;TUT.turnBusy=0;TUT.cur={};TUT.o={};
+async function tutStart(){if(TUT.on)return;const sandbox=!tutNew();TUT.on=true;TUT.ab=false;TUT.sandbox=sandbox;TUT.seen={};TUT.pend.clear();TUT.bt=0;TUT.turnBusy=0;TUT.cur={};TUT.o={};
   tutBuild();document.body.classList.add("tut");
   TUT.snap={coin:COIN,gr:JSON.stringify(GR),bm:{...BM},win:$("win").value};
   /* 2回目以降（テスト）は、終わったらコインと成長を元に戻す。途中で閉じても次回の起動で戻す */
@@ -128,7 +132,7 @@ async function tutStart(){if(TUT.on)return;const sandbox=!tutNew();TUT.on=true;T
   tutEnd()}
 function tutAbort(){if(!TUT.on||TUT.ab)return;TUT.ab=true;[...TUT.pend].forEach(h=>h(TUT_ABORT))}
 function closeAll(){["dkdt","hmdt","bdt","cust","gres","dkb","bset","bmat","pset","shop","onl","sres","shcf","bkp"].forEach(i=>{const e=document.getElementById(i);if(e)e.classList.remove("on")});const mg=$("mg"),vs=$("vs");if(mg)mg.remove();if(vs)vs.remove()}
-function tutEnd(){TUT.on=false;window.TUTH=null;cancelAnimationFrame(TUT.raf);clearInterval(TUT.tm);const o=TUT.o||{};
+function tutEnd(){TUT.on=false;SPAWN_HINT=null;window.TUTH=null;cancelAnimationFrame(TUT.raf);clearInterval(TUT.tm);const o=TUT.o||{};
   if(o.vs)window.vsScreen=o.vs;if(o.cpu)window.cpu=o.cpu;if(o.gup)window.gup=o.gup;
   if(TUT.bt&&S){S.halt=1;S.pk=null}
   if(TUT.sandbox){try{const s=TUT.snap;COIN=s.coin;coinSave();GR=JSON.parse(s.gr);gsave();localStorage.removeItem(TUT_BAK)}catch(e){}}
@@ -143,13 +147,14 @@ function tutEnd(){TUT.on=false;window.TUTH=null;cancelAnimationFrame(TUT.raf);cl
 async function sHome(){
   await tsleep(500);
   await say(["ピピッ。はじめまして！案内役のホルトです。","ボタグラフィは、植物のカードを育てて、カードバトルで遊ぶゲームです。","これから、遊び方をいっしょに体験していきましょう！"],{ex:"happy"});
-  await say("ここが「ホーム」です。右上の数字は、あなたが持っている「ボタコイン」。カードを育てるときに使います。",{tg:"#hcoin"});
-  await click("#hbD","まずは「Cards」を押して、持っているカードを見に行きましょう！",{pad:-26,zone:"#hbD"})}
+  await say("ここが「ホーム」です。",{dim:false});
+  await say("右上の数字は、あなたが持っている「ボタコイン」。カードを育てるときに使います。",{tg:"#hcoin"});
+  await click("#hbD","まずは「Cards」を押して、持っているカードを見に行きましょう！",{pad:6,zone:"#hbD"})}
 /* ② カード一覧 */
 async function sCards(){
   await until(()=>$("dkb").classList.contains("on"));const sr=$("dksearch");if(sr&&sr.value){sr.value="";dkRender()}await tsleep(600);
   await say("ここが「カード一覧」です。あなたが持っている植物のカードが並んでいます。",{tg:"#dkg"});
-  await say("左側は、あなたのデッキです。25枚そろえて、バトルで使います。今回は用意したデッキを使うので、おまかせで大丈夫です！",{tg:"#dkl"});
+  await say("左側は、あなたのデッキです。12種類のカードを2枚ずつと、メインカード1枚の、合わせて25枚でデッキになります。今回は初期デッキを使うので、そのままで大丈夫です！",{tg:"#dkl"});
   const card=()=>document.querySelector('#dkg .dkc[data-n="たんぽぽ"]');const c0=card();if(c0)c0.scrollIntoView({block:"center",behavior:"instant"});await tsleep(250);
   await click(card,"それでは「たんぽぽ」をクリックして、くわしく見てみましょう！");
   await until(()=>$("dkdt").classList.contains("on"));await tsleep(900);
@@ -192,25 +197,25 @@ async function sBack(){
 /* ⑤ バトル（ホーム → バトル設定 → 対戦） */
 async function sBattle(){
   await say("次は、いよいよバトルです！ホームの「Battle」から始めます。",{});
-  await click("#hbB","「Battle」を押してみましょう！",{pad:-26,zone:"#hbB"});
+  await click("#hbB","「Battle」を押してみましょう！",{pad:6,zone:"#hbB"});
   await until(()=>$("bset").classList.contains("on"));await tsleep(700);
   await say("ここで対戦のしかたを選びます。「ソロ」はCPUとの対戦です。ほかの項目では、ほかのプレイヤーと対戦できます。",{tg:"#bset .bscs"});
   await click("#bsc1","まずは「ソロ」を選びましょう！");
   await until(()=>$("bmat").classList.contains("on"));await tsleep(700);
   await say("ここが、ソロの対戦設定画面です。「フリー対戦」では、わたしがお相手しますよ。",{tg:"#bmat .bmb"});
-  await say("左側は、バトルに使うデッキです。今回は、用意したデッキを使います。",{tg:"#bmat .bmcols>section:nth-child(1)"});
+  await say("左側は、バトルに使うデッキです。今回は、最初から持っている「初期デッキ」を使います。",{tg:"#bmat .bmcols>section:nth-child(1)"});
   await say("右側は「ステージ」です。キャラクターごとに用意されていて、クリアすると、デッキやカード枠、カード裏面、キャラクターがもらえます。",{tg:"#bmat .bmcols>section:nth-child(2)"});
   await click('#bmat [data-s="stage"][data-id="0"]',"今回は「Floral Garden」に挑戦します。ステージを押してください！",{});
   await until(()=>$("stdt"));tierPick(0);await tsleep(600);
   await say("ここがステージの詳細です。左にいるのが、対戦相手のフルーリさんです。",{tg:"#stdt .stdi"});
   await say("難易度は、弱い・ふつう・強い・試練の4つ。いまは、いちばんやさしい「弱い」が選ばれています。",{tg:"#stdt .bmlvs"});
   await say("その下には、クリアしたときにもらえる報酬が表示されています。",{tg:"#stdt .stgrw"});
-  await say("今回は練習なので報酬はありませんが、本番ではちゃんともらえます！",{});
+  await say("これから挑むバトルに勝てば、そのままステージクリアになって、報酬ももらえます！",{});
   await click('#stdt [data-a="fight"]',"「挑む」を押してください！",{swallow:true});
   tutBattleStart();
   /* ここからは 02-battle.js からの通知（tutEv）で進む。マリガン → ターン1…（下の BH） */
   await until(()=>$("mg"));await tsleep(500);
-  await click(["#mg .row","#mgb"],"最初の手札です。気に入らないカードは、選んで入れ替えられます（「マリガン」）。そのままでよければ「Confirm」を押してください！",{allow:["#mg .slot","#mgb"],done:"#mgb"});
+  await click(["#mg .row","#mgb"],"最初の手札です。ふだんは、気に入らないカードを選んで入れ替えられます（「マリガン」）。今回はこのまま「Confirm」を押してください！",{allow:"#mgb"});
   await tw(r=>{TUT.fin=r})}
 /* ⑥ おわかれ */
 async function sBye(){
@@ -218,32 +223,36 @@ async function sBye(){
   await say(["おつかれさまでした！これでゲームの基本はバッチリです。","カードを育てて、デッキを作って、いろんな相手とバトルしてみてください。","フリー対戦で、またお会いしましょう。いってらっしゃい♪"],{ex:"happy"});
   setStep({mode:"lock",dim:false,hide:true})}
 
-/* ---- バトル開始の準備（デッキ・手札・相手の強さ・勝ち点） ---- */
-function tutBattleStart(){stageClose();BMT.classList.remove("on");BM.mode="stage";BM.st=stageEnc(STAGES[0],TIERS[0])/* Floral Garden の「弱い」。練習なので、クリアの記録も報酬も無し（11-solo.js の stageEnd が TUT.on を見る） */;BM.my="tutorial";BM.cpu="preset";BM.lv=TUTC.lv;$("win").value=TUTC.win;TUT.bt=1;
+/* ---- バトル開始の準備（初期デッキ・手札・相手の手） ---- */
+function tutBattleStart(){stageClose();BMT.classList.remove("on");BM.mode="stage";BM.st=stageEnc(STAGES[0],TIERS[0])/* Floral Garden の「弱い」。勝てばそのままクリア */;BM.my="tutorial"/* 該当なし＝初期デッキの構成 */;BM.cpu="preset";$("win").value=TUTC.win;TUT.bt=1;
   TUT.o.vs=window.vsScreen;TUT.o.cpu=window.cpu;
-  window.vsScreen=()=>{tutRig();return Promise.resolve()};
-  window.cpu=()=>{const p=TUT.o.cpu();tutClash(p);return p};
+  window.vsScreen=()=>{tutRig(0,["たんぽぽ","ポピー"]);tutRig(1,["ポピー","カスミソウ"]);return Promise.resolve()};
+  window.cpu=()=>S.turn<=2?tutCpu():TUT.o.cpu();
   window.TUTH=async(n,d)=>{if(!TUT.on||TUT.ab)return;const h=BH[n];if(!h)return;try{await h(d)}catch(e){if(e!==TUT_ABORT)console.error(e)}};
   soloStart()}
-/* 説明に使うカード（たんぽぽ・ポピー）を最初の手札に入れておく */
-function tutRig(){const H=S.hand[0],D=S.deck[0],want=["たんぽぽ","ポピー"];want.forEach(n=>{if(H.some(c=>c.n===n))return;const k=D.findIndex(c=>c.n===n),j=H.findIndex(c=>!want.includes(c.n));if(k<0||j<0)return;const t=H[j];H[j]=D[k];D[k]=t})}
-/* 2ターン目だけ、CPUのカードを自分と同じマスに重ねて「衝突」を体験させる */
-function tutClash(p){const k=TUT.clash;if(!k||S.turn!==k.turn||!S.st.some(s=>s.cell===k.cell))return;const a=p.findIndex(x=>x.cell>=0);if(a<0)return;const b=p.findIndex(x=>x.cell===k.cell);if(b>=0&&b!==a)p[b].cell=p[a].cell;p[a].cell=k.cell;TUT.clash=null}
-const tutOk=c=>c&&!isAct(c)&&c.p!=null&&c.c<=left();
-function tutCard(prefer){const H=S.hand[0];if(prefer){const k=H.findIndex(c=>c.n===prefer&&tutOk(c));if(k>=0)return k}let b=-1;H.forEach((c,k)=>{if(tutOk(c)&&(b<0||c.p>H[b].p))b=k});return b}
-const tutCell=L=>L.find(i=>!S.board[i]&&!S.st.some(s=>s.cell===i));
+/* 最初の手札3枚を「指定の2枚（1枚ずつ）＋それ以外の1枚」にする。残りは山札へ（たんぽぽの2枚目が山札に残る） */
+function tutRig(o,want){const A=[...S.hand[o],...S.deck[o]],take=f=>A.splice(A.findIndex(f),1)[0];
+  const H=want.map(n=>take(c=>c.n===n));H.push(take(c=>!want.includes(c.n)));S.hand[o]=H;S.deck[o]=A.sort(()=>Math.random()-.5)}
+/* 1・2ターン目のCPUの手は固定。
+   1ターン目：自分のたんぽぽが咲くエリアと、さらに別のエリアにポピー（自分が2エリア、相手が1エリアで1点）
+   2ターン目：自分がポピーを置いたマスにカスミソウを重ねて「衝突」（ポピーが勝つ） */
+function tutCpu(){const take=n=>{const k=S.hand[1].findIndex(c=>c.n===n);return k<0?null:S.hand[1].splice(k,1)[0]},mine=n=>S.st.find(s=>s.card.n===n),MID=[7,10,25,28];
+  let card=null,cell=-1;
+  if(S.turn===1){const s=mine("たんぽぽ"),a=s?ar(s.cell):0,bloom=MID[a^1];SPAWN_HINT=em=>em.includes(bloom)?bloom:null;card=take("ポピー");cell=MID[a^2]}
+  else{SPAWN_HINT=null;const s=mine("ポピー");if(s){card=take("カスミソウ");cell=s.cell}}
+  return card?[{card,cell}]:[]}
 const cellQ=i=>`#board [data-i="${i}"]`,freeMode=()=>setStep({mode:"free",hide:true});
 
 /* ---- バトル中の通知ごとの説明（初めての出来事だけ止める） ---- */
 const BH={
   turnready(){if(TUT.turnBusy)return;TUT.turnBusy=1;(async()=>{try{const s0=S;if(S.turn===1)await tutT1();else if(S.turn===2)await tutT2();else if(S.turn===3&&S===s0)await tutT3()}catch(e){if(e!==TUT_ABORT)console.error(e)}TUT.turnBusy=0})()},
   async reveal(){if(TUT.seen.reveal)return;TUT.seen.reveal=1;await say("置いたカードは、お互いに「同時」にオープンされます！",{tg:"#board"});freeMode()},
-  async clash(d){if(TUT.seen.clash)return;TUT.seen.clash=1;await say(["同じマスに置くと「衝突」です！パワーが高い方のカードが残ります。","負けたカードは盤面から消えますが、使ったマナは戻ってきます。パワーが同じなら、どちらも消えてしまいます。"],{tg:cellQ(d.cell)});freeMode()},
-  async fx(d){if(TUT.seen.fx)return;TUT.seen.fx=1;const w=d.b.o===0?"あなた":"相手";await say([""+w+"の「"+d.b.card.n+"」の効果が発動しました！","効果には、置いたときに発動するものや、ターンの終わりに発動するものなど、いろいろあります。くわしくはカードの詳細で確認できます。"],{tg:cellQ(d.i)});freeMode()},
-  async judge(){if(TUT.seen.judge)return;TUT.seen.judge=1;await say(["ターンの最後は「エリア判定」です。エリアごとにパワーの合計を比べて、大きい方がそのエリアの勝ちになります！","勝ったエリアが多い方に、1点が入ります。"],{tg:"#board"});freeMode()},
+  async clash(d){if(TUT.seen.clash)return;TUT.seen.clash=1;await say(["同じマスに置くと「衝突」です！パワーが高い方のカードが残ります。","負けたカードは盤面から消えますが、使ったマナは戻ってきます。パワーが同じなら、どちらも消えてしまいます。",...(d.win===0?["今回は、パワー4の「ポピー」の勝ちです！"]:[])],{tg:cellQ(d.cell)});freeMode()},
+  async fx(d){if(TUT.seen.fx||d.b.o!==0||d.b.card.n!=="たんぽぽ")return;TUT.seen.fx=1;await say(["「たんぽぽ」の効果が発動します！","デッキの中にいる「たんぽぽ」が出てきて、盤面に咲きます。","1枚置くだけで仲間が増える、頼もしい効果です！"],{tg:cellQ(d.i),ex:"happy"});freeMode()},
+  async judge(d){if(TUT.seen.judge)return;TUT.seen.judge=1;await say(["デッキから、もう1枚の「たんぽぽ」が出てきましたね！","ターンの最後は「エリア判定」です。エリアごとにパワーの合計を比べて、大きい方がそのエリアの勝ちになります。","今回は、あなたが"+d.c0+"エリア、相手が"+d.c1+"エリアです。勝ったエリアが多い方に、1点が入ります。"],{tg:"#board"});freeMode()},
   async point(d){if(TUT.seen.point)return;TUT.seen.point=1;await say(d.who===0?"1点ゲットです！ポイントは、この五角形のゲージにたまっていきます。":"相手に1点入りました。ポイントは、この五角形のゲージにたまっていきます。",{tg:d.who===0?"#gl":"#gr",ex:d.who===0?"happy":"normal"});freeMode()},
   async end(d){await tsleep(2200);const r=d.r;
-    await say(r==="あなたの勝ち"?["勝利です！おめでとうございます！"]:r==="CPUの勝ち"?["負けてしまいましたが、大丈夫です！"]:["引き分けでしたね！"],{dim:false,ex:r==="あなたの勝ち"?"happy":"normal"});
+    await say(r==="あなたの勝ち"?["勝利です！おめでとうございます！","これで「Floral Garden」の「弱い」はクリアです！"]:r==="CPUの勝ち"?["負けてしまいましたが、大丈夫です！"]:["引き分けでしたね！"],{dim:false,ex:r==="あなたの勝ち"?"happy":"normal"});
     await say("バトルが終わると、勝っても負けても、ボタコインがもらえます。コインで、カードをどんどん育てましょう！",{dim:false,tg:"#hcoin",ex:"happy"});
     if(TUT.fin){const f=TUT.fin;TUT.fin=null;f()}}};
 /* ターン1：盤面・得点・手札・マナの説明 → カードを置いて Confirm */
@@ -251,22 +260,23 @@ async function tutT1(){
   await say("バトル開始です！まずは、ルールを順番に説明します。",{});
   await say("ここが盤面です。6×6のマスが、4つの「エリア」に分かれています。",{tg:"#board"});
   await say("各エリアの角にある数字は、そのエリアにあるカードのパワーの合計です。左があなた、右が相手です。",{tg:"#cn .cb"});
-  await say(["エリアを多く取ったターンは、1点もらえます。この五角形がポイントで、先にためきった方の勝ちです！","本来は5点先取ですが、今回はお試しの"+TUTC.win+"点先取です！"],{tg:"#gl"});
+  await say("エリアを多く取ったターンは、1点もらえます。この五角形がポイントで、"+TUTC.win+"点を先に集めた方の勝ちです！",{tg:"#gl"});
   await say("下にあるのが手札です。左上の数字が「コスト」、下の数字が「パワー」です。暗くなっているカードは、いまは出せません。",{tg:()=>[...document.querySelectorAll("#hand [data-h]")],pad:18});
   await say("右下のしずくは「マナ」です。カードを置くには、コスト分のマナを使います。マナはターンごとに増えていきます。",{tg:"#drop"});
   await say("相手のマナは、相手の名前の下で確認できます。",{tg:"#pl1 .om"});
-  const k=tutCard("たんぽぽ");if(k<0){await click("#go","置けるカードがないときは、そのまま「Confirm」を押してください！",{after:"free"});return}
-  const cell=tutCell([14,13,8,7,15]),nm=S.hand[0][k].n;
-  await drag(k,cell,"「"+nm+"」を、光っているマスまでドラッグして置いてみましょう！",{});
+  const cell=await drag("たんぽぽ","まずは「たんぽぽ」です。ドラッグして、好きなマスに置いてみましょう！");
   await say("いいですね！置いたカードは、まだ相手には見えていません。",{tg:cellQ(cell),ex:"happy"});
   await click("#go","相手も同時にカードを置きます。準備ができたら「Confirm」を押してください！",{after:"free"})}
-/* ターン2：マナの増加 → もう1枚置く（CPUのカードと衝突させる） */
+/* ターン2：ポピー（衝突）→ ひまわりのタネ（アクションカード） */
 async function tutT2(){
   await say("ターンが進んで、マナが増えました！毎ターン、マナが増えて、カードも1枚引けます。",{tg:"#drop"});
-  const k=tutCard();if(k<0){await click("#go","マナは次のターンに持ち越せます。置けるカードがないときは、そのまま「Confirm」で大丈夫です！",{after:"free"});return}
-  const cell=tutCell([20,21,9,15,22,16]),nm=S.hand[0][k].n;TUT.clash={turn:2,cell};
-  await drag(k,cell,"もう1枚置きましょう！今度は「"+nm+"」を、光っているマスにドラッグしてください。",{});
-  await click("#go","「Confirm」で決定です！",{after:"free"})}
+  await drag("ポピー","次は「ポピー」です。コスト1なのに、パワーは4もあります。ただし、置いたエリアが負けると、パワーが4下がって0になってしまいます。パワーが0になったカードは、撤去されます。好きなマスに置いてみましょう！");
+  await drag("ひまわりのタネ","もう1枚、「ひまわりのタネ」も使いましょう。これは「アクションカード」です。盤面には置かず、植物カードより先に効果を処理します。盤面の上へドラッグしてください！");
+  await click("#go","「Confirm」で決定です！",{after:"free"});
+  await until(()=>S.pk||S.over||S.turn!==2);if(!S.pk)return;
+  const L=S.pk.cells.map(cellQ);
+  await say("アクションカードの効果が先に動きます。いま置いた「ポピー」は、まだ盤面に出ていませんね。",{tg:L});
+  await click(L,"パワーを+1する「たんぽぽ」を、クリックして選んでください！",{after:"free"})}
 /* ターン3：ここからは自由に */
 async function tutT3(){await say(["ここからは、自由にプレイしてみましょう！","手札を盤面にドラッグして、「Confirm」で決定します。",TUTC.win+"点とったら勝ちです！"],{ex:"happy",dim:false});
   TUT.hint=true;setStep({mode:"free",text:"手札をドラッグして、「Confirm」で決定！",hint:true});await tsleep(9000);if(TUT.mode==="free")hideBox()}

@@ -48,7 +48,7 @@
 FRD BKD FR_EX FRI_K FRI BKO friSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K TTO ICO ttoSave RAR_N RAR rarOf priceOf rarHTML
 
 ### 01-cards.js
-LBL TM mk CARDS mkDeck pw EF adj fl SEL B D TODO TX adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire FIN addPt hcSync pwSt AN
+LBL TM mk CARDS mkDeck pw EF adj fl SEL B D TODO TX adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck SPAWN_HINT grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire FIN addPt hcSync pwSt AN
 
 ### 02-battle.js
 $ rnd sleep dr ar S tutEv OWN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins commitOld PIN actT skh selectAct mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info PF placeInfo showCard setMana setOMana HPOS render gauge arrow DR openBd
@@ -84,7 +84,7 @@ STAGE_KEY TIERS STAGES stageLvOf stageEnc stageNames stageDeck stageProg tierDon
 CPU_WHO okIc whoMe nameCh whoCpu whoOpp chEx chHTML plHTML plShow plEnd cpuDk oppBk bui ruleShow vsScreen LGW LGI LGN lgNames lgLink LGD lgdHide lgHTML lgRender lgLive lgOpen lgClose FFW ffShut surrender
 
 ### 13-tutorial.js
-TUTC TUT_K TUT tutNew tw tsleep until q1 rectOf hit tutBuild chFace setText finType hideBox advance place allowOf setStep sents say click drag GATE gate nudge loop tutStart tutAbort closeAll tutEnd sHome sCards sGrow tutLevelPop sBack sBattle sBye tutBattleStart tutRig tutClash tutOk tutCard tutCell cellQ BH tutT1 tutT2 tutT3
+TUTC TUT_K TUT tutNew tw tutKeep tsleep until q1 rectOf hit tutBuild chFace setText finType hideBox advance place allowOf setStep sents say click drag GATE gate nudge loop tutStart tutAbort closeAll tutEnd sHome sCards sGrow tutLevelPop sBack sBattle sBye tutBattleStart tutRig tutCpu cellQ BH tutT1 tutT2 tutT3
 
 ### 14-lines.js
 LINES LINES_T TIER_TONE LINE_CFG LINE_END sayShow sayPlace sayCh sayEnd stSay

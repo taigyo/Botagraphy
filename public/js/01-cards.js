@@ -49,6 +49,7 @@ const RN=n=>NET.on?prnd(n):rnd(n);   // 公開情報の乱数（オンライン�
 const byCard=n=>CARDS.find(c=>c.n===n);
 const addHand=(o,n)=>{const c={...byCard(n)};if(S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else spill(o,c)};
 const addDeck=(o,n)=>{const D=S.deck[o];D.splice(rnd(D.length+1),0,NET.on&&o===1?PH():{...byCard(n)})};
+let SPAWN_HINT=null;   // たんぽぽが咲くマスの指定（チュートリアル用。null なら通常どおりランダム）
 const grassToHand=o=>{const D=S.deck[o];if(NET.on&&o===1){const x=D.pop();if(S.hand[1].length<7)S.hand[1].push(PH());else if(x)spill(1,x);return}
  const g=D.map((c,k)=>k).filter(k=>D[k].a.includes("草"));if(!g.length)return;const c=D.splice(g[rnd(g.length)],1)[0];
  if(S.hand[o].length<7){c.nw=Date.now();S.hand[o].push(c)}else spill(o,c)};
@@ -91,7 +92,7 @@ const CARDS=[
 ["🤍","カスミソウ","アルタイル",2,2,["花"],[B(1,"af","隣接する花すべて+1")]],
 ["🌷","チューリップ","アペルドーン",2,2,["花"],[D(1,"隣接する花があれば、1枚引く",(b,i)=>SEL.af(b,i).length>0)]],
 ["🪻","パンジー","普及種",2,2,["花"],[{w:"s",t:"隣接する花の数だけ+1",pw:(b,i)=>SEL.af(b,i).length}]],
-["🌼","たんぽぽ","セイヨウタンポポ",2,2,["花"],[{w:"p",t:"デッキ内のたんぽぽをすべて咲かせる",s:"咲かせる",k:"up",hvf:b=>S.deck[b.o].filter(c=>c.n==="たんぽぽ").length,run:async(b,i,T,k)=>{const L=[];if(NET.on&&b.o===1){S.deck[1].splice(0,k);for(let n=0;n<k;n++)L.push({...CARDS.find(c=>c.n==="たんぽぽ")})}else{L.push(...S.deck[b.o].filter(c=>c.n==="たんぽぽ"));S.deck[b.o]=S.deck[b.o].filter(c=>c.n!=="たんぽぽ")}for(const c of L){const em=S.board.map((x,j)=>j).filter(j=>!S.board[j]&&(!S.pl[j]||S.pl[j].every(x=>x!==b.o)));if(!em.length)break;const j=em[prnd(em.length)];S.board[j]={o:b.o,card:c};S.hide.delete(j);S.fx={cell:j,k:"drop"};render();await sleep(1350);S.q.push(j)}}}]],
+["🌼","たんぽぽ","セイヨウタンポポ",2,2,["花"],[{w:"p",t:"デッキ内のたんぽぽをすべて咲かせる",s:"咲かせる",k:"up",hvf:b=>S.deck[b.o].filter(c=>c.n==="たんぽぽ").length,run:async(b,i,T,k)=>{const L=[];if(NET.on&&b.o===1){S.deck[1].splice(0,k);for(let n=0;n<k;n++)L.push({...CARDS.find(c=>c.n==="たんぽぽ")})}else{L.push(...S.deck[b.o].filter(c=>c.n==="たんぽぽ"));S.deck[b.o]=S.deck[b.o].filter(c=>c.n!=="たんぽぽ")}for(const c of L){const em=S.board.map((x,j)=>j).filter(j=>!S.board[j]&&(!S.pl[j]||S.pl[j].every(x=>x!==b.o)));if(!em.length)break;const j=(SPAWN_HINT&&SPAWN_HINT(em))??em[prnd(em.length)];S.board[j]={o:b.o,card:c};S.hide.delete(j);S.fx={cell:j,k:"drop"};render();await sleep(1350);S.q.push(j)}}}]],
 ["💙","ネモフィラ","インシグニスブルー",3,3,["花"],[D(1,"1枚引く"),{w:"s",t:"4~5ターン目の間、+5",pw:()=>S.turn>=4&&S.turn<=5?5:0}]],
 ["💜","ラベンダー","コスミックブルー",3,4,["花"],[{w:"p",t:"自分の手札を1枚選んでデッキに戻す",s:"戻す",k:"up",ok:b=>S.hand[b.o].length>0,run:async b=>{const H=S.hand[b.o],i=await pick(b.o,{hand:H.map((c,k)=>k),msg:"デッキに戻す手札を選んでください"});S.deck[b.o].push(H.splice(i,1)[0]);S.deck[b.o].sort(()=>Math.random()-.5)}},D(2,"2枚引く")]],
 ["🪻","すみれ","ゲンジスミレ",3,1,["花"],[{w:"t",n:2,t:"隣接マスに配置した自分の他の花を+2する",on:(sb,si,nb,ni)=>nb.o===sb.o&&adj(si).includes(ni)&&fl(nb)}]],

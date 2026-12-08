@@ -52,7 +52,7 @@ function stageRw(st,j){const t=TIERS[j],L=[],got=(f,x)=>`<li${f?' class="got"':"
   if(t.k==="n")L.push(got(BKO.includes(st.back),`<i class="stri">🂠</i>カード裏面「${esc(BKD[st.back].name)}」`));
   if(t.k==="s")L.push(got(stageDeckHas(st),`<i class="stri">🎴</i>${esc(st.who.name)}のデッキを獲得`));
   if(t.k==="t")L.push(got(chHas(st.chr),`<i class="stri">👤</i>キャラクター「${esc(st.who.name)}」が設定で使える`));
-  return `<ul class="stgrw">${L.join("")}</ul>${t.k==="t"&&st.trial?`<p class="stgru"><b>${esc(st.trial.name)}</b>「強い」と同じ強さ＋特殊ルール：${esc(st.trial.text)}</p>`:""}`}
+  return `<ul class="stgrw">${L.join("")}</ul>${t.k==="t"&&st.trial?`<p class="stgru"><b>${esc(st.trial.name)}</b>特殊ルール：${esc(st.trial.text)}</p>`:""}`}
 /* 詳細パネル：相手のキャラ（左右反転して向かい合う）・名前・難易度・クリア報酬（試練なら試練の内容）・挑む／戻る */
 function stageDetail(){const st=STAGES[BM.stage],t=TIERS[BM.tier],w=st.who;
   return `<div class="stdc"><div class="stdi"><img src="${chImg(st.chr)}" alt=""><b>${esc(w.name)}</b><em>${esc(w.title||"")}</em></div>
@@ -70,16 +70,15 @@ const bmTabs=()=>BM.mode==="solo"||BM.mode==="stage"?`<div class="bmtabs">${[["s
 /* 結果パネル */
 function stageUi(){$("sresb").textContent=BM.st?"ステージ選択へ":"対戦設定へ";$("sresn").style.display="none";$("sresm").textContent="";$("srew").innerHTML=""}
 function stageEnd(r){const st=BM.st;if(!st)return;
-  if(typeof TUT!=="undefined"&&TUT.on){$("sresm").textContent="チュートリアルのバトル、おつかれさま！";$("srew").innerHTML="";return}/* 練習バトルはクリアの記録・報酬・セリフなし */
   stSay(r==="あなたの勝ち"?"lose":r==="CPUの勝ち"?"win":"even");let msg="引き分け…もう一度挑戦しよう";const rw=[];
   if(r==="あなたの勝ち"){const p=stageProg(),first=!p.cleared[st.key],j=TIERS.indexOf(st.tier),nx=TIERS[j+1];p.cleared[st.key]=1;try{localStorage.setItem(STAGE_KEY,JSON.stringify(p))}catch(e){}
     msg=`${st.name}【${st.tier.name}】クリア！`;
-    if(first){COIN+=STAGE_COIN;coinSave();setTimeout(()=>coinToast(STAGE_COIN),1500)/* 対戦終了の+10と重ならないようにずらす */;rw.push(`<span class="srw"><i class="coin">B</i>ボタコイン +${STAGE_COIN}</span>`)}
+    if(first){COIN+=STAGE_COIN;coinSave();if(typeof tutKeep==="function")tutKeep(STAGE_COIN);setTimeout(()=>coinToast(STAGE_COIN),1500)/* 対戦終了の+10と重ならないようにずらす */;rw.push(`<span class="srw"><i class="coin">B</i>ボタコイン +${STAGE_COIN}</span>`)}
     const b=st.base;
     if(st.tier.k==="w"&&first){FRI[b.fr]=(FRI[b.fr]||0)+STAGE_FR_N;friSave();rw.push(`<span class="srw"><i class="stri">🖼</i>カード枠「${esc(FRD[b.fr].name)}」×${STAGE_FR_N}を獲得</span>`)}
     if(st.tier.k==="n"&&!BKO.includes(b.back)){BKO.push(b.back);bkoSave();rw.push(`<span class="srw">${bkHTML(b.back,"mini")}カード裏面「${esc(BKD[b.back].name)}」を獲得</span>`)}
     if(st.tier.k==="s"){const r=stageDeckGet(b);if(r.added)rw.push(`<span class="srw"><i class="stri">🎴</i>デッキ獲得！　${esc(b.who.name)}のデッキ</span>`)}
-    if(st.tier.k==="t"&&choAdd(st.chr))rw.push(`<span class="srw"><i class="stch" style="background-image:url(${chImg(st.chr)})"></i>キャラクター「${esc(st.who.name)}」が使えるようになりました（設定画面）</span>`);
+    if(st.tier.k==="t"&&choAdd(st.chr))rw.push(`<span class="srw"><i class="stch" style="background-image:url(${chImg(st.chr)})"></i>キャラクター「${esc(st.who.name)}」が設定できるようになりました</span>`);
     if(nx&&tierOpen(st.base,j+1)){BM.tier=j+1;$("sresn").textContent=`次の難易度へ（${nx.name}）`;$("sresn").style.display=""}}
   else if(r==="CPUの勝ち")msg="惜しい…もう一度挑戦しよう";
   $("sresm").textContent=msg;$("srew").innerHTML=rw.join("")}
