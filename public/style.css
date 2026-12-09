@@ -2204,3 +2204,79 @@ body.tut #arrow{z-index:5100}
 .lp-foil{inset:0;mix-blend-mode:overlay;opacity:.55;background:radial-gradient(circle at 20% 25%,rgba(255,240,170,.9) 0 1.2px,transparent 2px) 0 0/9cqw 9cqw,radial-gradient(circle at 70% 60%,rgba(255,214,110,.9) 0 1.4px,transparent 2.4px) 0 0/13cqw 13cqw,linear-gradient(135deg,rgba(236,190,80,.55),rgba(255,230,140,.35) 45%,rgba(214,160,50,.55));animation:lfoil 5s ease-in-out infinite alternate}
 @keyframes lfoil{from{opacity:.3;filter:brightness(.8)}to{opacity:.7;filter:brightness(1.3)}}
 .lp-paper{inset:0;opacity:calc(.55 + var(--a,.6)*.45);background:radial-gradient(circle at 30% 20%,rgba(255,250,230,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(190,160,110,.22),transparent 55%),repeating-linear-gradient(0deg,rgba(255,252,240,.14) 0 1px,transparent 1px 3px),repeating-linear-gradient(83deg,rgba(150,120,80,.1) 0 1px,transparent 1px 5px),rgba(246,232,200,.28)}
+
+/* ===== v0.34 ショップ改修：温室のマルシェ（名札・値段は手書き風の札、店番はホルト）。構造は 07 shopRender ===== */
+#shop{--hand:"Zen Kurenaido","Klee One","Yu Kyokasho","YuKyokasho","Hiragino Maru Gothic ProN",var(--ff),cursive;--grain:repeating-linear-gradient(92deg,#0000 0 9px,#0000000f 9px 10px);background:radial-gradient(ellipse 70% 38% at 50% -4%,#fffbe0e0,transparent 72%),linear-gradient(180deg,#e6f5e3,#d2ead4 58%,#c3e0c6)}
+#shop .waves{display:none}
+#shop::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,transparent 0 24%,#5f8a72aa 24% calc(24% + 3px),transparent calc(24% + 3px)),repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 3px),#5f8a7266 calc(12.5% - 3px) 12.5%),linear-gradient(180deg,#5f8a72 0 7px,transparent 7px)}
+#shop::after{content:"";position:absolute;left:0;right:0;top:3px;height:22px;z-index:1;pointer-events:none;background:radial-gradient(circle,#fff6c0 0 3px,#ffd36e88 4px,transparent 8px) 0 0/64px 22px repeat-x;animation:shlt 2.8s ease-in-out infinite alternate}
+@keyframes shlt{from{opacity:.55}to{opacity:1}}
+#shop header{padding:12px 26px 0;align-items:start}
+#shop h2{position:relative;margin:8px 0 0;padding:6px 44px 9px;font-family:var(--hand);font-weight:400;letter-spacing:.16em;font-size:clamp(24px,3.8vh,34px);line-height:1.2;color:#fff4d8;text-shadow:0 2px 0 #6a4522;border-radius:6px 9px 7px 10px;background:var(--grain),linear-gradient(180deg,#c99d66,#a47840);box-shadow:0 5px 0 #6f4f2a,0 12px 18px #4a341833,inset 0 1px 0 #e8c796}
+#shop h2 small{display:block;font-size:.42em;letter-spacing:.5em;color:#f3e0b8;text-shadow:none;margin-bottom:1px}
+#shop h2::before,#shop h2::after{content:"";position:absolute;top:-40px;width:3px;height:40px;background:#8c6a3c}#shop h2::before{left:24%}#shop h2::after{right:24%}
+#shop .shcb{font-family:var(--hand);border-radius:8px 12px 8px 12px;background:linear-gradient(170deg,#fff8de,#f6e3ae);box-shadow:0 4px 0 #c9a56f88,0 8px 14px #4a34181f;rotate:1.5deg;margin-top:6px}
+#shop .shcb b{font-weight:400}#shop .shcb span{opacity:.85}
+#shop .shl{margin-top:6px}
+#shop .shb{gap:14px;padding:10px 8px 6px}
+#shop .shsec{position:relative;padding-bottom:12px}
+#shop .shsec::after{content:"";position:absolute;left:142px;right:0;bottom:0;height:9px;border-radius:3px;background:repeating-linear-gradient(92deg,#0000 0 14px,#0000000d 14px 15px),linear-gradient(180deg,#d1a56e,#a47840);box-shadow:0 4px 0 #6f4f2a30}
+#shop .shsec h4{position:relative;margin-bottom:8px;padding:12px 6px;font-family:var(--hand);font-weight:400;font-size:19px;letter-spacing:.12em;color:#fff4d8;text-shadow:0 1px 0 #6a4522;rotate:-1deg;border-radius:5px 7px 5px 8px;background:var(--grain),linear-gradient(180deg,#c99d66,#a47840);box-shadow:0 4px 0 #6f4f2a,inset 0 1px 0 #e8c796}
+#shop .shsec h4::before,#shop .shsec h4::after{content:"";position:absolute;top:6px;width:6px;height:6px;border-radius:50%;background:#6a4522aa}#shop .shsec h4::before{left:7px}#shop .shsec h4::after{right:7px}
+#shop .shr{margin-bottom:6px}
+#shop .shr>:nth-child(3n+1){rotate:-.9deg}#shop .shr>:nth-child(3n+2){rotate:.6deg}#shop .shr>:nth-child(3n){rotate:-.4deg}
+#shop .shsec .shr button.spc{position:relative;font-family:var(--hand);border-radius:5px 8px 6px 9px / 8px 5px 9px 6px;background:linear-gradient(170deg,#fffaf0,#f8edd2);box-shadow:0 5px 0 #c9a56f66,0 10px 16px #4a341826;padding:12px 16px 12px 14px;--tc:#bfe3c8}
+#shop .shsec .shr button.spc::before{content:"";position:absolute;left:50%;top:-8px;width:56px;height:15px;margin-left:-28px;rotate:-2deg;background:var(--tc);opacity:.85;box-shadow:0 1px 2px #0002;pointer-events:none}
+#shop .shr .spc.t-fx{--tc:#a9d6ea}#shop .shr .spc.t-fr{--tc:#f3d28a}#shop .shr .spc.t-bk{--tc:#cdbdf0}#shop .shr .spc.t-ic{--tc:#f4b9cc}#shop .shr .spc.t-ti{--tc:#b9dcb9}
+#shop .shsec .shr button.spc:hover:not(:disabled){box-shadow:0 8px 0 #c9a56f66,0 16px 22px #4a34182e}
+#shop .shr .spc .nm{font-family:var(--hand);font-weight:400;font-size:20px;letter-spacing:.06em;color:#4a3418}
+#shop .shr .spd{font-family:var(--hand);font-size:14.5px;color:#7a6446;line-height:1.35}#shop .shr .spd em.own{color:#b5651d}
+#shop .shr .spp{position:relative;justify-self:start;font-family:var(--hand);font-weight:400;font-size:21px;letter-spacing:.04em;color:#5a3a10;padding:1px 14px 1px 24px;background:#ecd39c;clip-path:polygon(11px 0,100% 0,100% 100%,11px 100%,0 50%)}
+#shop .shr .spp::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#fffaf0;box-shadow:inset 0 0 0 1px #b8955c}
+#shop .shr .spp.no{color:#a89c88;background:#e6dfcf}
+#shop .shr .spc.sold .spp{clip-path:none;background:none;border:2px solid #c0504d;color:#c0504d;border-radius:4px;rotate:-5deg;padding:0 10px;font-size:17px}
+#shop .shr .spc.sold .spp::before{display:none}
+#shop .shr .sp-pv:not(.cardpv){border:3px solid #fffaf0;box-shadow:0 4px 0 #c9a56f66,0 8px 12px #4a341822}
+#shop .spw .sppv{font-family:var(--hand);font-weight:400;font-size:14px;color:#2f6a48;background:#e6f5e2;border-radius:99px 80px 99px 90px;box-shadow:0 3px 0 #8fc4a0,inset 0 0 0 2px #7fc7a2}
+/* カウンターとホルト */
+#shop .shk{position:relative;z-index:2;flex:none;width:100%;height:170px}
+#shop .shk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:76px;z-index:2;background:repeating-linear-gradient(90deg,#0000 0 118px,#00000018 118px 120px),repeating-linear-gradient(0deg,#0000 0 22px,#00000010 22px 23px),linear-gradient(180deg,#c99d66,#a77a46 60%,#8e6334);box-shadow:inset 0 5px 0 #e0b97e,0 -6px 14px #4a341822}
+#shop .shchalk{position:absolute;z-index:3;left:max(2vw,calc(50% - 660px));bottom:46px;rotate:-1.5deg;padding:12px 26px;display:flex;flex-direction:column;gap:2px;font-family:var(--hand);font-size:19px;letter-spacing:.12em;color:#f4f7ee;text-shadow:0 0 1px #fff8;border:5px solid #b98f5a;border-radius:6px;background:linear-gradient(160deg,#2f5a45,#244838);box-shadow:0 6px 0 #0003}
+#shop .shchalk b{font-weight:400}
+#shop .shh{position:absolute;right:max(10vw,calc(50% - 480px));bottom:34px;z-index:1;display:flex;align-items:flex-end;gap:14px}
+#shop .shh img{width:128px;height:auto;animation:shhov 3.6s ease-in-out infinite alternate;filter:drop-shadow(0 12px 8px #3a28104d)}
+@keyframes shhov{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(-10px) rotate(2deg)}}
+#shop .shsay{position:relative;max-width:290px;margin:0 0 92px;padding:10px 16px;font-family:var(--hand);font-size:16px;line-height:1.5;color:#4a3418;background:#fffaf0;border-radius:10px 12px 10px 12px;box-shadow:0 4px 0 #c9a56f66,0 8px 14px #4a34181f}
+#shop .shsay::after{content:"";position:absolute;right:-8px;bottom:14px;border:8px solid transparent;border-right:0;border-left-color:#fffaf0}
+/* 購入の確認 */
+#shcf .shcw{position:relative;font-family:var(--hand);background:linear-gradient(170deg,#fffaf0,#f8edd2);border-radius:8px 12px 9px 11px / 11px 8px 12px 9px;box-shadow:0 20px 50px #3a28106a}
+#shcf .shcw::before{content:"";position:absolute;left:50%;top:-9px;width:70px;height:18px;margin-left:-35px;rotate:-2deg;background:#bfe3c8;opacity:.9}
+#shcf .shcw h3,#shcf .shcn{font-weight:400;color:#4a3418}#shcf .shcw p{color:#7a6446}
+#shcf .shcw.get{background:linear-gradient(150deg,#fffdf0,#fff1c8 60%,#ffe29a)}
+/* プレビュー：ON/OFF */
+.pvwf{align-items:center}
+.pvt{position:relative;display:inline-flex;align-items:center;justify-content:flex-end;width:118px;height:42px;padding:0 18px;border:0;border-radius:99px;cursor:pointer;font:inherit;font-weight:800;font-size:17px;letter-spacing:.1em;color:#fff;background:#6e8a7c;box-shadow:inset 0 2px 5px #0005,0 4px 12px #0004;transition:background .25s}
+.pvt i{position:absolute;left:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0005;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.pvt.on{justify-content:flex-start;background:#3fae78}.pvt.on i{transform:translateX(76px)}
+.pvt:hover{filter:brightness(1.08)}.pvt:active i{width:40px}
+.pvwh{color:#ffffffb0;font-size:13px;letter-spacing:.1em}
+/* 1600x900 で縦スクロールなしに収める微調整 */
+#shop header{padding:8px 26px 0}
+#shop h2{margin:4px 0 0;padding:3px 40px 6px;font-size:clamp(22px,3.4vh,30px)}
+#shop h2::before,#shop h2::after{top:-30px;height:30px}
+#shop .shb{gap:8px;padding:8px 8px 2px}
+#shop .shsec{padding-bottom:9px}
+#shop .shsec h4{margin-bottom:6px;padding:10px 6px;font-size:18px}
+#shop .shr{margin-bottom:4px;gap:12px}
+#shop .shsec .shr button.spc{padding:8px 14px 8px 12px;row-gap:2px}
+#shop .shr .spd{font-size:14px;line-height:1.3}
+#shop .shr .spp{font-size:20px}
+#shop .shr .sp-pv:not(.cardpv){width:64px;height:64px}
+#shop .shk{height:128px}
+#shop .shk::after{height:58px}
+#shop .shchalk{bottom:30px;padding:8px 22px;font-size:17px}
+#shop .shh{bottom:40px}#shop .shh img{width:112px}
+#shop .shsay{margin:0 0 70px;font-size:15px;max-width:300px}
+#shop .shh{bottom:30px}#shop .shh img{width:168px}
+#shop .shsay{margin:0 0 104px}
+.lp-frost{background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(214,236,255,.55) 75%,rgba(244,250,255,.95) 100%)}

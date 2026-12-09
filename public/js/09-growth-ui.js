@@ -53,11 +53,16 @@ function gPreview(){const st=CUST.querySelector(".rg-stage"),ib=st&&st.querySele
 const PVW=document.createElement("div");PVW.id="pvw";document.body.append(PVW);let PVC=null;
 function pvwOpen(t,id){const all=[...new Map(CARDS.filter(c=>!c.tok&&ART[c.n]&&owned(c.n)&&(t!=="fx"||fxOk(id,c.n))).map(c=>[c.n,c])).values()],L=all.length>1?all.filter(c=>c.n!==PVC):all;
   if(!L.length){toast("このエフェクトを着けられるカードがありません");return}
-  const c=L[rnd(L.length)],k=lookOf(c.n,t,id);PVC=c.n;PVW.dataset.k=t+":"+id;
-  PVW.innerHTML=`<div class="pvwb"><b class="pvwt">${esc(t==="fx"?fxName(id):FRD[id].name)}<em>${esc(c.n)}に装着した場合</em></b><div class="dkw" style="--ac:${IC[c.d]}">${ibHTML({...c,fx:k.fx,fr:k.fr},c.p,true,true,true)}</div><div class="pvwf">${all.length>1?'<button class="bsb" data-p="next">別のカードで見る</button>':""}<button class="bsb" data-p="close">閉じる</button></div></div>`;
+  const c=L[rnd(L.length)],k=lookOf(c.n,t,id);PVC=c.n;PVW.dataset.k=t+":"+id;PVW.dataset.c=c.n;
+  PVW.innerHTML=`<div class="pvwb"><b class="pvwt">${esc(t==="fx"?fxName(id):FRD[id].name)}<em class="pvwe">${esc(c.n)}に装着した場合</em></b><div class="dkw" style="--ac:${IC[c.d]}">${ibHTML({...c,fx:k.fx,fr:k.fr},c.p,true,true,true)}</div><div class="pvwf">${all.length>1?'<button class="bsb" data-p="next">別のカードで見る</button>':""}<button class="pvt on" data-p="tog" aria-pressed="true"><i></i><b>ON</b></button></div><small class="pvwh">まわりをタップで閉じます</small></div>`;
   PVW.classList.add("on");fitPF(PVW);fxScan();introOn(PVW);tiltKick()}
 const pvwClose=()=>{PVW.classList.remove("on");PVW.innerHTML=""};
-PVW.onclick=e=>{const b=e.target.closest("[data-p]");if(b&&b.dataset.p==="next"){const[t,...r]=PVW.dataset.k.split(":");pvwOpen(t,r.join(":"))}else if(b||e.target===PVW)pvwClose()};
+PVW.onclick=e=>{const b=e.target.closest("[data-p]"),p=b&&b.dataset.p;
+  if(p==="next"){const[t,...r]=PVW.dataset.k.split(":");pvwOpen(t,r.join(":"))}
+  else if(p==="tog"){const on=b.classList.toggle("on"),[t,...r]=PVW.dataset.k.split(":"),n=PVW.dataset.c,ib=PVW.querySelector(".ib"),g=gst(n),L=on?lookOf(n,t,r.join(":")):{fx:g.eq.filter(x=>fxOk(x,n)),fr:g.fr||""};
+   b.setAttribute("aria-pressed",on);b.querySelector("b").textContent=on?"ON":"OFF";if(ib){ib.dataset.xf=L.fx.join(",");ib.dataset.xr=L.fr}
+   const em=PVW.querySelector(".pvwe");if(em)em.textContent=n+(on?"に装着した場合":"の今の見た目");fxScan()}
+  else if(e.target===PVW)pvwClose()};
 addEventListener("keydown",e=>{if(e.key==="Escape")pvwClose()});
 function custOpen(c){GCUR=c;CNEW=null;CTOP="fx";GSEL=null;custRender();CUST.classList.add("on")}
 CUST.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,c=GCUR,g=gst(c.n);pop(b);

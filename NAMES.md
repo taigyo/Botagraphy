@@ -66,7 +66,7 @@ NMK HOLT_TT PROF_K CHR CHO_K PROF profSave avStyle profShow setName COIN_K coinS
 NET mul prnd absO OPN PH hashStr netOut netFlush netSend netPush netWait netPlans netSum netCheck netRecv netState netStartGame initOnline netForfeitWin netLeave netReconnect NE endShow netEndUpdate netBack netToLobby nbTxt netBanner NB
 
 ### 07-growth-data.js
-GK FX_CAT FX_MAX FXG FX_UNI FXCFG FX_OLD fxEid FX_COLORFUL FX_PCOL fxEnt fxUni FX_BAN FX_UQ fxGen FX_W fxPick fxEquip fxNorm GR gsave gst INV_K invSave toast SHOP_K dayKey hash32 rng32 SHOP_ORDER shopLineup SHOP shopSave shopSync SH SHT_N shopOwned shopInfo shopPv shopCard shopRender shopTimer shopOpen SHC shcPv shopConfirm shopGet fxR fxLite fxHTML fxName eqOf
+GK FX_CAT FX_MAX FXG FX_UNI FXCFG FX_OLD fxEid FX_COLORFUL FX_PCOL fxEnt fxUni FX_BAN FX_UQ fxGen FX_W fxPick fxEquip fxNorm GR gsave gst INV_K invSave toast SHOP_K dayKey hash32 rng32 SHOP_ORDER shopLineup SHOP shopSave shopSync SH SHT_N shopOwned shopInfo shopPv shopCard SHS_L SHS shopIdle shopSay shopRender shopTimer shopOpen SHC shcPv shopConfirm shopGet fxR fxLite fxHTML fxName eqOf
 
 ### 08-fx-engine.js
 FXSPR LIO FXE ST io rnd PAL DP pal LF SPR COUNTED SPI spImg spDraw raf fcss mkStage reg SMP sampleFor emitPt spawn sizeOf light wrapXY step draw tick fxSet frSet frScan fxScan

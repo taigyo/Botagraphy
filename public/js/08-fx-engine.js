@@ -18,7 +18,7 @@ const spImg=ty=>{const d=FXSPR[ty];if(!d)return null;let o=SPI[ty];if(!o){o=SPI[
 /* 読み込み済みなら、(0,0)中心に実スプライトを描く。元の大きさの比率は保つ */
 function spDraw(ctx,ty,p,sz){const im=spImg(ty);if(!im)return false;const D=FXSPR[ty],r=D.r[p.si%D.r.length],k=Math.max(r[4],r[5])/D.ref*sz*SPK[ty]/Math.max(r[2],r[3]);
  ctx.drawImage(im,r[0],r[1],r[2],r[3],-r[2]*k/2,-r[3]*k/2,r[2]*k,r[3]*k);return true}
-let raf=0,last=0,lastDraw=0,LOAD=1,EMA=0;const MINDT=1000/30,FXPB=(()=>{try{return localStorage.getItem("fxBlur")!=="0"}catch(e){return true}})(),OVS="#hmdt,#dkdt,#bdt,#cust";
+let raf=0,last=0,lastDraw=0,LOAD=1,EMA=0;const MINDT=1000/30,FXPB=(()=>{try{return localStorage.getItem("fxBlur")!=="0"}catch(e){return true}})(),OVS="#hmdt,#dkdt,#bdt,#cust,#pvw";
 const fcss=e=>{const s=Math.max(0,Math.min(1,e.strength==null?.6:e.strength));let bf,bg="none";
  switch(e.type){case"mono":bf=`grayscale(${s})`;break;case"sepia":bf=`sepia(${s})`;break;case"vivid":bf=`saturate(${1+.8*s}) contrast(${1+.12*s})`;break;
   case"cool":bf=`hue-rotate(${-25*s}deg) saturate(${1-.1*s})`;bg=`rgba(70,130,255,${.14*s})`;break;

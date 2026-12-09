@@ -119,19 +119,25 @@ function shopCard(it){const d=shopInfo(it),own=shopOwned(it),sold=SHOP.sold.incl
  const card=`<button class="spc t-${it.t}${sold?" sold":""}${it.k===SHN?" got":""}" data-s="buy" data-k="${it.k}"${sold||!ok?" disabled":""}>${it.t==="ti"?"":`<span class="spv">${shopPv(it)}</span>`}<span class="spi"><b class="nm">${esc(d.n)}${rarHTML(it.rar)}</b>${d.d||have?`<span class="spd">${esc(d.d)}${have?`　<em class="own">所持 ${have}</em>`:""}</span>`:""}</span><span class="spp${!sold&&!ok?" no":""}">${sold?(own?"所持済み":"売り切れ"):`<i class="coin s">B</i>${it.price}`}</span></button>`;
  /* エフェクトと枠は、買えない・売り切れでもプレビューできる（ボタンは商品ボタンの外に置く）。エフェクトとカード枠は成長画面の「アイテム」から、カード裏面はデッキ構築画面から、アイコンと二つ名は設定画面から使えます。 */
  return it.t==="fx"||it.t==="fr"?`<div class="spw">${card}<button class="sppv" data-s="preview" data-k="${it.k}">プレビュー</button></div>`:card}
+/* ホルトの店番：ひとこと（購入・プレビュー・更新で変わり、数秒で元に戻る）。表情は購入のときだけ happy */
+const SHS_L=["いらっしゃいませ。今日の入荷品です。","朝摘みの品が届いていますよ。ゆっくりご覧ください。","気になる品は、プレビューで試せます。","温室の奥から、とっておきを出しました。"];
+let SHS={t:"",h:0},SHSTM=0;
+const shopIdle=()=>SHS_L[hash32(shopSync())%SHS_L.length],HOLT_IMG=h=>h?"img/tutorial-holt-happy.webp":"img/tutorial-holt.webp";
+function shopSay(t,h){SHS={t,h:h?1:0};const e=SH.querySelector(".shsay"),im=SH.querySelector(".shh img");if(e)e.textContent=t;if(im)im.src=HOLT_IMG(h);
+ clearTimeout(SHSTM);SHSTM=setTimeout(()=>{SHS={t:"",h:0};const e=SH.querySelector(".shsay"),im=SH.querySelector(".shh img");if(e)e.textContent=shopIdle();if(im)im.src=HOLT_IMG(0)},5000)}
 function shopRender(){const key=shopSync(),L=shopLineup(key);
- SH.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><span class="shl"><button class="bsb" data-s="back">← 戻る</button><button class="bsb tst" data-s="refresh">商品更新（テスト）</button></span><h2>ショップ</h2><div class="shcb cbadge"><i class="coin">B</i><b class="cb-n">${COIN}</b><span>ボタコイン</span></div></header>
+ SH.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><span class="shl"><button class="bsb" data-s="back">← 戻る</button><button class="bsb tst" data-s="refresh">商品更新（テスト）</button></span><h2><small>ショップ</small>温室のマルシェ</h2><div class="shcb cbadge"><i class="coin">B</i><b class="cb-n">${COIN}</b><span>ボタコイン</span></div></header>
  <div class="shb">${SHOP_ORDER.map(x=>`<section class="shsec t-${x}"><h4>${SHT_N[x]}</h4><div class="shr">${L.filter(i=>i.t===x).map(shopCard).join("")}</div></section>`).join("")}
- <p class="shs">毎日0時に入れ替わります。</p></div>`;SHN=null}
+ </div><footer class="shk"><div class="shchalk"><b>毎日0時に</b><b>入れ替わります</b></div><div class="shh"><p class="shsay">${esc(SHS.t||shopIdle())}</p><img src="${HOLT_IMG(SHS.h)}" alt="" draggable="false"></div></footer>`;SHN=null}
 function shopTimer(){clearTimeout(SHT);const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0,200);SHT=setTimeout(()=>{if(SH.classList.contains("on")){shopRender();shopTimer()}},Math.max(1000,m-n))}
-function shopOpen(){shopRender();SH.classList.add("on");shopTimer();/* ショップが不透明になるまでホームを残す（背面のバトル画面が一瞬見えるのを防ぐ） */setTimeout(()=>{if(SH.classList.contains("on"))$("home").classList.remove("on")},300)}
+function shopOpen(){SHS={t:"",h:0};shopRender();SH.classList.add("on");shopTimer();/* ショップが不透明になるまでホームを残す（背面のバトル画面が一瞬見えるのを防ぐ） */setTimeout(()=>{if(SH.classList.contains("on"))$("home").classList.remove("on")},300)}
 /* ショップ表示中は背面の画面を描画しない（body.shopon。CSSで content-visibility:hidden）。これが一番効く */
 new MutationObserver(()=>document.body.classList.toggle("shopon",SH.classList.contains("on"))).observe(SH,{attributes:true,attributeFilter:["class"]});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SH.classList.contains("on")){shopRender();shopTimer()}});
 SH.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
  if(b.dataset.s==="back"){SH.classList.remove("on");clearTimeout(SHT);homeOpen()}
- else if(b.dataset.s==="preview"){const it=shopLineup(shopSync()).find(x=>x.k===b.dataset.k);if(it)pvwOpen(it.t,it.id)}
- else if(b.dataset.s==="refresh"){SHOP.n=(SHOP.n||0)+1;SHOP.sold=[];shopSave();shopRender()}
+ else if(b.dataset.s==="preview"){const it=shopLineup(shopSync()).find(x=>x.k===b.dataset.k);if(it){pvwOpen(it.t,it.id);shopSay("気になりますか？どうぞご覧ください。",0)}}
+ else if(b.dataset.s==="refresh"){SHOP.n=(SHOP.n||0)+1;SHOP.sold=[];shopSave();SHS={t:"",h:0};shopRender();shopSay("新しい品が届きましたよ。",0)}
  else if(b.dataset.s==="buy"){const it=shopLineup(shopSync()).find(x=>x.k===b.dataset.k);if(!it||SHOP.sold.includes(it.k)||COIN<it.price||shopOwned(it))return;shopConfirm(it)}};
 /* 購入の確認ウインドウ → 買ったら「○○ GET!」を約2秒 */
 const SHC=document.createElement("div");SHC.id="shcf";document.body.append(SHC);let SHCT=0;
@@ -144,7 +150,7 @@ SHC.onclick=e=>{const b=e.target.closest("[data-s]");if(SHC.classList.contains("
  if(b.dataset.s!=="yes")return;const k=b.dataset.k,it=shopLineup(shopSync()).find(x=>x.k===k);if(!it||SHOP.sold.includes(k)||COIN<it.price||shopOwned(it)){SHC.className="";return}
  COIN-=it.price;coinSave();
  if(it.t==="fx"){INV[it.id]=(INV[it.id]||0)+1;invSave()}else if(it.t==="fr"){FRI[it.id]=(FRI[it.id]||0)+1;friSave()}else if(it.t==="bk"){BKO.push(it.id);bkoSave()}else if(it.t==="ic"){ICO.push(it.id);icoSave()}else{TTO.push(it.id);ttoSave()}
- SHOP.sold.push(k);shopSave();SHN=k;shopRender();shopGet(it)};
+ SHOP.sold.push(k);shopSave();SHN=k;shopRender();shopSay("お買い上げ、ありがとうございます！",1);shopGet(it)};
 $("hbS").onclick=shopOpen;
 
 const fxR=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)},fxX=(s,k)=>(6+fxR(s,k+500)*88).toFixed(1),
