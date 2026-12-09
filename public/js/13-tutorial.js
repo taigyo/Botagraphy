@@ -79,7 +79,7 @@ async function click(tg,text,o){o=o||{};
   await tw(r=>{TUT.onDone=r;if(o.until){const i=setInterval(()=>{try{if(o.until())r()}catch(e){}},60);return()=>{clearInterval(i);TUT.onDone=null}}return()=>{TUT.onDone=null}});
   setStep(o.after==="free"?{mode:"free",hide:true}:{mode:"lock",dim:false,hide:true})}
 /* 指定した名前の手札をドラッグしてもらう。植物は好きな空きマスへ、アクションは盤面の上ならどこでも。戻り値は置いたマス（アクションは -1） */
-async function drag(name,text){const k=()=>S.hand[0].findIndex(c=>c.n===name),card=S.hand[0][k()];
+async function drag(name,text){const k=()=>S.hand[0].findIndex(c=>c.n===name&&!S.st.some(s=>s.card===c)),card=S.hand[0][k()];
   const ss=sents(text),last=ss.pop(),cs=()=>q1(`#hand [data-h="${k()}"]`),dn=()=>typeof DR!=="undefined"&&DR&&DR.on;if(ss.length)await say(ss,{tg:cs,pad:12});
   const f=t=>!!t.closest(`#hand [data-h="${k()}"]`);f.pred=1;
   setStep({mode:"click",tg:()=>dn()?q1("#board"):cs(),allow:f,text:last,fg:{a:cs,b:()=>q1(isAct(card)?"#board":cellQ([14,13,8,7,15,20].find(i=>!S.board[i]&&!S.st.some(s=>s.cell===i)))),idle:()=>!dn()}});
@@ -236,7 +236,7 @@ function tutRig(o,want){const A=[...S.hand[o],...S.deck[o]],take=f=>A.splice(A.f
 /* 1・2ターン目のCPUの手は固定。
    1ターン目：自分のたんぽぽが咲くエリアと、さらに別のエリアにポピー（自分が2エリア、相手が1エリアで1点）
    2ターン目：自分がポピーを置いたマスにカスミソウを重ねて「衝突」（ポピーが勝つ） */
-function tutCpu(){const take=n=>{const k=S.hand[1].findIndex(c=>c.n===n);return k<0?null:S.hand[1].splice(k,1)[0]},mine=n=>S.st.find(s=>s.card.n===n),MID=[7,10,25,28];
+function tutCpu(){const take=n=>S.hand[1].find(c=>c.n===n),mine=n=>S.st.find(s=>s.card.n===n),MID=[7,10,25,28];
   let card=null,cell=-1;
   if(S.turn===1){const s=mine("たんぽぽ"),a=s?ar(s.cell):0,bloom=MID[a^1];SPAWN_HINT=em=>em.includes(bloom)?bloom:null;card=take("ポピー");cell=MID[a^2]}
   else{SPAWN_HINT=null;const s=mine("ポピー");if(s){card=take("カスミソウ");cell=s.cell}}

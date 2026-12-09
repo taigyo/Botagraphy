@@ -96,7 +96,9 @@ const okItem = (x) =>
   x && typeof x.n === "string" && x.n.length <= 24 && Number.isInteger(x.c) && x.c >= 0 && x.c <= 30 &&
   Number.isInteger(x.cell) && x.cell >= -1 && x.cell < 36 && (x.tg == null || (Number.isInteger(x.tg) && x.tg >= 0 && x.tg < 36)) &&
   (x.fx == null || (Array.isArray(x.fx) && x.fx.length <= 10 && x.fx.every((f) => typeof f === "string" && f.length <= 20))) &&
-  (x.fr == null || (typeof x.fr === "string" && x.fr.length <= 20));
+  (x.fr == null || (typeof x.fr === "string" && x.fr.length <= 20)) &&
+  (x.p == null || (Number.isInteger(x.p) && x.p >= 0 && x.p <= 99)) &&
+  (x.h == null || (Number.isInteger(x.h) && x.h >= -1 && x.h < 40));
 const LOG_MAX = 600;
 
 export class Room extends DurableObject {
@@ -214,7 +216,7 @@ export class Room extends DurableObject {
       const plans = (await st.get("plans")) || {};
       const row = plans[turn] || [null, null];
       if (row[me]) return; // 同じターンの再送は無視
-      row[me] = items.map((x) => ({ n: x.n, c: x.c, cell: x.cell, tg: x.tg ?? null, fx: x.fx ?? [], fr: x.fr ?? null }));
+      row[me] = items.map((x) => ({ n: x.n, c: x.c, cell: x.cell, tg: x.tg ?? null, fx: x.fx ?? [], fr: x.fr ?? null, p: x.p ?? null, h: x.h ?? null }));
       plans[turn] = row;
       for (const k of Object.keys(plans)) if (+k < turn - 2) delete plans[k];
       await st.put("plans", plans);

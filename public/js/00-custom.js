@@ -16,10 +16,10 @@ const FRD={
  koori:{name:"氷晶",desc:"切り子のように面取りした氷の縁と、きらめき"},
  kintsugi:{name:"金継ぎ",desc:"白磁の縁に、金継ぎのひびが光ります"},
  /* キャラ専用（ステージの報酬。ショップには並ばない） */
- hanazono:{name:"花園の縁",desc:"花々が咲きこぼれる、やさしい縁。フルーリの枠"},
- tsutaato:{name:"蔦の縁",desc:"古い石の縁に、蔦が絡みつきます。ヘデラの枠"},
- sennen:{name:"千年杉の縁",desc:"古木の縁を、黄金の光が流れます。バロクの枠"},
- madoromi:{name:"まどろみの縁",desc:"編み地の縞が流れ、柑橘の飾りが光ります。ムージュの枠"}};
+ hanazono:{name:"花園の縁",desc:"花々が咲きこぼれる、やさしい縁"},
+ tsutaato:{name:"蔦の縁",desc:"古い石の縁に、蔦が絡みつきます"},
+ sennen:{name:"千年杉の縁",desc:"古木の縁を、黄金の光が流れます"},
+ madoromi:{name:"まどろみの縁",desc:"編み地の縞が流れ、柑橘の飾りが光ります"}};
 const BKD={
  std:{name:"標準",desc:"ボタグラフィの基本の裏面"},
  moss:{name:"苔庭",desc:"格子の苔庭が、ゆっくり流れます"},
@@ -31,12 +31,12 @@ const BKD={
  kyokko:{name:"極光",desc:"色が移ろうオーロラの裏面"},
  washi:{name:"和紙",desc:"和紙に朱の印。印がほのかに光ります"},
  kagaribi:{name:"篝火",desc:"炎形の縁と、揺れる篝火"},
- hyouka:{name:"氷花",desc:"雪の結晶がきらめく、面取りした氷の裏面"},
+ hyouka:{name:"氷花",desc:"雪の結晶がきらめく薄氷です"},
  sumi:{name:"墨流し",desc:"墨流しの渦が、ゆっくり回ります"},
- kaen:{name:"花園",desc:"色とりどりの花が、ゆっくり流れます。フルーリの裏面"},
- tsuta:{name:"蔦の廃墟",desc:"古い石壁に蔦が絡む、静かな裏面。ヘデラの裏面"},
- nenrin:{name:"千年杉",desc:"年輪の紋章が、ほのかに光ります。バロクの裏面"},
- gosui:{name:"午睡の果樹園",desc:"果実の模様の上で、紋章がゆっくり息づきます。ムージュの裏面"}};
+ kaen:{name:"花園",desc:"色とりどりの花が、ゆっくり流れます"},
+ tsuta:{name:"蔦の廃墟",desc:"古い石壁に蔦が絡む、静かな禍々しさ"},
+ nenrin:{name:"千年杉",desc:"年輪の紋章が、ほのかに光ります"},
+ gosui:{name:"午睡の果樹園",desc:"果実の模様の上で、紋章がゆっくり息づきます"}};
 /* キャラ専用の枠・裏面（ショップの抽選・CPUの裏面には出さない） */
 const FR_EX=new Set(["hanazono","tsutaato","sennen","madoromi"]),BK_EX=new Set(["kaen","tsuta","nenrin","gosui"]);
 const FRI_K="bota_fri_v1",BKO_K="bota_bko_v1";
@@ -63,7 +63,7 @@ const ttoSave=()=>{try{localStorage.setItem(TTO_K,JSON.stringify(TTO.filter(Bool
    アイコンのカードイラストは、そのカードのコストで決まる（コスト6以上=5、4〜5=4、2〜3=3、0〜1=2） */
 const RAR_N=["","コモン","アンコモン","レア","エピック","レジェンド"];
 const RAR={
- fx:{f_mono:1,f_sepia:1,f_cool:1,f_sunset:2,f_vivid:2,fog:2,rain:2,snow:3,glow:2,leaves:3,petals:3,kira_dot:3,kira_cross:3,kira_star:4,kira_diamond:4,leak:2,komorebi:4,sway:3},
+ fx:{f_mono:1,f_sepia:1,f_cool:1,f_sunset:2,f_vivid:2,fog:2,rain:2,snow:3,glow:2,leaves:3,petals:3,kira_dot:3,kira_cross:3,kira_star:4,kira_diamond:4,leak:2,komorebi:4,sway:3,rainbow:4,frost:3,cloudShadow:3,pollen:2,wind:3,leaves_flow:3,petals_flow:3,moonlight:3,lightShafts:4,windWave:4,castShadow:4,f_night:3,f_gold:4,f_ink:3,f_spring:2,f_summer:2,f_autumn:2,f_winter:2,glossSweep:3,glossLayered:5,goldFoil:5,paperTexture:3},
  fr:{wakaba:1,gild:2,argent:2,sakura:3,tsuru:3,arch:3,umi:3,tomoshi:4,koori:4,kintsugi:4,aurora:5,ouka:5,hanazono:4,tsutaato:4,sennen:4,madoromi:4},
  bk:{moss:1,washi:2,fubuki:2,seigaiha:2,hoshi:3,asanoha:3,hyouka:3,sumi:4,kagaribi:4,karakusa:5,kyokko:5,kaen:4,tsuta:4,nenrin:4,gosui:4},
  ic:{"🌸":1,"🌻":1,"🍀":1,"🌷":1,"🌿":1,"🌳":2,"🍁":2,"🍄":2,"🪻":3},

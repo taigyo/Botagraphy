@@ -1803,7 +1803,7 @@ body:has(#hmdt.on) #home>:not(#hmdt),body:has(#dkdt.on) #dkb>:not(#dkdt),body:ha
 #shop .waves i{will-change:auto}
 #shop .spc:not(:hover) :is(.fro,.fro *,.bk,.bk *,.fxo,.fxo *){animation-play-state:paused!important}
 .shr .spc.sold{filter:none;opacity:.7}
-body.shopon>:not(#shop):not(#shcf):not(.ctoast):not(script):not(style):not(svg){content-visibility:hidden;visibility:hidden}
+body.shopon>:not(#shop):not(#shcf):not(#pvw):not(.ctoast):not(script):not(style):not(svg){content-visibility:hidden;visibility:hidden}
 
 /* レア度の★（色で段階を示す） */
 .rar{margin-left:8px;font-size:15px;letter-spacing:.04em;font-weight:400;vertical-align:1px}
@@ -2154,3 +2154,53 @@ body.tut #arrow{z-index:5100}
 .om>u.up{color:#d4ffe4;text-shadow:0 1px 3px #0b4a2a,0 0 6px #0b4a2a}
 .om>u.dn{color:#ffe0ee;text-shadow:0 1px 3px #6a1a45,0 0 6px #6a1a45}
 .ptx .om>b{font-size:23px;letter-spacing:0}
+
+/* 配置予定・使用予定：まだ手札にあるので、半透明で残す */
+#hand .card[data-plan]{opacity:.5!important;cursor:default}
+#hand .card .pln{position:absolute;left:50%;top:42%;translate:-50% 0;z-index:6;padding:3px 9px;border-radius:99px;background:#14402f;color:#fff;font-size:12px!important;font-weight:800;line-height:1.4;font-style:normal;letter-spacing:0;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 2px #fff;pointer-events:none}
+
+/* 装着プレビュー */
+.rg-stage .gpvm{position:absolute;top:2px;left:50%;translate:-50% 0;z-index:8;padding:3px 16px;border-radius:99px;background:#14402f;color:#fff;font-size:13px;font-weight:800;letter-spacing:.1em;white-space:nowrap;pointer-events:none}
+.spw{position:relative;display:grid}
+#shop .spw .sppv{position:absolute;right:14px;bottom:8px;padding:4px 14px;border:0;border-radius:99px;background:#fff;color:#1f4a35;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 9px #1a5a4040,inset 0 0 0 2px #7fc7a2}
+#shop .spw .sppv:hover{filter:brightness(.96)}
+#pvw{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;background:rgba(18,44,32,.72)}
+#pvw.on{display:flex;animation:onin .2s ease-out}
+.pvwb{display:flex;flex-direction:column;align-items:center;gap:18px}
+.pvwt{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:22px;letter-spacing:.1em;text-shadow:0 2px 6px #0008}
+.pvwt em{font-style:normal;font-size:14px;opacity:.85}
+.pvwf{display:flex;gap:12px}
+
+/* ===== v0.34 新エフェクトの簡易版（手札・盤面・一覧・ホーム・ショップ）。詳細表示は Canvas（08） ===== */
+.lp-rbw{inset:0;opacity:0;background:radial-gradient(circle 125cqw at 50% 102%,transparent 62%,rgba(170,140,240,.5) 66%,rgba(120,170,255,.55) 70%,rgba(130,225,170,.55) 74%,rgba(255,244,140,.58) 78%,rgba(255,190,120,.58) 82%,rgba(255,130,130,.5) 86%,transparent 90%);animation:lrbw 16s ease-in-out infinite}
+@keyframes lrbw{0%,100%{opacity:0}50%{opacity:var(--a,.6)}}
+.lp-frost{inset:0;border-radius:inherit;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(214,236,255,.4) 82%,rgba(244,250,255,.85) 100%);animation:lfrost 12s ease-in-out infinite alternate}
+.lp-frost::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(60deg,rgba(255,255,255,.4) 0 .5cqw,transparent .5cqw 5.5cqw),repeating-linear-gradient(-60deg,rgba(255,255,255,.4) 0 .5cqw,transparent .5cqw 5.5cqw),repeating-linear-gradient(0deg,rgba(255,255,255,.3) 0 .4cqw,transparent .4cqw 6cqw);-webkit-mask:radial-gradient(ellipse at 50% 50%,transparent 55%,#000 92%);mask:radial-gradient(ellipse at 50% 50%,transparent 55%,#000 92%)}
+@keyframes lfrost{from{transform:scale(1.07);opacity:.55}to{transform:scale(1);opacity:1}}
+.lp-cs{top:var(--x);left:0;width:90cqw;height:64cqh;margin-top:-30cqh;background:radial-gradient(closest-side,rgba(14,22,44,.55),rgba(14,22,44,0));animation:lcs var(--d) linear var(--dl) infinite}
+@keyframes lcs{from{transform:translate3d(-95cqw,0,0)}to{transform:translate3d(105cqw,0,0)}}
+.lp-pol,.lp-wnd,.lp-lfl,.lp-pfl{left:0;top:calc(var(--x)*.9)}
+.lp-pol{width:max(3px,calc(var(--s)*.5cqw));height:max(3px,calc(var(--s)*.5cqw));border-radius:50%;background:radial-gradient(rgba(246,232,130,1),rgba(246,232,130,0) 72%);animation:lpol var(--d) linear var(--dl) infinite}
+.lp-wnd{width:calc(var(--s)*3.2cqw);height:max(1px,.35cqw);border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));animation:lwnd var(--d) linear var(--dl) infinite}
+.lp-lfl,.lp-pfl{width:max(8px,calc(var(--s)*1cqw));height:max(8px,calc(var(--s)*1cqw));background:var(--c);opacity:.92;animation:lflow var(--d) linear var(--dl) infinite}
+.lp-lfl{border-radius:0 100% 0 100%}.lp-pfl{border-radius:60% 0 60% 0}
+@keyframes lpol{from{transform:translate3d(-8cqw,0,0);opacity:0}15%,85%{opacity:.9}to{transform:translate3d(108cqw,var(--dx,3cqw),0);opacity:0}}
+@keyframes lwnd{from{transform:translate3d(-40cqw,0,0);opacity:0}20%,80%{opacity:.8}to{transform:translate3d(110cqw,2cqw,0);opacity:0}}
+@keyframes lflow{from{transform:translate3d(-14cqw,0,0) rotate(0)}50%{transform:translate3d(48cqw,calc(var(--dx,4cqw)*.8),0) rotate(calc(var(--r,220deg)*.5))}to{transform:translate3d(114cqw,calc(var(--dx,4cqw)*-.4),0) rotate(var(--r,220deg))}}
+.lp-moon{inset:0;background:linear-gradient(180deg,rgba(196,218,255,.5),rgba(150,180,240,.28) 60%,rgba(120,150,225,.38));animation:lmoon 6s ease-in-out infinite alternate}
+@keyframes lmoon{from{opacity:calc(var(--a,.6)*.75)}to{opacity:var(--a,.6)}}
+.lp-shaft{top:-30%;width:20cqw;height:170%;background:linear-gradient(90deg,transparent,rgba(255,246,214,.5),transparent);rotate:var(--ang,25deg);transform-origin:50% 0;animation:lsft 10s ease-in-out var(--dl,0s) infinite alternate}
+@keyframes lsft{from{translate:-10cqw 0;opacity:calc(var(--a,.6)*.5)}to{translate:14cqw 0;opacity:var(--a,.6)}}
+.lp-wave{top:0;bottom:0;left:0;width:46cqw;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-12deg);opacity:var(--a,.6);animation:lwave 6s linear infinite}
+@keyframes lwave{from{translate:-60cqw 0}to{translate:115cqw 0}}
+.lp-cast{inset:0;background:radial-gradient(ellipse 60% 45% at 62% 78%,rgba(10,18,36,.4),transparent 70%);opacity:var(--a,.6);animation:lcast 9s ease-in-out infinite alternate}
+@keyframes lcast{from{translate:-6cqw 0}to{translate:6cqw 2cqh}}
+.lp-gl{top:0;bottom:0;left:0;width:38cqw;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-16deg);translate:-80cqw 0;opacity:0}
+.lp-gl.g2{width:20cqw}
+:hover>.fxo.lt .lp-gl{opacity:var(--a,.6);translate:130cqw 0;transition:translate .9s cubic-bezier(.3,.1,.2,1),opacity .2s}
+:hover>.fxo.lt .lp-gl.g2{transition-delay:.1s}
+.cth .lp-gl,.sp-pv .lp-gl,.gu-ef .lp-gl{animation:lglp 3.4s ease-in-out infinite}.cth .lp-gl.g2,.sp-pv .lp-gl.g2,.gu-ef .lp-gl.g2{animation-delay:.25s}
+@keyframes lglp{0%{translate:-80cqw 0;opacity:0}15%{opacity:var(--a,.6)}60%,100%{translate:130cqw 0;opacity:0}}
+.lp-foil{inset:0;mix-blend-mode:overlay;opacity:.55;background:radial-gradient(circle at 20% 25%,rgba(255,240,170,.9) 0 1.2px,transparent 2px) 0 0/9cqw 9cqw,radial-gradient(circle at 70% 60%,rgba(255,214,110,.9) 0 1.4px,transparent 2.4px) 0 0/13cqw 13cqw,linear-gradient(135deg,rgba(236,190,80,.55),rgba(255,230,140,.35) 45%,rgba(214,160,50,.55));animation:lfoil 5s ease-in-out infinite alternate}
+@keyframes lfoil{from{opacity:.3;filter:brightness(.8)}to{opacity:.7;filter:brightness(1.3)}}
+.lp-paper{inset:0;opacity:calc(.55 + var(--a,.6)*.45);background:radial-gradient(circle at 30% 20%,rgba(255,250,230,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(190,160,110,.22),transparent 55%),repeating-linear-gradient(0deg,rgba(255,252,240,.14) 0 1px,transparent 1px 3px),repeating-linear-gradient(83deg,rgba(150,120,80,.1) 0 1px,transparent 1px 5px),rgba(246,232,200,.28)}

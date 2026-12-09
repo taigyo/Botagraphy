@@ -1,5 +1,5 @@
 const FXSEL=".dkc,.card,.ib,[data-i]";new MutationObserver(rs=>{if(!rs.some(r=>{for(const n of r.addedNodes)if(n.nodeType===1&&!n.classList.contains("fxo")&&!n.classList.contains("fxl")&&(n.matches(FXSEL)||n.querySelector(FXSEL)))return true}))return;try{fxScan()}catch{}}).observe(document.body,{childList:true,subtree:true});
-let GCUR=null;const FXTABS=["weather","particles","sparkle","light","sway","filter"];
+let GCUR=null;const FXTABS=["weather","particles","sparkle","light","sway","filter","motion","texture"];
 let CTAB=null,CNEW=null,CPOP=false,CTOP="fx",GSEL=null,RGPEND=null;/* RGPEND：レベルアップ演出が閉じるまで、ゲージは前の値で止めておく */
 const GRES=document.createElement("div"),CUST=document.createElement("div");GRES.id="gres";CUST.id="cust";document.body.append(GRES,CUST);
 /* 詳細・成長を開いている間は背面の演出を止める（CSSの body.ov と、FXEの描画対象の絞り込みに使う） */
@@ -27,19 +27,38 @@ function genHTML(c,g){const fo=g.fo||[],items=[...Object.keys(INV).filter(id=>IN
  can=(t,id)=>t==="fx"?!g.own.includes(id)&&fxOk(id,c.n):!fo.includes(id),cnt=(t,id)=>t==="fx"?INV[id]:FRI[id];
  if(GSEL){const[t,id]=GSEL.split(":");if(!cnt(t,id)||!can(t,id))GSEL=null}
  const nm=k=>{const[t,id]=k.split(":");return t==="fx"?fxName(id):FRD[id].name};
- return`<p class="os">ショップで買ったエフェクトとカード枠です。選んで「このカードに使う」と、そのカード専用になります（1つ消費）。</p><div class="crows">${items.length?items.map(([t,id])=>{const ok=can(t,id),k=t+":"+id,d=t==="fx"?FXG[id]:FRD[id];return`<div class="crow gen${GSEL===k?" on":""}${ok?"":" na"}"${ok?` data-c="gsel"`:""} data-id="${esc(k)}"><div class="cth${t==="fr"?" fr":""}">${t==="fx"?fxHTML([id],c.n):`<i>🌱</i>${frHTML(id)}`}</div><div class="cinfo"><b>${esc(d.name)}</b><span>${t==="fx"?esc(FX_CAT[d.cat][0]):"カード枠"}　${esc(d.desc)}</span></div><span class="cst">×${cnt(t,id)}${ok?"":(t==="fx"?g.own.includes(id):fo.includes(id))?"　所持済み":"　使えません"}</span></div>`}).join(""):'<p class="os">まだ持っていません。ショップで買えます。</p>'}</div><button class="gapply" data-c="gapply"${GSEL?"":" disabled"}>${GSEL?`「${esc(nm(GSEL))}」をこのカードに使う`:"使うアイテムを選んでください"}</button>`}
-function frListHTML(c,g){const fo=g.fo||[];return`<p class="os">カードに着ける枠を選びます（1つだけ。もう一度押すと外れます）。</p><div class="crows">${fo.length?fo.map(id=>{const d=FRD[id],on=g.fr===id;return`<div class="crow${on?" on":""}" data-c="frtog" data-id="${esc(id)}">${frTh(id)}<div class="cinfo"><b>${esc(d.name)}</b><span>${esc(d.desc)}</span></div><span class="cst">${on?"✓ 装着中":""}</span></div>`}).join(""):'<p class="os">このカードの枠はまだありません。ショップで買って「アイテム」から使えます。</p>'}</div>`}
+ /*ショップで買ったエフェクトとカード枠です。選んで「このカードに使う」と、そのカード専用になります（1つ消費）。*/
+ return`<p class="os">アイテム一覧です</p><div class="crows">${items.length?items.map(([t,id])=>{const ok=can(t,id),k=t+":"+id,d=t==="fx"?FXG[id]:FRD[id];return`<div class="crow gen${GSEL===k?" on":""}${ok?"":" na"}"${ok?` data-c="gsel"`:""} data-id="${esc(k)}"><div class="cth${t==="fr"?" fr":""}">${t==="fx"?fxHTML([id],c.n):`<i>🌱</i>${frHTML(id)}`}</div><div class="cinfo"><b>${esc(d.name)}</b><span>${t==="fx"?esc(FX_CAT[d.cat][0]):"カード枠"}　${esc(d.desc)}</span></div><span class="cst">×${cnt(t,id)}${ok?"":(t==="fx"?g.own.includes(id):fo.includes(id))?"　所持済み":"　使えません"}</span></div>`}).join(""):'<p class="os">まだ持っていません</p>'}</div><button class="gapply" data-c="gapply"${GSEL?"":" disabled"}>${GSEL?`「${esc(nm(GSEL))}」をこのカードに使う`:"使うアイテムを選んでください"}</button>`}
+function frListHTML(c,g){const fo=g.fo||[];return`<p class="os">カードに着ける枠を選べます</p><div class="crows">${fo.length?fo.map(id=>{const d=FRD[id],on=g.fr===id;return`<div class="crow${on?" on":""}" data-c="frtog" data-id="${esc(id)}">${frTh(id)}<div class="cinfo"><b>${esc(d.name)}</b><span>${esc(d.desc)}</span></div><span class="cst">${on?"✓ 装着中":""}</span></div>`}).join(""):'<p class="os">このカードの枠はまだありません</p>'}</div>`}
 function listHTML(c,g){const tops=`<div class="ctabs1"><button class="${CTOP==="fx"?"on":""}" data-c="top" data-k="fx">エフェクト</button><button class="${CTOP==="fr"?"on":""}" data-c="top" data-k="fr">枠<small>${(g.fo||[]).length}</small></button><button class="${CTOP==="gen"?"on":""}" data-c="top" data-k="gen">アイテム<small>${invTotal()+friTotal()}</small></button></div>`;if(CTOP==="gen")return tops+genHTML(c,g);if(CTOP==="fr")return tops+frListHTML(c,g);const cats=custCats(c,g);if(!CTAB||!cats.includes(CTAB))CTAB=cats.find(k=>g.own.some(id=>FXG[id].cat===k))||cats[0];
  const own=g.own.filter(id=>FXG[id].cat===CTAB),cap=FX_CAT[CTAB][1];
  return`${tops}<div class="ctabs2">${cats.map(k=>{const o=g.own.filter(id=>FXG[id].cat===k).length;return`<button class="${k===CTAB?"on":""}" data-c="tab" data-k="${k}">${FX_CAT[k][0]}<small>${o}</small></button>`}).join("")}</div>
- ${own.length?"":'<p class="os">このタイプのエフェクトはまだありません。成長で手に入ります。</p>'}
+ ${own.length?"":'<p class="os">このタイプのエフェクトはまだありません</p>'}
  <div class="crows">${own.map(id=>{const d=FXG[id],on=g.eq.includes(id);return`<div class="crow${on?" on":""}${id===CNEW?" new":""}" data-c="tog" data-id="${esc(id)}"><div class="cth">${fxHTML([id],c.n)}</div><div class="cinfo"><b>${esc(fxName(id))}</b><span>${esc(d.desc)}</span></div>${id===CNEW?'<em class="cnw">NEW</em>':""}<span class="cst">${on?"✓ 装着中":""}</span></div>`}).join("")}</div>`}
 const eqHTML=(c,g)=>{const e=g.eq.filter(id=>fxOk(id,c.n)),fr=g.fr&&FRD[g.fr]?`<button class="ceqc" data-c="frtog" data-id="${esc(g.fr)}" title="クリックで外す">枠：${esc(FRD[g.fr].name)}<i>×</i></button>`:"";
  return`<h5>装着中</h5><div class="ceqs">${e.length||fr?e.map(id=>`<button class="ceqc" data-c="tog" data-id="${esc(id)}" title="クリックで外す">${esc(fxName(id))}<i>×</i></button>`).join("")+fr:"<em>なし</em>"}</div>`};
 function custRender(){const c=GCUR,g=gst(c.n);
   CUST.innerHTML=`${bgRib()}<header class="rg-hd"><button class="bsb" data-c="close">← 戻る</button><div class="rg-ttl"><h2>成長</h2><p>${esc(c.n)}${c.sub?`<em>${esc(c.sub)}</em>`:""}</p></div><span></span></header><div class="rg-body"><section class="rg-li">${orgSvg(1)}<div class="rg-lc">${listHTML(c,g)}</div></section><section class="rg-mid"><div class="rg-stage"><div class="rg-halo" aria-hidden="true"></div><div class="dkw" style="--ac:${IC[c.d]}">${ibHTML(c,c.p,MODE==="i",true,true)}</div></div><div class="rg-dock">${orgSvg(2)}<div class="rg-ei">${eqHTML(c,g)}</div></div></section><section class="rg-lp">${orgSvg(0)}<div class="rg-pi">${leftHTML(c,g)}</div></section></div>`;CPOP=false;
   fitPF(CUST);introOn(CUST);tiltKick()}
-const custList=()=>{const c=GCUR,g=gst(c.n);CUST.querySelector(".rg-lc").innerHTML=listHTML(c,g);CUST.querySelector(".rg-ei").innerHTML=eqHTML(c,g)},custLeft=()=>{const c=GCUR,g=gst(c.n);CUST.querySelector(".rg-pi").innerHTML=leftHTML(c,g)};
+const custList=()=>{const c=GCUR,g=gst(c.n);CUST.querySelector(".rg-lc").innerHTML=listHTML(c,g);CUST.querySelector(".rg-ei").innerHTML=eqHTML(c,g);gPreview()},custLeft=()=>{const c=GCUR,g=gst(c.n);CUST.querySelector(".rg-pi").innerHTML=leftHTML(c,g)};
+/* ---- 装着プレビュー（消費も装着もしない） ---- */
+/* そのカードにエフェクト／枠を着けたときの見た目：いまの装着に、実際に装着するときと同じ入れ替え規則で足す */
+function lookOf(n,t,id){const g=gst(n),tmp={eq:g.eq.filter(x=>fxOk(x,n))};if(t==="fx")fxEquip(tmp,id);return{fx:tmp.eq,fr:t==="fr"?id:g.fr||""}}
+/* 成長画面：「アイテム」で選んでいる間だけ、中央のカードに反映する */
+function gPreview(){const st=CUST.querySelector(".rg-stage"),ib=st&&st.querySelector(".ib");if(!ib)return;const on=CTOP==="gen"&&!!GSEL;
+  if(on){const[t,id]=GSEL.split(":"),L=lookOf(GCUR.n,t,id);ib.dataset.xf=L.fx.join(",");ib.dataset.xr=L.fr}else{delete ib.dataset.xf;delete ib.dataset.xr}
+  const m=st.querySelector(".gpvm");if(on&&!m)st.insertAdjacentHTML("beforeend",'<span class="gpvm">プレビュー中</span>');else if(!on&&m)m.remove();
+  fxScan()}
+/* ショップ：持っているカードからランダムに1枚選んで見せる */
+const PVW=document.createElement("div");PVW.id="pvw";document.body.append(PVW);let PVC=null;
+function pvwOpen(t,id){const all=[...new Map(CARDS.filter(c=>!c.tok&&ART[c.n]&&owned(c.n)&&(t!=="fx"||fxOk(id,c.n))).map(c=>[c.n,c])).values()],L=all.length>1?all.filter(c=>c.n!==PVC):all;
+  if(!L.length){toast("このエフェクトを着けられるカードがありません");return}
+  const c=L[rnd(L.length)],k=lookOf(c.n,t,id);PVC=c.n;PVW.dataset.k=t+":"+id;
+  PVW.innerHTML=`<div class="pvwb"><b class="pvwt">${esc(t==="fx"?fxName(id):FRD[id].name)}<em>${esc(c.n)}に装着した場合</em></b><div class="dkw" style="--ac:${IC[c.d]}">${ibHTML({...c,fx:k.fx,fr:k.fr},c.p,true,true,true)}</div><div class="pvwf">${all.length>1?'<button class="bsb" data-p="next">別のカードで見る</button>':""}<button class="bsb" data-p="close">閉じる</button></div></div>`;
+  PVW.classList.add("on");fitPF(PVW);fxScan();introOn(PVW);tiltKick()}
+const pvwClose=()=>{PVW.classList.remove("on");PVW.innerHTML=""};
+PVW.onclick=e=>{const b=e.target.closest("[data-p]");if(b&&b.dataset.p==="next"){const[t,...r]=PVW.dataset.k.split(":");pvwOpen(t,r.join(":"))}else if(b||e.target===PVW)pvwClose()};
+addEventListener("keydown",e=>{if(e.key==="Escape")pvwClose()});
 function custOpen(c){GCUR=c;CNEW=null;CTOP="fx";GSEL=null;custRender();CUST.classList.add("on")}
 CUST.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,c=GCUR,g=gst(c.n);pop(b);
   if(a==="close"){CUST.classList.remove("on");if($("dkdt").classList.contains("on"))dkDetail(c.n)}

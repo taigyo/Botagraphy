@@ -9,10 +9,10 @@ const OWN=o=>o===0?"あなた":OPN(),cellN=i=>`${AN[ar(i)]}エリア・${(i/6|0)
 const LG=(k,o,h)=>{if(!S)return;(S.lg||(S.lg=[])).push({t:S.turn,k,o,h:esc(h)});if(typeof lgLive==="function")lgLive()};
 const lgArea=(sm,w)=>LG("area",-1,"エリア判定　"+AN.map((a,i)=>`${a} ${sm[i][0]}–${sm[i][1]}${w[i]===0?"◯":w[i]===1?"●":"△"}`).join("　"));
 /* 対戦を今すぐ終わらせる（降参・不戦勝）。進行中の演出は sleep が止まるので、そのまま止まる */
-function forceEnd(res,msg,o){if(!S||S.over)return false;o=o||{};S.halt=1;S.oPend=0;S.over=true;S.res=res;S.busy=false;
+function forceEnd(res,msg,o){if(!S||S.over)return false;o=o||{};S.halt=1;S.all=null;S.over=true;S.res=res;S.busy=false;
   if(S.pk){S.pk=null;$("pp").classList.remove("on")}
   S.fx=null;S.hide.clear();S.stk=null;S.eff=0;S.jq=[];S.sel=null;
-  if(S.st.length){[...S.st].sort((a,b)=>a.h-b.h).forEach(s=>S.hand[0].splice(Math.min(s.h,S.hand[0].length),0,s.card));S.st=[]}
+  S.st=[]
   S.log=msg;if(o.nopay)S.paid=1;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");
   render();finale(res);if(BM.st&&!NET.on)stageEnd(res);else sayEnd(res);return true}
 function init(){$("pp").classList.remove("on");$("sres").classList.remove("on");if(typeof stageUi==="function")stageUi();const og=$("mg");if(og)og.remove();
@@ -39,57 +39,19 @@ const left=()=>S.mana[0]-S.st.reduce((a,s)=>a+s.card.c,0);
 function sums(){const s=[[0,0],[0,0],[0,0],[0,0]];S.board.forEach((b,i)=>{if(b)s[ar(i)][b.o]+=pw(b,i)});return s}
 function wins(){return sums().map(([a,b])=>a>b?0:b>a?1:2)}
 /* CPUの思考は js/10-cpu.js（cpu()・aiPlan・cpuPick） */
-async function commitOld(){
-  if(S.over||S.busy)return;
-  S.busy=true;S.mg=[0,0];
-  const mine=S.st.map(s=>({...s,o:0})),theirs=cpu().map(s=>({...s,o:1}));
-  S.st=[];
-  const all=[],n=Math.max(mine.length,theirs.length);
-  for(let i=0;i<n;i++){if(mine[i])all.push(mine[i]);if(theirs[i])all.push(theirs[i])}
-  all.forEach(s=>S.mana[s.o]-=s.card.c);
-  const by={};all.forEach(s=>(by[s.cell]=by[s.cell]||[]).push(s));
-  const ev=[],done=new Set(),back=s=>{S.hand[s.o].push(s.card);S.mana[s.o]+=s.card.c};
-  all.forEach(s=>{
-    if(done.has(s.cell))return;done.add(s.cell);S.hide.add(s.cell);
-    const l=by[s.cell];
-    if(l.length===1){S.board[s.cell]={o:s.o,card:s.card};ev.push({t:"p",cell:s.cell});return}
-    const[a,b]=l[0].o===0?l:[l[1],l[0]],txt=`${a.card.e}${a.card.p}⚔${b.card.e}${b.card.p}`;
-    let lose;
-    if(a.card.p>b.card.p){S.board[s.cell]={o:0,card:a.card};back(b);lose=b.card.e}
-    else if(b.card.p>a.card.p){S.board[s.cell]={o:1,card:b.card};back(a);lose=a.card.e}
-    else{back(a);back(b);lose=a.card.e+b.card.e}
-    ev.push({t:"c",cell:s.cell,txt,lose});
-  });
-  render();await sleep(300);
-  for(const e of ev){
-    if(e.t==="p"){S.hide.delete(e.cell);S.fx={cell:e.cell,k:"drop"};render();await sleep(480)}
-    else{S.fx={cell:e.cell,k:"clash",txt:e.txt};render();await sleep(800);
-      S.hide.delete(e.cell);S.fx={cell:e.cell,k:"drop",gone:e.lose};render();await sleep(700)}
-  }
-  S.fx=null;S.hide.clear();render();await sleep(300);
-  // 効果発動: イニシアチブ側から、出した順。衝突で戻ったカードは不発
-  const stay=all.filter(s=>S.board[s.cell]&&S.board[s.cell].card===s.card).map(s=>S.board[s.cell]);
-  const fxs=(L,w)=>L.flatMap(b=>b.card.f.filter(f=>f.w===w).map(f=>[b,f,S.board.indexOf(b)])).sort((p,q)=>p[2]-q[2]);
-  const run=async L=>{for(const[b,f]of L){const i=S.board.indexOf(b);if(i<0)continue;S.eff=1;showCard(b.card,pw(b,i));S.fx={cell:i,k:"clash",c:f.a,txt:LBL[f.a](f.v).replace("同エリア","")};render();await sleep(1100);const A=f.a==="buff"?S.board.map((x,j)=>x&&x!==b&&x.o===b.o&&ar(j)===ar(i)?j:-1):f.a==="debuff"?S.board.map((x,j)=>x&&x.o!==b.o&&ar(j)===ar(i)?j:-1):["self","grow"].includes(f.a)?[i]:[];EF[f.a](b,i,f.v);S.fx=null;render();A.filter(j=>j>=0).forEach(j=>{const el=document.querySelector(`#board [data-i="${j}"]`);if(el)el.classList.add(f.a==="debuff"?"dn":"up")});await sleep(900)}};
-  await run(fxs(stay,"r"));await run(fxs(S.board.filter(Boolean),"e"));S.eff=0;info.classList.remove("on");
-  const sm=sums(),w=wins();
-  for(let i=0;i<4;i++){S.jq[i]={t:`${sm[i][0]}–${sm[i][1]}`,w:w[i],n:true};render();await sleep(750)}
-  const c0=w.filter(x=>x===0).length,c1=w.filter(x=>x===1).length;
-  await sleep(300);
-  let msg="引き分けのターン（得点なし）";
-  if(c0>c1){S.pts[0]=Math.min(S.win,S.pts[0]+1);S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]=Math.min(S.win,S.pts[1]+1);S.pop=1;msg=OPN()+"が1点"}
-  S.log=`エリア ${c0} – ${c1}：${msg}`;render();await sleep(900);
-  S.jq=[];
-  if(S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max){
-    const t=sm.reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
-    let r="引き分け";for(const[x,y]of[S.pts,[c0,c1],t]){if(x!==y){r=x>y?"あなたの勝ち":"CPUの勝ち";break}}
-    S.over=true;S.res=r;S.busy=false;render();
-  }else{S.busy=false;next()}
-}
+/* ルール：配置予定（使用予定）のカードは、盤面に出る（効果を使う）まで手札にある扱い。
+   計画中は S.st、解決中は S.all がカードを指すだけで、S.hand からは出る時に抜く（leaveHand） */
+const planned=(o,c)=>(o===0&&S.st.some(s=>s.card===c))||!!(S.all&&S.all.some(s=>s.o===o&&s.card===c&&!s.done));
+const leaveHand=s=>{s.done=1;const H=S.hand[s.o],k=H.indexOf(s.card);if(k>=0)H.splice(k,1)};
+/* 解決中に、まだ出ていない予定のカードが手札から無くなった（ラベンダー）：予定を取りやめて、マナを返す */
+function planCancel(o,card){const s=S.all&&S.all.find(x=>x.o===o&&x.card===card&&!x.done);if(!s)return;s.done=s.off=1;S.mana[o]+=card.c;
+  if(S.stk)S.stk=S.stk.map(L=>L.filter(x=>x!==s));
+  if(s.cell>=0){const cut=(L,f)=>{const k=L?L.findIndex(f):-1;if(k>=0)L.splice(k,1)};cut(S.ppl,([c,w])=>c===s.cell&&w===o);cut(S.pl&&S.pl[s.cell],w=>w===o);
+    if(!S.all.some(x=>x.cell===s.cell&&!x.done)){S.hide.delete(s.cell);if(S.pend)S.pend.delete(s.cell)}}
+  LG("fx",o,`${card.n} の予定は取りやめ（手札から離れたため）`)}
 let PIN=null;
 const actT=(o,c)=>{const f=c.f.find(x=>x.w==="a");return f?f.cells(o):[]};
 const skh=(L,o)=>{const f=s=>o?`<i data-n="${L.indexOf(s)}"></i>`:`<i ${S.stk?"":"data-k=\""+S.st.indexOf(s)+"\""}${ART[s.card.n]?" class=\"ic ic-"+ART[s.card.n]+"\"":""}>${ART[s.card.n]?"":s.card.e}</i>`,a=L.filter(s=>s.cell<0),c=L.filter(s=>s.cell>=0);return(a.length?`<b class="g ac">${a.map(f).join("")}</b>`:"")+(c.length?`<b class="g">${c.map(f).join("")}</b>`:"")};
-const selectAct=async ac=>{const f=ac.f.find(x=>x.w==="a"),T=f.cells(0);if(!T.length)return;const j=f.rnd?0:await pick(0,{cells:T,msg:f.msg+"（別の場所をクリックで取消）",cancel:true});if(j<0){render();return}const k=S.hand[0].indexOf(ac);if(k<0||ac.c>left()){render();return}S.st.push({card:ac,cell:-1,h:k,tg:j});S.hand[0].splice(k,1);S.sel=null;render()};
 async function mulligan(){
   const s=S,H=s.hand[0];s.hand[0]=[];render();
   const face=c=>ibHTML(c,c.p,false);
@@ -125,7 +87,11 @@ const rm=async(ix,gs)=>{ix=ix.filter(i=>S.board[i]);if(!ix.length)return[];
  render();for(const[x,j,f,i]of tr)if(S.board[j]===x&&(!f.can||f.can(x,j,i)))await fire(x,j,f.run?{s:f.s,t:f.t,k:f.k||"up",run:(b,jj)=>f.run(b,jj,i)}:{s:"+1マナ",k:"up",run:()=>{gm(x.o,1)}});
  for(const[b,i,f]of dd)await fire(b,i,{s:f.s,t:f.t,k:f.k||"up",run:()=>f.run(b)});return ix};
 const isAct=c=>!!c&&c.a.includes("アクション");
-const pick=(o,{cells,hand,msg,cancel})=>new Promise(res=>{const L=cells||hand,sync=NET.on&&S.busy;if(o===1||S.bot0){if(sync)return netWait("choice").then(res);return res(cpuPick(o,L,{cells,hand,msg}))}S.pk={cells,hand,res:sync?v=>{netSend({k:"ch",v});res(v)}:res,cancel};$("pp").textContent=msg;$("pp").classList.add("on");render()});
+const pick=(o,{cells,hand,msg,cancel})=>new Promise(res=>{const L=cells||hand,sync=NET.on&&S.busy;if(o===1||S.bot0){if(sync)return netWait("choice").then(res);return res(cpuPick(o,L,{cells,hand,msg}))}
+  /* 選びようがないとき（対象が1つ／手札の候補がすべて同じカード）は、聞かずに決める。オンラインでは選んだ結果として送る */
+  const key=j=>{const c=S.hand[o][j];return[c.n,c.c,c.p,planned(o,c)].join()};
+  if(!cancel&&(L.length===1||(hand&&L.length&&L.every(j=>key(j)===key(L[0]))))){if(sync)netSend({k:"ch",v:L[0]});return res(L[0])}
+  S.pk={cells,hand,res:sync?v=>{netSend({k:"ch",v});res(v)}:res,cancel};$("pp").textContent=msg;$("pp").classList.add("on");render()});
 document.addEventListener("click",e=>{if(!S.pk)return;if(e.target.closest("#tbar,#lgw,#ffw"))return;if(JD){e.stopPropagation();return}const c=e.target.closest("#board [data-i]"),h=e.target.closest("[data-h]");let v=null;
   if(c&&S.pk.cells&&S.pk.cells.includes(+c.dataset.i))v=+c.dataset.i;else if(h&&S.pk.hand&&S.pk.hand.includes(+h.dataset.h))v=+h.dataset.h;
   if(v===null){if(!S.pk.cancel)return;v=-1}e.stopPropagation();const t=c||h;if(v>=0&&t){const q=t.getBoundingClientRect(),p=document.createElement("i");p.className="rp";p.style.left=q.left+q.width/2+"px";p.style.top=q.top+q.height/2+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),800)}const r=S.pk.res;S.pk=null;$("pp").classList.remove("on");render();r(v)},true);
@@ -158,22 +124,22 @@ async function commitRun(){
   if(S.over||S.busy)return;
   S.busy=true;S.mg=[0,0];S.ppl=[];stSay("confirm");render();
   const all=[...S.st.map(s=>({...s,o:0})),...(NET.on?await netPlans():cpu()).map(s=>({...s,o:1}))];
-  S.st=[];S.oPend=all.filter(s=>s.o===1).length;if(NET.on)NET.pr=mul(NET.seed^Math.imul(S.turn+1,0x9E3779B1));all.forEach(s=>{S.mana[s.o]-=s.card.c;S.hide.add(s.cell)});S.ppl=all.filter(s=>s.cell>=0).map(s=>[s.cell,s.o]);
+  S.st=[];S.all=all;if(NET.on)NET.pr=mul(NET.seed^Math.imul(S.turn+1,0x9E3779B1));all.forEach(s=>{S.mana[s.o]-=s.card.c;S.hide.add(s.cell)});S.ppl=all.filter(s=>s.cell>=0).map(s=>[s.cell,s.o]);
   S.stk=[all.filter(s=>s.o===0),[]];render();await battle();const th=all.filter(s=>s.o===1);for(let k=0;k<th.length;k++){S.stk=[S.stk[0],th.slice(0,k+1)];render();const e=document.querySelector('#sk1 [data-n="'+k+'"]');if(e)e.animate(SKIN,{duration:620,easing:"cubic-bezier(.2,.85,.25,1)"});await sleep(380)}await sleep(450);await tutEv("reveal");
-  const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){S.stk=S.stk.map(L=>L.filter(x=>x!==s));if(s.o===1){S.oPend--;render()}await useAct(s)}
+  const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){if(s.off)continue;S.stk=S.stk.map(L=>L.filter(x=>x!==s));leaveHand(s);render();await useAct(s)}
   const cs=[...new Set(all.filter(s=>s.cell>=0).map(s=>s.cell))].sort((a,b)=>a-b);S.pend=new Set(cs);S.q=[];S.pl={};all.forEach(s=>{if(s.cell>=0)(S.pl[s.cell]=S.pl[s.cell]||[]).push(s.o)});
-  for(const cell of cs){S.pend.delete(cell);delete S.pl[cell];const oc=S.board[cell];S.board[cell]=null;const cp=s=>s.b?pw(s.b,cell):s.card.p;
-    const l=[...(oc?[{o:oc.o,card:oc.card,b:oc,ex:1}]:[]),...all.filter(s=>s.cell===cell)];let win=l[0];if(l.length===1)LG("put",l[0].o,`${l[0].card.n} を ${cellN(cell)} に配置`);
-    S.stk=S.stk.map(L=>L.filter(s=>!l.includes(s)));S.oPend-=l.filter(s=>s.o===1&&!s.ex).length;
+  for(const cell of cs){const nw=all.filter(s=>s.cell===cell&&!s.off);if(!nw.length)continue;S.pend.delete(cell);delete S.pl[cell];const oc=S.board[cell];S.board[cell]=null;const cp=s=>s.b?pw(s.b,cell):s.card.p;
+    const l=[...(oc?[{o:oc.o,card:oc.card,b:oc,ex:1}]:[]),...nw];let win=l[0];if(l.length===1)LG("put",l[0].o,`${l[0].card.n} を ${cellN(cell)} に配置`);
+    S.stk=S.stk.map(L=>L.filter(s=>!l.includes(s)));
     if(l.length>1){
       const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
       l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});
       const ta=`${a.card.e}${cp(a)}⚔${b.card.e}${cp(b)}`;S.eff=1;S.fx={cell,k:"clash",c:"clash",txt:ta,cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();showCard(a.card,cp(a),1);await sleep(1100);showCard(b.card,cp(b),1);await sleep(1100);S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち",cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();await sleep(1300);await tutEv("clash",{cell,win:win?win.o:-1})}
     const gone=l.filter(s=>s!==win).map(s=>s.card.e).join("");
-    S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
+    nw.forEach(leaveHand);S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
     S.fx={cell,k:"drop",gone};render();await sleep(win?1500:1350);
     if(win&&!win.ex){if(win.card.m===1)stSay(win.o===1?"mainSelf":"mainFoe");await onPlace(cell)}}
-  S.oPend=0;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();await sleep(300);
+  S.all=null;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();await sleep(300);
   const sm=sums(),w=wins();
   for(let i=0;i<4;i++){S.jq[i]={t:`${sm[i][0]}–${sm[i][1]}`,w:w[i],n:true};render();areaAt(i,w[i]);await sleep(750)}
   const c0=w.filter(x=>x===0).length,c1=w.filter(x=>x===1).length;
@@ -191,7 +157,7 @@ async function endBattle(sm,c0,c1){
   const t=sm.reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
   let r="引き分け";for(const[x,y]of[S.pts,[c0,c1],t]){if(x!==y){r=x>y?"あなたの勝ち":"CPUの勝ち";break}}
   LG("end",-1,"対戦終了："+r.replace("CPU",OPN()));S.over=true;S.res=r;S.busy=false;render();finale(r);if(BM.st)stageEnd(r);else sayEnd(r);await tutEv("end",{r})}
-async function finEnd(){S.q=[];S.pd=0;S.oPend=0;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;S.lose=null;S.jq=[];if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();
+async function finEnd(){S.q=[];S.pd=0;S.all=null;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;S.lose=null;S.jq=[];if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();
   const sm=sums(),w=wins();if(NET.on)netSum(true);await endBattle(sm,w.filter(x=>x===0).length,w.filter(x=>x===1).length)}
 function jig(big){const el=document.querySelector(".dp");if(!big&&el._a&&el._a.playState==="running")return;
   const R=big?["41% 59% 45% 55%/57% 41% 59% 43%","58% 42% 56% 44%/43% 58% 42% 57%","47% 53% 42% 58%/55% 45% 55% 45%"]:["46% 54% 48% 52%/52% 46% 54% 48%","54% 46% 53% 47%/47% 54% 46% 53%","49% 51% 47% 53%/52% 48% 52% 48%"],k=big?1.06:1.035,q=(k-1)/3;
@@ -255,8 +221,8 @@ function vanish(c){if(RM)return;const h=$("hand").getBoundingClientRect(),x=Math
 const SKIN=[{opacity:0,transform:"translateY(-34px) scale(.7) rotate(-8deg)",filter:"brightness(1.8)"},{opacity:1,transform:"translateY(4px) scale(1.08)",offset:.7},{opacity:1,transform:"none",filter:"none"}];
 const battle=()=>{const b=$("bt");b.classList.remove("on");void b.offsetWidth;b.classList.add("on");return sleep(1500)};
 function banner(t){const b=$("tb");b.textContent="Turn "+t;b.classList.remove("on");void b.offsetWidth;b.classList.add("on")}
-$("go").onclick=commit;$("cc").onclick=()=>{if(S.busy||S.over||!S.st.length)return;[...S.st].sort((a,b)=>a.h-b.h).forEach(s=>S.hand[0].splice(Math.min(s.h,S.hand[0].length),0,s.card));S.st=[];S.sel=null;render()};
-$("sk0").onclick=e=>{const t=e.target.closest("[data-k]");if(!t||S.busy||S.over||S.pk)return;const k=+t.dataset.k,s=S.st[k];if(!s)return;S.hand[0].splice(Math.min(s.h,S.hand[0].length),0,s.card);S.st.splice(k,1);S.sel=null;render()};
+$("go").onclick=commit;$("cc").onclick=()=>{if(S.busy||S.over||!S.st.length)return;S.st=[];S.sel=null;render()};
+$("sk0").onclick=e=>{const t=e.target.closest("[data-k]");if(!t||S.busy||S.over||S.pk)return;const k=+t.dataset.k,s=S.st[k];if(!s)return;S.st.splice(k,1);S.sel=null;render()};
 const info=$("info"),INFO=info,finfo=$("finfo"),IC={f:"#f4a6c0",t:"#8ccf9c"};
 const PF='<svg class="pf" width="242" height="334" viewBox="0 0 242 334"><defs><linearGradient id="pfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#fff6c0"/><stop offset="1" stop-color="#f2b020"/></linearGradient></defs><rect x="1.5" y="1.5" width="239" height="331" rx="20" pathLength="1"/></svg>';
 /* 詳細（左：自分側 / 右：相手側）は画面端でなく、盤面のすぐ隣に出す */
@@ -304,9 +270,9 @@ function render(){rcs();hcSync();
   const dis=S.over||S.busy||!!S.pk;
   const hn=S.hand[0].length,stp=hn>1?Math.min([0,0,142,126,116,108,102,96][hn]||96,780/(hn-1)):0;
   const full=!S.board.some((x,j)=>!x&&!S.st.some(s=>s.cell===j));
-  const D=c=>c.c>left()||dis||(isAct(c)?!actT(0,c).length:full),prevD=new Set(DIS);DIS.clear();S.hand[0].forEach(c=>{if(D(c))DIS.add(c)});
-  $("hand").innerHTML=S.hand[0].map((c,i)=>{const m=i-(hn-1)/2,hx=m*stp,hy=m*m*2.4,hr=m*4,pv=HPOS.get(c),mv=pv&&!(c.nw&&Date.now()-c.nw<1800)&&(Math.abs(pv.x-hx)>.5||Math.abs(pv.y-hy)>.5||Math.abs(pv.r-hr)>.3);HPOS.set(c,{x:hx,y:hy,r:hr});return`<button class="card${ART[c.n]?" ill ac-"+ART[c.n]:""}${mv?" mv":""}${S.sel===i?" on":""}${S.pk&&S.pk.hand&&S.pk.hand.includes(i)?" pk":""}${c.nw&&Date.now()-c.nw<1800?" nw":""}" data-h="${i}" style="${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${(m*stp).toFixed(1)}px;--y:${(m*m*2.4).toFixed(1)}px;--r:${(m*4).toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(c.nw?(Date.now()-c.nw)/1000:0)).toFixed(2)}s;--ac:${c.d==="f"?"#f4a6c0":"#8ccf9c"}" ${DIS.has(c)?(prevD.has(c)?"data-dis":"data-dis data-fd"):""}><b>${c.c}</b><i class="em">${c.e}</i><em>${c.n}</em><span class="tx"><span>${c.t}</span></span><small>${c.p==null?"✦":c.p}</small></button>`}).join("");
-  {const OBK=typeof oppBk==="function"?oppBk():"std",n=S.turn>0?S.hand[1].length+(S.oPend||0):0,pc=S.ohc||0,T=S.ohT||(S.ohT=[]),P=S.ohP||(S.ohP=[]),stp=n>1?Math.min(104,640/(n-1)):0,now=Date.now();
+  const D=c=>!planned(0,c)&&(c.c>left()||dis||(isAct(c)?!actT(0,c).length:full)),prevD=new Set(DIS);DIS.clear();S.hand[0].forEach(c=>{if(D(c))DIS.add(c)});
+  $("hand").innerHTML=S.hand[0].map((c,i)=>{const m=i-(hn-1)/2,hx=m*stp,hy=m*m*2.4,hr=m*4,pv=HPOS.get(c),mv=pv&&!(c.nw&&Date.now()-c.nw<1800)&&(Math.abs(pv.x-hx)>.5||Math.abs(pv.y-hy)>.5||Math.abs(pv.r-hr)>.3);HPOS.set(c,{x:hx,y:hy,r:hr});return`<button class="card${ART[c.n]?" ill ac-"+ART[c.n]:""}${mv?" mv":""}${S.sel===i?" on":""}${S.pk&&S.pk.hand&&S.pk.hand.includes(i)?" pk":""}${c.nw&&Date.now()-c.nw<1800?" nw":""}" data-h="${i}" style="${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${(m*stp).toFixed(1)}px;--y:${(m*m*2.4).toFixed(1)}px;--r:${(m*4).toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(c.nw?(Date.now()-c.nw)/1000:0)).toFixed(2)}s;--ac:${c.d==="f"?"#f4a6c0":"#8ccf9c"}" ${DIS.has(c)?(prevD.has(c)?"data-dis":"data-dis data-fd"):""}${planned(0,c)?" data-plan":""}>${planned(0,c)?`<u class="pln">${isAct(c)?"使用":"配置"}予定</u>`:""}<b>${c.c}</b><i class="em">${c.e}</i><em>${c.n}</em><span class="tx"><span>${c.t}</span></span><small>${c.p==null?"✦":c.p}</small></button>`}).join("");
+  {const OBK=typeof oppBk==="function"?oppBk():"std",n=S.turn>0?S.hand[1].length:0,pc=S.ohc||0,T=S.ohT||(S.ohT=[]),P=S.ohP||(S.ohP=[]),stp=n>1?Math.min(104,640/(n-1)):0,now=Date.now();
     for(let i=pc;i<n;i++)T[i]=now;T.length=n;S.ohc=n;
     $("oh").innerHTML=Array.from({length:n},(_,i)=>{const m=i-(n-1)/2,x=m*stp,y=-m*m*4.8,r=-m*4,pv=P[i],nf=T[i]&&now-T[i]<1800,mv=pv&&!nf&&(Math.abs(pv.x-x)>.5||Math.abs(pv.y-y)>.5||Math.abs(pv.r-r)>.3);P[i]={x,y,r};
       return bkHTML(OBK,"oc flip"+(nf?" nw":"")+(mv?" mv":""),`${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--r:${r.toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(nf?(now-T[i])/1000:0)).toFixed(2)}s`)}).join("");P.length=n}
@@ -321,8 +287,7 @@ $("board").onclick=e=>{
   const b=e.target.closest("[data-i]");if(!b||S.over||S.busy)return;
   const i=+b.dataset.i;if(S.board[i])return;
   const k=S.st.findIndex(s=>s.cell===i);
-  if(k>=0){S.hand[0].push(S.st[k].card);S.st.splice(k,1)}
-  else if(0){}
+  if(k>=0)S.st.splice(k,1);
   render();
 };
 function gauge(o,pop){const N=S.win,R=46,r=R*Math.cos(Math.PI/5),V=k=>{const a=(-90+72*k)*Math.PI/180;return[R*Math.cos(a),R*Math.sin(a)]};
@@ -349,7 +314,7 @@ $("hand").onclick=e=>{
   const h=+b.dataset.h;S.sel=S.sel===h?null:h;render();
 };
 $("hand").onpointerdown=e=>{
-  const b=e.target.closest("[data-h]");if(!b||b.hasAttribute("data-dis")||S.busy||S.over)return;
+  const b=e.target.closest("[data-h]");if(!b||b.hasAttribute("data-dis")||b.hasAttribute("data-plan")||S.busy||S.over)return;
   DR={h:+b.dataset.h,b,x:e.clientX,y:e.clientY,on:false,g:null,cell:null};if(!PIN){const c=S.hand[0][DR.h];showCard(c,c.p)}$("board").style.setProperty("--pv",'"'+S.hand[0][DR.h].e+'"');$("board").style.setProperty("--pi",ART[S.hand[0][DR.h].n]?"var(--i-"+ART[S.hand[0][DR.h].n]+")":"none");
 };
 addEventListener("pointermove",e=>{
@@ -370,9 +335,9 @@ addEventListener("pointerup",ev=>{
   JD=true;setTimeout(()=>JD=false,0);
   d.g.remove();if(!PIN)info.classList.remove("on");
   const fr=$("field").getBoundingClientRect(),ac=S.hand[0][d.h];
-  if(ac&&isAct(ac)){if(ev.clientY>=fr.top&&ev.clientY<=fr.bottom&&ev.clientX>=fr.left&&ev.clientX<=fr.right&&ac.c<=left()){const T=actT(0,ac),el=document.elementFromPoint(ev.clientX,ev.clientY),cc=el&&el.closest?el.closest("#board [data-i]"):null,j=cc?+cc.dataset.i:-1;S.st.push({card:ac,cell:-1,h:d.h});S.hand[0].splice(d.h,1);S.sel=null}}
+  if(ac&&isAct(ac)){if(ev.clientY>=fr.top&&ev.clientY<=fr.bottom&&ev.clientX>=fr.left&&ev.clientX<=fr.right&&ac.c<=left()){S.st.push({card:ac,cell:-1});S.sel=null}}
   else if(d.cell){const i=+d.cell.dataset.i,card=S.hand[0][d.h];
-    if(card&&card.c<=left()){S.st.push({card,cell:i,h:d.h});S.hand[0].splice(d.h,1);S.sel=null;S.land=i}}
+    if(card&&card.c<=left()){S.st.push({card,cell:i});S.sel=null;S.land=i}}
   render();
 });
 addEventListener("pointercancel",()=>{if(DR&&DR.on)DR.g.remove();DR=null;render()});

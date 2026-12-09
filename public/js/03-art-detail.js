@@ -69,7 +69,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".md button[data-
 const introOn=host=>{const ib=host.querySelector(".ib.ill");if(ib)INTRO.set(ib,performance.now())};
 const tiltKick=()=>{if(!tiltRaf)tiltRaf=requestAnimationFrame(tiltTick)};
 function tiltTick(){tiltRaf=0;const g0=document.getElementById("gres");if(g0&&g0.classList.contains("on"))return;let busy=0;const cl=v=>Math.max(-1,Math.min(1,v));
-  document.querySelectorAll(".ib.ill").forEach(ib=>{const h=ib.closest("#info,#finfo,#dkdt,#hmdt,#bdt,#mg,#cust");if(!h||(h.id!=="mg"&&!h.classList.contains("on"))||!ib.offsetParent)return;
+  document.querySelectorAll(".ib.ill").forEach(ib=>{const h=ib.closest("#info,#finfo,#dkdt,#hmdt,#bdt,#mg,#cust,#lgd,#pvw");if(!h||(h.id!=="mg"&&!h.classList.contains("on"))||!ib.offsetParent)return;
     let s=TL.get(ib);if(!s)TL.set(ib,s={x:0,y:0});let tx=0,ty=0;
     if(PX&&h.id!=="mg"){const o=ib.offsetParent.getBoundingClientRect(),w=ib.offsetWidth,hh=ib.offsetHeight,cx=o.left+ib.offsetLeft+w/2,cy=o.top+ib.offsetTop+hh/2,M=28,
       d=Math.hypot(Math.max(Math.abs(PX[0]-cx)-w/2,0),Math.max(Math.abs(PX[1]-cy)-hh/2,0)),f=d>=M?0:1-d/M;

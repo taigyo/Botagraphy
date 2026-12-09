@@ -14,12 +14,14 @@ function netSend(d){netOut({t:"relay",s:++NET.os,d})}
 function netPush(k,v){const w=NET.w[k];if(w&&w.length)w.shift()(v);else(NET.q[k]=NET.q[k]||[]).push(v)}
 function netWait(k){if(NET.dead)return new Promise(()=>{});const q=NET.q[k];if(q&&q.length)return Promise.resolve(q.shift());if(++NET.nw===1){NET.nwt=Date.now();NET.wk=k}return new Promise(r=>{(NET.w[k]=NET.w[k]||[]).push(v=>{NET.nw--;r(v)})})}
 async function netPlans(){
-  const turn=S.turn,items=S.st.map(s=>({n:s.card.n,c:s.card.c,p:s.card.p,cell:s.cell,tg:s.tg===undefined?null:s.tg,fx:eqOf(s.card.n).slice(0,10),fr:frOf(s.card.n)}));
+  const turn=S.turn,items=S.st.map(s=>({h:S.hand[0].indexOf(s.card),n:s.card.n,c:s.card.c,p:s.card.p,cell:s.cell,tg:s.tg===undefined?null:s.tg,fx:eqOf(s.card.n).slice(0,10),fr:frOf(s.card.n)}));
   netOut({t:"plan",turn,items});
-  const p=await netWait("plans:"+turn),th=p[1-NET.you]||[],out=[];
+  const p=await netWait("plans:"+turn),th=p[1-NET.you]||[],out=[],H=S.hand[1],at=[];
   for(const it of th){const base=CARDS.find(c=>c.n===it.n);if(!base)continue;
-    const H=S.hand[1];let k=H.findIndex(x=>!x.hid&&x.n===it.n);if(k<0)k=H.findIndex(x=>x.hid);if(k>=0)H.splice(k,1);
-    const r={card:{...base,c:it.c,p:base.p!=null&&Number.isFinite(it.p)?Math.max(0,Math.min(40,it.p)):base.p,fx:Array.isArray(it.fx)?it.fx:[],fr:typeof it.fr==="string"&&FRD[it.fr]?it.fr:null},cell:it.cell};if(it.tg!=null)r.tg=it.tg;out.push(r)}
+    let k=H.findIndex(x=>!x.hid&&x.n===it.n);if(k<0)k=H.findIndex(x=>x.hid);if(k>=0)H.splice(k,1);
+    const r={card:{...base,c:it.c,p:base.p!=null&&Number.isFinite(it.p)?Math.max(0,Math.min(40,it.p)):base.p,fx:Array.isArray(it.fx)?it.fx:[],fr:typeof it.fr==="string"&&FRD[it.fr]?it.fr:null},cell:it.cell};if(it.tg!=null)r.tg=it.tg;out.push(r);at.push([Number.isInteger(it.h)?it.h:99,r.card])}
+  /* 予定のカードは出るまで手札にある。相手の手札の同じ位置に置く（手札を選ぶ効果の番号が合うように） */
+  at.sort((a,b)=>a[0]-b[0]).forEach(([h,c])=>H.splice(Math.min(h,H.length),0,c));
   return out;
 }
 function netSum(over){

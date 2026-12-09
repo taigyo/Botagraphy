@@ -147,12 +147,12 @@ function aiPlan(o,lv,opt){
     plan=best?best.items:[];
     if(P.use)plan=plan.filter(p=>p.cell>=0||actT(o,p.card).includes(p.tg));   // アクションは対象があるときだけ
   }finally{undo(0)}
-  plan.forEach(p=>S.hand[o].splice(S.hand[o].indexOf(p.card),1));
   return plan.map(({card,cell,tg})=>tg===undefined?{card,cell}:{card,cell,tg});
 }
 
 /* 効果の「選択」（対象を選ぶ）。メッセージの語から意図を読む：+n＝味方を強く／-n・撤去＝相手を弱く／手札＝いちばん要らないカード */
 function cpuPick(o,L,{cells,hand,msg}={}){
+  if(hand&&/戻す/.test(msg||"")){const free=L.filter(k=>!planned(o,S.hand[o][k]));if(free.length)L=free}   // 予定のカードは戻さない
   const lv=S.lv?S.lv[o]:.5;if(Math.random()<.5*Math.pow(1-lv,2)||L.length<2)return L[rnd(L.length)];
   if(hand){const H=S.hand[o];return L.slice().sort((a,b)=>((H[a].p||0)-H[a].c*.6)-((H[b].p||0)-H[b].c*.6))[0]}
   const m=msg||"",bad=/-\d|撤去/.test(m),good=/\+\d/.test(m),s=sums(),d=j=>{const a=ar(j);return o?s[a][1]-s[a][0]:s[a][0]-s[a][1]};

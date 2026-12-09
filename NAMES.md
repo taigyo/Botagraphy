@@ -51,7 +51,7 @@ FRD BKD FR_EX FRI_K FRI BKO friSave friTotal frClock frHTML bkCls bkHTML frOf de
 LBL TM mk CARDS mkDeck pw EF adj fl SEL B D TODO TX adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck SPAWN_HINT grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire FIN addPt hcSync pwSt AN
 
 ### 02-battle.js
-$ rnd sleep dr ar S tutEv OWN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins commitOld PIN actT skh selectAct mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info PF placeInfo showCard setMana setOMana HPOS render gauge arrow DR openBd
+$ rnd sleep dr ar S tutEv OWN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned leaveHand planCancel PIN actT skh mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info PF placeInfo showCard setMana setOMana HPOS render gauge arrow DR openBd
 
 ### 03-art-detail.js
 ART ARTV stkV BGI drawBG MODE stk mdBtns ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick tiltTick
@@ -66,13 +66,13 @@ NMK HOLT_TT PROF_K CHR CHO_K PROF profSave avStyle profShow setName COIN_K coinS
 NET mul prnd absO OPN PH hashStr netOut netFlush netSend netPush netWait netPlans netSum netCheck netRecv netState netStartGame initOnline netForfeitWin netLeave netReconnect NE endShow netEndUpdate netBack netToLobby nbTxt netBanner NB
 
 ### 07-growth-data.js
-GK FX_CAT FXG FX_UNI FXCFG FX_OLD fxEid FX_COLORFUL FX_PCOL fxEnt fxUni FX_BAN FX_UQ fxGen FX_W fxPick fxEquip fxNorm GR gsave gst INV_K invSave toast SHOP_K dayKey hash32 rng32 SHOP_ORDER shopLineup SHOP shopSave shopSync SH SHT_N shopOwned shopInfo shopPv shopCard shopRender shopTimer shopOpen SHC shcPv shopConfirm shopGet fxR fxLite fxHTML fxName eqOf
+GK FX_CAT FX_MAX FXG FX_UNI FXCFG FX_OLD fxEid FX_COLORFUL FX_PCOL fxEnt fxUni FX_BAN FX_UQ fxGen FX_W fxPick fxEquip fxNorm GR gsave gst INV_K invSave toast SHOP_K dayKey hash32 rng32 SHOP_ORDER shopLineup SHOP shopSave shopSync SH SHT_N shopOwned shopInfo shopPv shopCard shopRender shopTimer shopOpen SHC shcPv shopConfirm shopGet fxR fxLite fxHTML fxName eqOf
 
 ### 08-fx-engine.js
 FXSPR LIO FXE ST io rnd PAL DP pal LF SPR COUNTED SPI spImg spDraw raf fcss mkStage reg SMP sampleFor emitPt spawn sizeOf light wrapXY step draw tick fxSet frSet frScan fxScan
 
 ### 09-growth-ui.js
-FXSEL GCUR CTAB GRES growCard gup gClose custCats leftHTML frTh genHTML frListHTML listHTML eqHTML custRender custList custOpen
+FXSEL GCUR CTAB GRES growCard gup gClose custCats leftHTML frTh genHTML frListHTML listHTML eqHTML custRender custList lookOf gPreview PVW pvwOpen pvwClose custOpen
 
 ### 10-cpu.js
 CPULV cpuClamp cpuLvName cpuP cpu AI_V AI_S aiOwn aiTop CPU_FX aiGather aiEff aiT1 aiTrig AI_BAD AI_USE aiUse aiPlace aiDep aiPotCells aiPot aiSynD AI_SYN aiAct aiSample aiGauss aiScore aiPlan cpuPick

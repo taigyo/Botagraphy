@@ -56,7 +56,7 @@ function lgLive(){if(LGW.classList.contains("on"))lgRender(true)}
 function lgOpen(){LGW.innerHTML='<div class="lgp"><div class="lgh"><h3>ログ</h3><button class="lgx0" title="閉じる">✕</button></div><div class="lgb"></div></div>';LGW.append(LGD);lgRender();LGW.classList.add("on")}
 const lgClose=()=>{lgdHide();LGW.classList.remove("on")};
 LGW.onmouseover=e=>{const u=e.target.closest&&e.target.closest(".lgc"),c=u&&byN(u.dataset.n);if(!c){lgdHide();return}
-  if(LGD._n!==c.n||!LGD.classList.contains("on")){LGD.style.setProperty("--ac",IC[c.d]);LGD.innerHTML=ibHTML(c,c.p,false);LGD._n=c.n;fitPF(LGD)}LGD.classList.add("on")};
+  if(LGD._n!==c.n||!LGD.classList.contains("on")){LGD.style.setProperty("--ac",IC[c.d]);LGD.innerHTML=ibHTML(c,c.p,false);LGD._n=c.n;fitPF(LGD)}LGD.classList.add("on");tiltKick()};
 LGW.onmouseleave=lgdHide;
 LGW.onclick=e=>{const u=e.target.closest(".lgc"),c=u&&byN(u.dataset.n);if(c){lgdHide();openBd(c,c.p);return}if(e.target===LGW||e.target.closest(".lgx0"))lgClose()};
 $("lgb").onclick=lgOpen;
