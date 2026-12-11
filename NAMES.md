@@ -8,7 +8,7 @@
 - 過去の衝突：`OWN`（02のログ用関数と所持管理で衝突 → 所持は `HAVE` に）、`say`（14のセリフ用が13のチュートリアル説明用を上書き → セリフ側を `stSay` に改名）。
 
 ## 衝突チェック結果
-- 対象：v0.28 の全15ファイル（tools/map.py で再生成）。
+- 対象：v0.35 の全16ファイル（00〜15。15 は手で追記、他は v0.28 時点の一覧＋v0.35 で足した名前なし）。
 - **ファイル間での重複宣言：なし**（2026-12-07 確認）。
 
 ## 使ってはいけない・注意の名前
@@ -37,6 +37,7 @@
 | `BG` | 09 | ボタコインの所持・増減 |
 | `HAVE` / `owned` / `ownAdd` | 04 | 所持カードの判定と追加 |
 | `CHO` / `chHas` / `choAdd` | 05 | 所持キャラの判定と追加 |
+| `entHas` / `entrance` | 15 | `commitRun`（02）がメインカードの配置の直前に呼ぶ（`typeof entHas` で確認してから） |
 | `addHand` / `addDeck` / `prolif` / `gb` / `bonusAt` / `RN` | 01 | 効果エンジンの部品（手札・デッキ操作、増殖、パワー加算、共有乱数） |
 | `onlRandomDirect` / `lobbyView` / `connectRoom` | 05・06 | オンラインの入口とロビー |
 
@@ -89,3 +90,6 @@ TUTC TUT_K TUT tutNew tw tutKeep tsleep until q1 rectOf hit tutBuild chFace setT
 ### 14-lines.js
 LINES LINES_T TIER_TONE LINE_CFG LINE_END sayShow sayPlace sayCh sayEnd stSay
 
+### 15-entrance.js
+ENTR entHas entrance
+（`T` `cl` `sg` `eo3` `rr` などの部品は `entrance` を作るクロージャの中にあるのでグローバルではない）

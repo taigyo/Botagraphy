@@ -12,7 +12,7 @@
 ```
 public/index.html   画面の骨組み。jsは番号順に読み込む
 public/style.css    見た目。新しいCSSは「末尾」に足す（途中に入れると古い指定が勝つ）
-public/js/00〜14    ゲーム本体（下の地図）
+public/js/00〜15    ゲーム本体（下の地図）
 public/img/         カード絵・アイコン（名前は 用途-ハッシュ.拡張子）
 src/worker.js       オンライン用サーバー（Worker + Durable Objects）
 tools/gencustom.py  カード枠・裏面のCSS（SVGマスク）を生成して style.css の @@CUSTOM ブロックに書く
@@ -40,6 +40,7 @@ jsは普通の `<script>` を番号順に読むだけで、全ファイルでグ
 - 12-battle-ui … バトル画面の表示まわり（相手／自分の名前・アイコン・二つ名、キャラ表示 chHTML、ログ画面、降参）
 - 13-tutorial … チュートリアル（クリック誘導）。下の「チュートリアル」参照
 - 14-lines … ステージ相手のセリフ（`stSay`）。下の「セリフ」参照
+- 15-entrance … メインカードの登場演出（`ENTR`／`entHas`／`entrance`）。下の「メインカードの登場演出」参照
 CSSは `grep -n` で探す：`#home` ホーム／`#dkb` デッキ／`.rd` 詳細／`#cust` `.rg-` 成長／`#bset` バトル設定／`.fxo` `.fxl` エフェクト。
 
 ## 作業ルール
@@ -205,6 +206,14 @@ CSSは `grep -n` で探す：`#home` ホーム／`#dkb` デッキ／`.rd` 詳細
 - **ステージ（キャラ）を足す手順**：①`STAGES` に1件（`who.title`＝二つ名）②`tools/gencustom.py` に枠・裏面を足して実行（飾り/模様/紋章 `EM` も必要なら足す）③`00-custom.js` の `FRD`/`BKD`/`FR_EX`/`BK_EX`/`bkCls`/`RAR` ④`14-lines.js` に `LINES`/`LINES_T`/`LINE_CFG`、style.css に `.sbub.ch-キー`。
 - **初期デッキ（プレイヤーの既定）**：メイン ひまわり＋バナナ・ポピー・桜・レモン・ツゲ・たんぽぽ・ブドウ・フジ・モクセイ・スイートピー・クレマチス・イチョウ（04-home-deck.js の `DEF_MAIN`/`DEF_K`。名前は「初期デッキ」）。所持の既定 `OWN_DEF` はこの13枚と従来の花デッキ（`d:"f"`）の和集合。CPUの標準デッキ（preset）は従来どおり `d:"f"` の花デッキ。
 - 試練ルールに `pts:[自分,CPU]`（開始時のポイント）を追加（02-battle.js の S 作成時に反映）。
+
+## メインカードの登場演出（15-entrance.js・v0.35）
+- メインカード(`card.m===1`)が盤面に置かれる直前に、そのマスの上で約4秒の演出を流す。**いまは「ひまわり」だけ**（`ENTR` に登録したカードだけ演出する）。他のメインは `ENTR` に色（光・茎・葉・花びら・中心・タネ・ドーム）を1件足せば同じ流れが使える。形（茎・頭・葉）は現状ひまわり専用なので、別の植物は `head()` と葉の配置 `LEAVES` を足す。
+- 流れ（秒）：0〜1.05 太陽の光の筋が収束してマスに当たる（地面に光だまり）→ 0.75〜1.9 茎が伸びて葉が開く → 1.45〜2.95 蕾が咲く＋1.75〜2.95 ドーム（光の泡）が膨らむ（2.72からヒビ）→ **3.0 破裂**（閃光・衝撃の輪・ガラス片・光のしずく、葉・花びら・タネが舞い、タネは地面で跳ねる）→ **3.9 配置**（従来の `drop` 演出）。粒子は配置のあとも5.2秒までに消える。時間割は `T`。
+- 呼び出し：02 `commitRun` の配置ループ、`nw.forEach(leaveHand)` の直前。`win&&!win.ex&&win.card.m===1&&entHas(名前)` のときだけ `S.fx=null;S.eff=1;render()` してから `await entrance(cell,card)`（既に盤面にいたカードが勝った場合は出さない。衝突に勝ったメインには、衝突の演出のあとで出る）。
+- 実装：1枚の `<canvas>`（マスの周りだけ、位置 fixed・z-index 58＝詳細 `#info` 60 より奥）に描く。実測はマスの `getBoundingClientRect`、演出の大きさはマス幅の1.45倍。`devicePixelRatio` は最大2。終われば canvas は消える。見た目だけで、状態・乱数(`RN`)には触れない＝オンラインでも両端末で同じ待ち時間（固定）。
+- 待ち：`sleep(T.place*1000)`。降参などで `S.halt` が立つと sleep が止まり、canvas も次のフレームで消える。`prefers-reduced-motion` のときは演出なし（`entHas` が false）。待ち時間を消す高速テスト（`tools/cputest.py`）では、実時間が経っていないことを見て演出を片づける。
+- テスト：`window.mulligan=async()=>{}; soloStart()` のあと `S.turn>0&&!S.busy` を待ち（VS画面で約3秒かかる）、`const c={...byCard("ひまわり")};S.hand[0].push(c);S.mana[0]=12;S.st=[{cell:14,card:c,h:S.hand[0].length-1}];commit()`。衝突に勝つ場合は先に `S.board[14]={o:1,card:{...byCard("ポピー")}}`。canvas は `canvas[style*=fixed]`。
 
 ## 新エフェクト（仕様第6版・v0.34）
 - 追加先：`FXG`（07）／詳細のCanvas＝08（粒子は `step()` の case、天気・動き・質感は `envFx()`、ライトは `light()`、色加工は `fcss()`）／簡易版＝07 `fxLite` と style.css 末尾の `.lp-*`／レア度＝00 `RAR`／成長画面のタブ＝09 `FXTABS`。

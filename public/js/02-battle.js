@@ -136,6 +136,7 @@ async function commitRun(){
       l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});
       const ta=`${a.card.e}${cp(a)}⚔${b.card.e}${cp(b)}`;S.eff=1;S.fx={cell,k:"clash",c:"clash",txt:ta,cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();showCard(a.card,cp(a),1);await sleep(1100);showCard(b.card,cp(b),1);await sleep(1100);S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち",cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();await sleep(1300);await tutEv("clash",{cell,win:win?win.o:-1})}
     const gone=l.filter(s=>s!==win).map(s=>s.card.e).join("");
+    if(win&&!win.ex&&win.card.m===1&&typeof entHas==="function"&&entHas(win.card.n)){S.fx=null;S.eff=1;render();await entrance(cell,win.card)}/* メインカードの登場演出（15-entrance.js）。置く直前に約4秒 */
     nw.forEach(leaveHand);S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
     S.fx={cell,k:"drop",gone};render();await sleep(win?1500:1350);
     if(win&&!win.ex){if(win.card.m===1)stSay(win.o===1?"mainSelf":"mainFoe");await onPlace(cell)}}
