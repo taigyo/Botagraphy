@@ -1,9 +1,10 @@
 /* 15-entrance.js — メインカードの登場演出（v0.35）
    盤面にメインカードが置かれるとき、配置の直前に約4秒の演出を流す。
    光が収束 → 茎が伸びる → 蕾が咲く／ドームが膨らむ → 破裂（葉・花びら・タネが舞う）→ 配置。
-   ENTR に登録したカードだけが演出する（いまは「ひまわり」）。他のメインは ENTR に色を足すだけで同じ流れが使える。
+   ENTR に登録したカードだけが演出する。kind ごとに実装が分かれる：sunflower＝このファイル、peony/kudzu/apple＝16-entrance-flora.js、cedar＝17-entrance-cedar.js。
    呼び出しは 02-battle.js の commitRun（配置の直前）。見た目だけで、ゲームの状態や乱数(RN)には触れない。
-   名前：グローバルは ENTR / entHas / entrance の3つだけ（残りは下のクロージャの中）。 */
+   名前：グローバルは ENTR / entHas / entrance / ENT の4つだけ（残りはクロージャの中）。
+   ENT＝共通部品（イージング・マス位置 ENT.info・全画面/局所キャンバスの実行枠 ENT.run・kinds 登録簿）。 */
 const ENTR={
   "ひまわり":{
     glow:[255,212,94],                          // 光の色（RGB）
@@ -12,11 +13,40 @@ const ENTR={
     petal:["#fff59a","#ffc61f","#f29a00"],     // 花びら：中心寄り／中間／先
     core:["#a8743a","#3d2512"],                 // 花の中心
     seed:["#2a2420","#efe8da"],                 // タネ：地／縞
-    dome:[255,240,170]                          // ドーム（光の泡）の色（RGB）
-  }
+    dome:[255,240,170],                         // ドーム（光の泡）の色（RGB）
+    kind:"sunflower"
+  },
+  "牡丹":{kind:"peony",petal:["#a30f2b","#e23a5e","#ffb7c8","#ffffff"],leaf:["#cdeeb0","#5fae4c","#2c7a3a"],glow:[255,170,190]},
+  "クズ":{kind:"kudzu"},
+  "リンゴ":{kind:"apple"},
+  "スギ":{kind:"cedar"}
 };
 const entHas=n=>!RM&&!!ENTR[n];
-const entrance=(()=>{
+const ENT=(()=>{
+  const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+  const E={kinds:{},TAU:Math.PI*2,cl,sg:(t,a,b)=>cl((t-a)/(b-a)),lerp:(a,b,t)=>a+(b-a)*t,
+    eo3:t=>1-Math.pow(1-t,3),eio:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,eob:t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)},
+    rr:(a,b)=>a+Math.random()*(b-a),pk:L=>L[Math.floor(Math.random()*L.length)],rgba:(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`};
+  /* マスの画面位置。u0＝マス幅、(cx,gy)＝地面の中心 */
+  E.info=cell=>{const el=document.querySelector(`#board [data-i="${cell}"]`);if(!el)return null;const q=el.getBoundingClientRect();return{q,u0:q.width,cx:q.left+q.width/2,gy:q.top+q.height/2+.1*q.width}};
+  /* 実行枠：キャンバスを作り、init→draw を回し、配置まで待つ。
+     sp={place,end,full,dpr,u,reg:[左右,上,下](u単位),init(env),draw(c,t,dt,env,state)} */
+  E.run=(cell,card,o,th,sp)=>{
+    const g=E.info(cell),s0=S,t0=performance.now();if(!g)return sleep(sp.place*1000);
+    const vw=innerWidth,vh=innerHeight,u=g.u0*(sp.u||1.45);let L0=0,T0=0,W=vw,H=vh,dpr=Math.min(window.devicePixelRatio||1,sp.dpr||1);
+    if(!sp.full){const r=sp.reg;W=r[0]*2*u;H=(r[1]+r[2])*u;L0=g.cx-W/2;T0=g.gy-r[1]*u}
+    const cv=document.createElement("canvas");cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(H*dpr);
+    cv.style.cssText=`position:fixed;left:${L0}px;top:${T0}px;width:${W}px;height:${H}px;pointer-events:none;z-index:58`;
+    document.body.appendChild(cv);const c=cv.getContext("2d");
+    const env={...g,u,vw,vh,W,H,L0,T0,o,cell,card,th,dpr};const st=sp.init(env);let last=t0,dead=false,raf=0;
+    const end=()=>{dead=true;cancelAnimationFrame(raf);cv.remove();if(sp.done)sp.done(env,st)};
+    const frame=now=>{if(dead)return;if(S!==s0||S.halt){end();return}
+      const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);last=now;if(t>sp.end){end();return}
+      c.setTransform(dpr,0,0,dpr,-L0*dpr,-T0*dpr);c.clearRect(L0,T0,W,H);sp.draw(c,t,dt,env,st);raf=requestAnimationFrame(frame)};
+    raf=requestAnimationFrame(frame);
+    return sleep(sp.place*1000).then(()=>{if(performance.now()-t0<sp.place*500)end()})};
+  return E})();
+ENT.kinds.sunflower=(()=>{
   /* 時間割（秒）。place＝この時間で演出を待ち終えて配置へ進む。end＝粒子が消えきる時間 */
   const T={beam:1.05,stem0:.75,stem1:1.9,dome0:1.75,dome1:2.95,crack:2.72,burst:3.0,place:3.9,end:5.2};
   const TAU=Math.PI*2,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sg=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -31,6 +61,7 @@ const entrance=(()=>{
     c.strokeStyle="rgba(255,255,255,.5)";c.lineWidth=Math.max(.6,L*.025);c.lineCap="round";c.beginPath();c.moveTo(L*.04,0);c.quadraticCurveTo(L*.5,-wd*.1,L*.92,0);c.stroke()}
   function star(c,x,y,r,rot,a,col){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.moveTo(0,-r);c.quadraticCurveTo(r*.14,-r*.14,r,0);c.quadraticCurveTo(r*.14,r*.14,0,r);c.quadraticCurveTo(-r*.14,r*.14,-r,0);c.quadraticCurveTo(-r*.14,-r*.14,0,-r);c.fill();c.restore()}
 
+  ENT.leaf=leafDraw;ENT.star=star;
   /* ひまわりの頭（蕾→開花）。bloom 0〜1 */
   function head(c,x,y,r,bloom,bud,rot,th,t){
     if(bud<=0)return;
@@ -155,3 +186,5 @@ const entrance=(()=>{
     return sleep(T.place*1000).then(()=>{if(performance.now()-t0<T.place*500)end()})
   }
 })();
+/* 呼び出し口。登録のないカード・視差軽減(RM)のときは何もせず即解決 */
+const entrance=(cell,card,o)=>{const th=ENTR[card.n],k=th&&ENT.kinds[th.kind];return k&&!RM?k(cell,card,o,th):Promise.resolve()};

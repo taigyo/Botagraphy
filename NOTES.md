@@ -12,7 +12,7 @@
 ```
 public/index.html   画面の骨組み。jsは番号順に読み込む
 public/style.css    見た目。新しいCSSは「末尾」に足す（途中に入れると古い指定が勝つ）
-public/js/00〜15    ゲーム本体（下の地図）
+public/js/00〜17    ゲーム本体（下の地図）
 public/img/         カード絵・アイコン（名前は 用途-ハッシュ.拡張子）
 src/worker.js       オンライン用サーバー（Worker + Durable Objects）
 tools/gencustom.py  カード枠・裏面のCSS（SVGマスク）を生成して style.css の @@CUSTOM ブロックに書く
@@ -40,7 +40,9 @@ jsは普通の `<script>` を番号順に読むだけで、全ファイルでグ
 - 12-battle-ui … バトル画面の表示まわり（相手／自分の名前・アイコン・二つ名、キャラ表示 chHTML、ログ画面、降参）
 - 13-tutorial … チュートリアル（クリック誘導）。下の「チュートリアル」参照
 - 14-lines … ステージ相手のセリフ（`stSay`）。下の「セリフ」参照
-- 15-entrance … メインカードの登場演出（`ENTR`／`entHas`／`entrance`）。下の「メインカードの登場演出」参照
+- 15-entrance … メインカードの登場演出の基盤（`ENTR`／`entHas`／`entrance`／`ENT`）とひまわり。下の「メインカードの登場演出」参照
+- 16-entrance-flora … 牡丹・クズ・リンゴの登場演出（全画面キャンバス）
+- 17-entrance-cedar … スギの登場演出（DOM/SVG）
 CSSは `grep -n` で探す：`#home` ホーム／`#dkb` デッキ／`.rd` 詳細／`#cust` `.rg-` 成長／`#bset` バトル設定／`.fxo` `.fxl` エフェクト。
 
 ## 作業ルール
@@ -207,13 +209,18 @@ CSSは `grep -n` で探す：`#home` ホーム／`#dkb` デッキ／`.rd` 詳細
 - **初期デッキ（プレイヤーの既定）**：メイン ひまわり＋バナナ・ポピー・桜・レモン・ツゲ・たんぽぽ・ブドウ・フジ・モクセイ・スイートピー・クレマチス・イチョウ（04-home-deck.js の `DEF_MAIN`/`DEF_K`。名前は「初期デッキ」）。所持の既定 `OWN_DEF` はこの13枚と従来の花デッキ（`d:"f"`）の和集合。CPUの標準デッキ（preset）は従来どおり `d:"f"` の花デッキ。
 - 試練ルールに `pts:[自分,CPU]`（開始時のポイント）を追加（02-battle.js の S 作成時に反映）。
 
-## メインカードの登場演出（15-entrance.js・v0.35）
-- メインカード(`card.m===1`)が盤面に置かれる直前に、そのマスの上で約4秒の演出を流す。**いまは「ひまわり」だけ**（`ENTR` に登録したカードだけ演出する）。他のメインは `ENTR` に色（光・茎・葉・花びら・中心・タネ・ドーム）を1件足せば同じ流れが使える。形（茎・頭・葉）は現状ひまわり専用なので、別の植物は `head()` と葉の配置 `LEAVES` を足す。
-- 流れ（秒）：0〜1.05 太陽の光の筋が収束してマスに当たる（地面に光だまり）→ 0.75〜1.9 茎が伸びて葉が開く → 1.45〜2.95 蕾が咲く＋1.75〜2.95 ドーム（光の泡）が膨らむ（2.72からヒビ）→ **3.0 破裂**（閃光・衝撃の輪・ガラス片・光のしずく、葉・花びら・タネが舞い、タネは地面で跳ねる）→ **3.9 配置**（従来の `drop` 演出）。粒子は配置のあとも5.2秒までに消える。時間割は `T`。
-- 呼び出し：02 `commitRun` の配置ループ、`nw.forEach(leaveHand)` の直前。`win&&!win.ex&&win.card.m===1&&entHas(名前)` のときだけ `S.fx=null;S.eff=1;render()` してから `await entrance(cell,card)`（既に盤面にいたカードが勝った場合は出さない。衝突に勝ったメインには、衝突の演出のあとで出る）。
-- 実装：1枚の `<canvas>`（マスの周りだけ、位置 fixed・z-index 58＝詳細 `#info` 60 より奥）に描く。実測はマスの `getBoundingClientRect`、演出の大きさはマス幅の1.45倍。`devicePixelRatio` は最大2。終われば canvas は消える。見た目だけで、状態・乱数(`RN`)には触れない＝オンラインでも両端末で同じ待ち時間（固定）。
-- 待ち：`sleep(T.place*1000)`。降参などで `S.halt` が立つと sleep が止まり、canvas も次のフレームで消える。`prefers-reduced-motion` のときは演出なし（`entHas` が false）。待ち時間を消す高速テスト（`tools/cputest.py`）では、実時間が経っていないことを見て演出を片づける。
-- テスト：`window.mulligan=async()=>{}; soloStart()` のあと `S.turn>0&&!S.busy` を待ち（VS画面で約3秒かかる）、`const c={...byCard("ひまわり")};S.hand[0].push(c);S.mana[0]=12;S.st=[{cell:14,card:c,h:S.hand[0].length-1}];commit()`。衝突に勝つ場合は先に `S.board[14]={o:1,card:{...byCard("ポピー")}}`。canvas は `canvas[style*=fixed]`。
+## メインカードの登場演出（15〜17・v0.35）
+- メインカードが盤面に置かれる直前、そのマスで約4秒の演出を流す。**メイン5枚すべて登録済み**（ひまわり・牡丹・クズ・リンゴ・スギ）。`ENTR[カード名]={kind,色…}`、`ENT.kinds[kind]` が実装。登録のないカードは何も起きない。
+- 呼び出し：02 `commitRun` の配置ループ、`nw.forEach(leaveHand)` の直前。`win&&!win.ex&&entHas(名前)` のとき `S.fx=null;S.eff=1;render();await entrance(cell,card,win.o)`（既にいたカードが勝った場合は出ない。衝突に勝ったときは衝突の演出のあと）。
+- 共通枠 `ENT.run(cell,card,o,th,{place,end,full,dpr,u,reg,init,draw})`：キャンバス1枚（`full`＝全画面 dpr1、でなければマスの周りだけ）を `position:fixed; z-index:58`（詳細 `#info` 60 より奥）で作り、`init(env)` →毎フレーム `draw(c,t,dt,env,state)`。`place` 秒で待ちを終えて配置へ、`end` 秒で片づける。`ENT.info(cell)`＝マスの画面位置。`S` が変わる／`S.halt` で中断。`RM` のときは出ない。待ち時間を消す高速テスト(cputest)では実時間が足りないことを見て片づける。見た目だけで、状態・乱数(`RN`)には触れない（オンラインでも待ち時間は固定で同じ）。
+- 時間割（place＝配置に進む秒）：
+  - ひまわり(3.9)：光の筋が収束→茎→蕾が咲く＋ドームが膨らむ(2.72〜ヒビ)→3.0破裂（葉・花びら・タネ）。マス周りの局所キャンバス。
+  - 牡丹(4.1)：蕾がせり上がる→外側の層から5層が順に開く(1.3〜、0.34秒ずつ)。開くたびに花びらが螺旋を描いて画面へ飛ぶ。花びらは根元赤→先端白。3.5に最後の大きな螺旋、花は薄れて配置。
+  - クズ(4.1)：マスから20本のツタが枝分かれしながら全画面へ（伸びた分は積み残し用キャンバスに描き足す）。三出葉と紫の花。3.25から薄れる。
+  - リンゴ(4.1)：金のツタが左下と右上から（置いた側が右なら左右反転）。左下→マスに、右上→自分のポイントエリア `#gl`（相手は `#gr`）に巻き付く。光の脈が走り、3.05にポイントエリアが輝く。
+  - スギ(4.0)：暗転(0.9秒)→マスから線香の煙（SVG・縦線5本×3層）、足元に波紋（3回×2重、盤面に合わせて縦つぶし）→3.0〜4.0に煙と波紋が消えて明るくなる。DOM/SVG（`#entsg`）で、キャンバスは使わない。煙は「根元は動かさず上ほど大きくS字」「上ほど太く・ぼかし強く・透明」「feTurbulence+feDisplacementMap で筋をヨレさせる」「上端は mask-image(linear-gradient) で消す」。ぼかしは層3枚（なし／弱／強）を mask で受け持つ高さだけ見せて重ねる。
+- 他のカードを足すとき：`ENTR` に1件＋`ENT.kinds` に実装（`ENT.run` に乗せる）。ひまわりの色は `ENTR` で変えられるが形は `sunflower` 専用。
+- テスト：`window.mulligan=async()=>{}; soloStart()` のあと `S.turn>0&&!S.busy` を待つ（VS画面で約3秒）。`const c={...byCard("牡丹")};S.hand[0].push(c);S.mana[0]=15;S.st=[{cell:14,card:c,h:S.hand[0].length-1}];commit()`。時刻を固定して撮るなら `performance.now`／`requestAnimationFrame`／02の `sleep` を仮想時計に差し替えて `entrance(14,{...byCard(名前)},0)` を直接呼ぶ（スギの WAAPI は `document.getAnimations()` の `currentTime` を合わせる）。canvas は `canvas[style*=fixed]`、スギは `#entsg`。
 
 ## 新エフェクト（仕様第6版・v0.34）
 - 追加先：`FXG`（07）／詳細のCanvas＝08（粒子は `step()` の case、天気・動き・質感は `envFx()`、ライトは `light()`、色加工は `fcss()`）／簡易版＝07 `fxLite` と style.css 末尾の `.lp-*`／レア度＝00 `RAR`／成長画面のタブ＝09 `FXTABS`。
