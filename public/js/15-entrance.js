@@ -31,6 +31,9 @@ const ENT=(()=>{
   E.info=cell=>{const el=document.querySelector(`#board [data-i="${cell}"]`);if(!el)return null;const q=el.getBoundingClientRect();return{q,u0:q.width,cx:q.left+q.width/2,gy:q.top+q.height/2+.1*q.width}};
   /* 実行枠：キャンバスを作り、init→draw を回し、配置まで待つ。
      sp={place,end,full,dpr,u,reg:[左右,上,下](u単位),init(env),draw(c,t,dt,env,state)} */
+  /* 画面の明暗：color の板を #fxl の奥(z-index 57)に敷き、keys=[[秒,不透明度],…]（先頭0・末尾total）で出し入れする */
+  E.dim=(color,keys,total)=>{const d=document.createElement("div");d.style.cssText=`position:fixed;inset:0;z-index:57;pointer-events:none;background:${color};opacity:0`;document.body.appendChild(d);
+    d.animate(keys.map(k=>({offset:k[0]/total,opacity:k[1]})),{duration:total*1000,fill:"forwards"});setTimeout(()=>d.remove(),total*1000+300);return d};
   E.run=(cell,card,o,th,sp)=>{
     const g=E.info(cell),s0=S,t0=performance.now();if(!g)return sleep(sp.place*1000);
     const vw=innerWidth,vh=innerHeight,u=g.u0*(sp.u||1.45);let L0=0,T0=0,W=vw,H=vh,dpr=Math.min(window.devicePixelRatio||1,sp.dpr||1);
@@ -48,7 +51,7 @@ const ENT=(()=>{
   return E})();
 ENT.kinds.sunflower=(()=>{
   /* 時間割（秒）。place＝この時間で演出を待ち終えて配置へ進む。end＝粒子が消えきる時間 */
-  const T={beam:1.05,stem0:.75,stem1:1.9,dome0:1.75,dome1:2.95,crack:2.72,burst:3.0,place:3.9,end:5.2};
+  const T={beam:1.05,stem0:.75,stem1:1.9,dome0:1.75,dome1:2.95,crack:2.72,burst:3.0,place:3.6,end:5.2};
   const TAU=Math.PI*2,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,sg=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,t)=>a+(b-a)*t;
   const eo3=t=>1-Math.pow(1-t,3),eio=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,eob=t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
   const rr=(a,b)=>a+Math.random()*(b-a),pk=L=>L[Math.floor(Math.random()*L.length)],rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -79,6 +82,7 @@ ENT.kinds.sunflower=(()=>{
     const th=ENTR[card.n];if(!th||RM)return Promise.resolve();
     const el=document.querySelector(`#board [data-i="${cell}"]`),s0=S,t0=performance.now();
     if(!el)return sleep(T.place*1000);
+    ENT.dim("rgba(8,16,28,.42)",[[0,0],[.6,1],[1.9,1],[2.9,0]],3);/* 太陽の光が集まるあいだ、少し暗くする */
     const q=el.getBoundingClientRect(),u0=q.width,u=u0*1.45,cx=q.left+q.width/2,gy=q.top+q.height/2+.1*u0;
     const W=6*u,H=6.4*u,L0=cx-W/2,T0=gy-5*u,dpr=Math.min(window.devicePixelRatio||1,2);
     const cv=document.createElement("canvas");cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(H*dpr);

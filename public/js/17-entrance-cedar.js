@@ -9,7 +9,7 @@
    - 消え方：上端は縦方向の mask-image（linear-gradient）で自然に消す
    ぼかしの強さは「層」を3枚重ねて表す：下＝ぼかしなし、中＝弱、上＝強。それぞれ mask-image で担当の高さだけ見せ、境目は重なりでなじませる。 */
 (()=>{
-const {sg,lerp,eo3,rr,TAU}=ENT,T={place:4.0,end:4.6,fadeIn:.9,out0:3.0,out1:4.0};
+const {sg,lerp,eo3,rr,TAU}=ENT,T={place:3.6,end:4.6,fadeIn:.9,out0:3.0,out1:4.0};
 ENT.kinds.cedar=(cell,card,o,th)=>{
   const g=ENT.info(cell),s0=S;if(!g)return sleep(T.place*1000);
   const {u0,cx,gy}=g,t0=performance.now();
@@ -26,7 +26,7 @@ ENT.kinds.cedar=(cell,card,o,th)=>{
   root.appendChild(defs);
   /* 煙の本体：3層 × 5本 */
   const Wd=3*u0,Hh=Math.min(gy-10,6*u0),top=gy-Hh,NL=5,N=38;
-  const lines=Array.from({length:NL},(_,i)=>({x0:(i-2)*.035*u0,A:rr(.3,.55)*u0,f:rr(1.1,2),sp:rr(1.2,2.1),ph:rr(0,TAU),spread:(i-2)*.13*u0,w1:rr(4.5,7)*sc}));
+  const lines=Array.from({length:NL},(_,i)=>({x0:0,A:rr(.3,.55)*u0,f:rr(1.1,2),sp:rr(1.2,2.1),ph:rr(0,TAU),spread:(i-2)*.13*u0,w1:rr(4.5,7)*sc}));
   const MASK=["linear-gradient(to top,#000 0%,#000 34%,transparent 54%)","linear-gradient(to top,transparent 26%,#000 44%,#000 58%,transparent 80%)","linear-gradient(to top,transparent 52%,#000 72%,#000 84%,transparent 100%)"];
   const layers=F.map((_,i)=>{const d=document.createElement("div");d.style.cssText=`position:absolute;left:${cx-Wd/2}px;top:${top}px;width:${Wd}px;height:${Hh}px;filter:url(#entsgF${i});-webkit-mask-image:${MASK[i]};mask-image:${MASK[i]}`;
     const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox",`0 0 ${Wd} ${Hh}`);sv.setAttribute("width",Wd);sv.setAttribute("height",Hh);sv.style.display="block";
