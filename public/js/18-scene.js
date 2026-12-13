@@ -5,10 +5,10 @@
    ・所持は保存しない：そのキャラの「試練」クリア記録（11 の tierDone）がそのまま所持になる。
    背景を足すときは SCN に1件（キー＝そのステージの chr）。粒子の見た目は style.css の .scp-名前。 */
 const SCN={
- fl:{stage:"img/sc-fl-stage-e30eb7.webp",hand:"img/sc-fl-hand-6e1510.webp",deco:"img/sc-fl-deco-868ac8.webp",thumb:"img/sc-fl-thumb-648998.webp",fx:[["petal",18],["gold",16]]},
- hd:{stage:"img/sc-hd-stage-1aeef5.webp",hand:"img/sc-hd-hand-a960fc.webp",deco:"img/sc-hd-deco-61b584.webp",thumb:"img/sc-hd-thumb-cdfe78.webp",fx:[["fog",5],["spore",22]]},
- br:{stage:"img/sc-br-stage-8aed58.webp",hand:"img/sc-br-hand-536e75.webp",deco:"img/sc-br-deco-fefc77.webp",thumb:"img/sc-br-thumb-16ea0a.webp",fx:[["dapple",7],["mote",20]]},
- mj:{stage:"img/sc-mj-stage-47ca44.webp",hand:"img/sc-mj-hand-1742c8.webp",deco:"img/sc-mj-deco-9347d1.webp",thumb:"img/sc-mj-thumb-fd0af5.webp",fx:[["bubble",22]]},
+ fl:{stage:"img/sc-fl-stage-e30eb7.webp",hand:"img/sc-fl-hand-6e1510.webp",deco:"img/sc-fl-deco-0164cd.webp",thumb:"img/sc-fl-thumb-76487d.webp",up:"1.2vw",fx:[["petal",18],["gold",16]],sun:{rgb:"255,244,200",at:[[-6,2,30,.95],[1,34,24,.85],[10,14,18,.72],[72,0,30,.95],[80,30,24,.85],[68,16,18,.72],[36,6,28,.42],[44,30,22,.36]]}},
+ hd:{stage:"img/sc-hd-stage-1aeef5.webp",hand:"img/sc-hd-hand-a960fc.webp",deco:"img/sc-hd-deco-b3bfd1.webp",thumb:"img/sc-hd-thumb-e2d7a6.webp",fx:[["fog",5],["spore",22]]},
+ br:{stage:"img/sc-br-stage-8aed58.webp",hand:"img/sc-br-hand-536e75.webp",deco:"img/sc-br-deco-49523d.webp",thumb:"img/sc-br-thumb-48f013.webp",fx:[["mote",20]],sun:{rgb:"255,214,80",at:[[30,-4,26,.77],[47,-6,22,.83],[58,2,24,.72],[36,16,20,.61],[50,22,26,.66],[41,36,18,.5],[55,40,16,.44]]}},
+ mj:{stage:"img/sc-mj-stage-47ca44.webp",hand:"img/sc-mj-hand-1742c8.webp",deco:"img/sc-mj-deco-b43392.webp",thumb:"img/sc-mj-thumb-d0480c.webp",fx:[["bubble",22]]},
 };
 const SCN_STD="img/sc-std-thumb-b93301.webp";
 const scnStage=k=>STAGES.find(s=>s.chr===k),
@@ -18,12 +18,15 @@ const scnStage=k=>STAGES.find(s=>s.chr===k),
  scnThumb=k=>SCN[k]?SCN[k].thumb:SCN_STD,
  scnPick=()=>scnHas(PROF.bg)?PROF.bg:"",                       // 設定で選んでいる背景（未所持・不正な値は標準）
  scnCur=()=>BM.st&&!NET.on?(SCN[BM.st.chr]?BM.st.chr:""):scnPick();  // いまの対戦で使う背景
+/* 木漏れ日：不規則な半透明の光。位置は指定、揺れの速さと開始位置は乱数 */
+function scnSun(sun){if(!sun)return "";const r=(a,b)=>a+Math.random()*(b-a);
+ return sun.at.map(([x,y,w,a],i)=>{const d=r(13,24);return `<i class="scp-sun${i%3}" style="left:${x}%;top:${y}%;--w:${w}vw;--a:${a};--c:${sun.rgb};--d:${d.toFixed(1)}s;--t:-${r(0,d).toFixed(1)}s"></i>`}).join("")}
 /* 粒子：1個＝<i>。位置・大きさ・速さは乱数。盤面を邪魔しないよう、多くは左右の端に寄せる */
 function scnDots(fx){const r=(a,b)=>a+Math.random()*(b-a),side=()=>Math.random()<.5?r(0,20):r(80,98);
  return fx.map(([t,n])=>Array.from({length:n},(_,i)=>{
-  const big=t==="fog"||t==="dapple",x=big?r(-15,85):i%5?side():r(20,80),y=t==="petal"?r(-12,45):t==="fog"?r(8,62):r(4,82),
-   s=t==="fog"?r(380,640):t==="dapple"?r(150,320):t==="bubble"?r(10,30):t==="petal"?r(9,15):r(4,8),
-   d=t==="fog"?r(34,56):t==="dapple"?r(9,17):t==="bubble"?r(15,27):t==="petal"?r(13,22):r(9,18);
+  const x=t==="fog"?r(-15,85):t==="spore"?(i%11===10?r(30,70):i%2?r(0,22):r(77,97)):i%5?side():r(20,80),y=t==="petal"?r(-12,45):t==="fog"?r(8,62):r(4,82),
+   s=t==="fog"?r(380,640):t==="bubble"?r(10,30):t==="petal"?r(9,15):r(4,8),
+   d=t==="fog"?r(34,56):t==="bubble"?r(15,27):t==="petal"?r(13,22):r(9,18);
   return `<i class="scp-${t}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s|0}px;--d:${d.toFixed(1)}s;--t:-${r(0,d).toFixed(1)}s;--x:${r(-70,70)|0}px;--h:${r(0,360)|0}"></i>`}).join("")).join("")}
 function scnApply(){const k=scnCur(),m=document.querySelector("main");let e=$("scn");
  m.classList.toggle("scn",!!k);
@@ -31,5 +34,5 @@ function scnApply(){const k=scnCur(),m=document.querySelector("main");let e=$("s
  if(e&&e.dataset.k===k)return;
  if(!e){e=document.createElement("div");e.id="scn";e.setAttribute("aria-hidden","true");m.prepend(e)}
  const c=SCN[k];e.dataset.k=k;
- e.innerHTML=`<div class="scn-top" style="background-image:url(${c.stage})"></div><div class="scn-hand" style="background-image:url(${c.hand})"></div><div class="scn-deco" style="background-image:url(${c.deco})"></div>${scnDots(c.fx)}`}
+ e.innerHTML=`<div class="scn-top" style="background-image:url(${c.stage}),url(${c.stage});--up:${c.up||"0px"}"></div><div class="scn-hand" style="background-image:url(${c.hand})"></div><div class="scn-deco" style="background-image:url(${c.deco})"></div>${scnSun(c.sun)}${scnDots(c.fx)}`}
 scnApply();

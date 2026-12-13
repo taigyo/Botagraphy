@@ -2282,9 +2282,10 @@ body.tut #arrow{z-index:5100}
 .lp-frost{background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(214,236,255,.55) 75%,rgba(244,250,255,.95) 100%)}
 
 /* ===== v0.38 盤面・手札エリアの背景（18-scene.js） ===== */
-main>#scn{position:absolute;inset:0;z-index:-1;max-width:none;margin:0;padding:0;overflow:hidden;pointer-events:none;--hh:286px}
+main>#scn{position:absolute;inset:0;z-index:-1;max-width:none;margin:0;padding:0;overflow:hidden;pointer-events:none;--hh:14.0625vw}
 #scn>div{position:absolute;left:0;right:0;bottom:0;background:center/cover no-repeat}
-#scn>.scn-top{top:0;bottom:var(--hh)}
+/* 上へ寄せる量 --up。下に空く分は、2枚目（下揃え）が埋めて装飾の裏に隠れる */
+#scn>.scn-top{top:0;bottom:var(--hh);background-position:50% calc(50% - var(--up)),50% 100%}
 #scn>.scn-hand{height:var(--hh)}
 #scn>.scn-deco{aspect-ratio:1920/420;background-size:100% 100%}
 main.scn::before,main.scn #field::before,main.scn #field::after,main.scn #field>#sun{display:none}
@@ -2296,12 +2297,16 @@ main.scn #turn{text-shadow:0 1px 3px #000c,0 0 10px #000a}
 #scn .scp-gold,#scn .scp-mote{border-radius:50%;background:radial-gradient(circle,#fffbe6 0 22%,#ffd66e99 45%,#ffd66e00 72%);width:calc(var(--s)*2.4);height:calc(var(--s)*2.4);animation-name:scFloat;animation-timing-function:ease-in-out}
 #scn .scp-spore{border-radius:50%;background:radial-gradient(circle,#eafffb 0 18%,#54e6d099 42%,#54e6d000 72%);width:calc(var(--s)*2.6);height:calc(var(--s)*2.6);animation-name:scFloat;animation-timing-function:ease-in-out}
 #scn .scp-fog{height:calc(var(--s)*.34);border-radius:50%;background:radial-gradient(closest-side,#bfeee22e,#bfeee200);animation-name:scFog;animation-timing-function:ease-in-out;animation-direction:alternate}
-#scn .scp-dapple{height:calc(var(--s)*.6);border-radius:50%;background:radial-gradient(closest-side,#fff0b055,#fff0b000);animation-name:scDapple;animation-timing-function:ease-in-out;animation-direction:alternate}
+#scn i[class^="scp-sun"]{width:var(--w);height:calc(var(--w)*.62);mix-blend-mode:screen;animation-name:scSun;animation-timing-function:ease-in-out;
+ background:radial-gradient(ellipse 24% 30% at 30% 38%,rgba(var(--c),var(--a)),rgba(var(--c),0) 100%),radial-gradient(ellipse 34% 20% at 60% 56%,rgba(var(--c),var(--a)),rgba(var(--c),0) 100%),radial-gradient(ellipse 16% 24% at 70% 30%,rgba(var(--c),var(--a)),rgba(var(--c),0) 100%),radial-gradient(ellipse 20% 16% at 36% 72%,rgba(var(--c),var(--a)),rgba(var(--c),0) 100%),radial-gradient(closest-side,rgba(var(--c),calc(var(--a)*.45)),rgba(var(--c),0))}
+#scn i.scp-sun1{animation-name:scSun2}
+#scn i.scp-sun2{animation-direction:reverse}
 #scn .scp-bubble{border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 10%,hsl(var(--h) 90% 80% / .45) 26%,hsl(var(--h) 80% 68% / .75) 72%,hsl(var(--h) 75% 62% / .35));animation-name:scBubble}
 @keyframes scPetal{0%{transform:translate(0,-20px) rotate(0);opacity:0}12%,80%{opacity:.85}100%{transform:translate(var(--x),46vh) rotate(380deg);opacity:0}}
 @keyframes scFloat{0%,100%{transform:translate(0,0);opacity:0}50%{transform:translate(calc(var(--x)*.5),-34px);opacity:.85}}
 @keyframes scFog{from{transform:translate(calc(var(--x)*-1.6),0);opacity:.5}to{transform:translate(calc(var(--x)*1.6),12px);opacity:1}}
-@keyframes scDapple{from{transform:translate(-14px,0) scale(.92);opacity:.25}to{transform:translate(16px,6px) scale(1.08);opacity:.9}}
+@keyframes scSun{0%,100%{transform:translate(0,0) rotate(-8deg) scale(1);opacity:.55}23%{transform:translate(1.4vw,.5vw) rotate(3deg) scale(1.08,.94);opacity:1}51%{transform:translate(.3vw,1.1vw) rotate(10deg) scale(.93,1.06);opacity:.45}78%{transform:translate(-1.2vw,.2vw) rotate(-2deg) scale(1.05);opacity:.85}}
+@keyframes scSun2{0%,100%{transform:translate(0,0) rotate(14deg);opacity:.9}31%{transform:translate(-1.5vw,.7vw) rotate(0) scale(.92,1.1);opacity:.4}64%{transform:translate(.9vw,-.5vw) rotate(-12deg) scale(1.1,.95);opacity:1}}
 @keyframes scBubble{0%{transform:translate(0,40px);opacity:0}18%,75%{opacity:.8}50%{transform:translate(calc(var(--x)*.35),-60px)}100%{transform:translate(0,-170px);opacity:0}}
 body:has(#home.on,#bmat.on,#bset.on,#pset.on,#dkb.on) #scn i{animation-play-state:paused}
 /* 設定画面の名刺カード：背景の欄と一覧 */
