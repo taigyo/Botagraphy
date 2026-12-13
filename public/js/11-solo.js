@@ -3,7 +3,7 @@
    ・各難易度の初クリアで ボタコイン +30。
    ・「弱い」初クリアでそのキャラのカード枠×STAGE_FR_N、「ふつう」クリアでそのキャラのカード裏面（どちらもショップに並ばない専用品）。
    ・「強い」クリアで、そのキャラのデッキを獲得＝カードを所持に加え（04 の ownAdd）、デッキ一覧に相手のデッキをそのまま追加（stageDeckGet。枠・エフェクトは付かない。繰り返しても安全）。
-   ・「試練」クリアで、そのキャラクターが設定画面で使えるようになる（05 の choAdd）。
+   ・「試練」クリアで、そのキャラクターが設定画面で使えるようになる（05 の choAdd）。盤面の背景も同時に解放（18-scene.js。クリア記録から判定）。
    ・「試練」＝「強い」と同じ強さ＋ステージ固有の特殊ルール（STAGES[].trial → S.rule。仕組みは 02-battle.js の rcOne/rcs/rcGive と 01-cards.js の gm）。
    ステージを増やすときは STAGES に1件足すだけ（選択画面・進行・報酬は自動）。
      fx＝相手の全カードに付くエフェクト(07 の FXG のid)／fr＝相手のカードの枠／back＝相手のカード裏面（fr・backは00-custom.jsのFRD/BKD、報酬にもなる）／
@@ -52,6 +52,7 @@ function stageRw(st,j){const t=TIERS[j],L=[],got=(f,x)=>`<li${f?' class="got"':"
   if(t.k==="n")L.push(got(BKO.includes(st.back),`<i class="stri">🂠</i>カード裏面「${esc(BKD[st.back].name)}」`));
   if(t.k==="s")L.push(got(stageDeckHas(st),`<i class="stri">🎴</i>${esc(st.who.name)}のデッキを獲得`));
   if(t.k==="t")L.push(got(chHas(st.chr),`<i class="stri">👤</i>キャラクター「${esc(st.who.name)}」が設定で使える`));
+  if(t.k==="t")L.push(got(scnHas(st.chr),`<i class="stri">🏞</i>背景「${esc(st.name)}」が設定で使える`));
   return `<ul class="stgrw">${L.join("")}</ul>${t.k==="t"&&st.trial?`<p class="stgru"><b>${esc(st.trial.name)}</b>特殊ルール：${esc(st.trial.text)}</p>`:""}`}
 /* 詳細パネル：相手のキャラ（左右反転して向かい合う）・名前・難易度・クリア報酬（試練なら試練の内容）・挑む／戻る */
 function stageDetail(){const st=STAGES[BM.stage],t=TIERS[BM.tier],w=st.who;
@@ -79,6 +80,7 @@ function stageEnd(r){const st=BM.st;if(!st)return;
     if(st.tier.k==="n"&&!BKO.includes(b.back)){BKO.push(b.back);bkoSave();rw.push(`<span class="srw">${bkHTML(b.back,"mini")}カード裏面「${esc(BKD[b.back].name)}」を獲得</span>`)}
     if(st.tier.k==="s"){const r=stageDeckGet(b);if(r.added)rw.push(`<span class="srw"><i class="stri">🎴</i>デッキ獲得！　${esc(b.who.name)}のデッキ</span>`)}
     if(st.tier.k==="t"&&choAdd(st.chr))rw.push(`<span class="srw"><i class="stch" style="background-image:url(${chImg(st.chr)})"></i>キャラクター「${esc(st.who.name)}」が設定できるようになりました</span>`);
+    if(st.tier.k==="t"&&first)rw.push(`<span class="srw"><i class="stch scb" style="background-image:url(${scnThumb(st.chr)})"></i>背景「${esc(b.name)}」を獲得！　設定で選べます</span>`);
     if(nx&&tierOpen(st.base,j+1)){BM.tier=j+1;$("sresn").textContent=`次の難易度へ（${nx.name}）`;$("sresn").style.display=""}}
   else if(r==="CPUの勝ち")msg="惜しい…もう一度挑戦しよう";
   $("sresm").textContent=msg;$("srew").innerHTML=rw.join("")}

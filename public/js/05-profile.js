@@ -13,7 +13,7 @@ const CHR=[{k:"kp",n:"クプ"},{k:"br",n:"バロク"},{k:"fl",n:"フルーリ"},
 const CHO_K="bota_chr_v1",CHO_DEF=["kp"],CHO=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(CHO_K)||"null");if(Array.isArray(j))return[...CHO_DEF,...j.filter(chPl)]}catch{}return CHO_DEF})()),
  chHas=k=>CHO.has(k),choAdd=k=>{if(!chPl(k)||CHO.has(k))return false;CHO.add(k);try{localStorage.setItem(CHO_K,JSON.stringify([...CHO]))}catch{}return true};
 let PROF=(()=>{let j={};try{j=JSON.parse(localStorage.getItem(PROF_K)||"{}")||{}}catch{}const old=(localStorage.getItem(NMK)||"").slice(0,12),ok=/^(c:(\w\w)|e:.+)$/.exec(j.icon||"");
- return{icon:ok&&(ok[2]?!!ART_N[ok[2]]:true)?j.icon:"e:🌱",name:(typeof j.name==="string"?j.name:old).trim().slice(0,12)||"プレイヤー",title:EPI.includes(j.title)?j.title:"",ch:chOk(j.ch)&&chHas(j.ch)?j.ch:CHR_DEF}})();
+ return{icon:ok&&(ok[2]?!!ART_N[ok[2]]:true)?j.icon:"e:🌱",name:(typeof j.name==="string"?j.name:old).trim().slice(0,12)||"プレイヤー",title:EPI.includes(j.title)?j.title:"",ch:chOk(j.ch)&&chHas(j.ch)?j.ch:CHR_DEF,bg:typeof j.bg==="string"?j.bg:""/* 盤面の背景。所持の確認は使うとき（18 の scnPick） */}})();
 const profSave=()=>{try{localStorage.setItem(PROF_K,JSON.stringify(PROF));localStorage.setItem(NMK,PROF.name)}catch{}};
 /* いま使っているアイコン・二つ名は所持扱い（ショップ制になる前から使っていた人のため） */
 if(!ICO.includes(PROF.icon)){ICO.push(PROF.icon);icoSave()}if(PROF.title&&!TTO.includes(PROF.title)){TTO.push(PROF.title);ttoSave()}
@@ -43,7 +43,7 @@ function bsetClose(){$("bset").classList.remove("on");homeOpen()}
 const PS=document.createElement("div");PS.id="pset";document.body.append(PS);
 const icOwned=()=>[...ICON_E.map(e=>"e:"+e),...Object.keys(ART_N).map(k=>"c:"+k)].filter(i=>ICO.includes(i)),
  ttOwned=()=>EPI.filter(t=>TTO.includes(t)),chOwned=()=>CHR.filter(c=>chHas(c.k));
-let PSP="";/* いま開いている一覧：ic／tt／ch */
+let PSP="";/* いま開いている一覧：ic／tt／ch／bg */
 const chLayers=k=>`<i class="chf" style="background-image:url(${chImg(k)})"></i><i class="chf w" style="background-image:url(${chImg(k,"win")})"></i>`;
 function psOpen(){$("home").classList.remove("on");PSP="";
  PS.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><button id="psbk" class="bsb">← 戻る</button><h2>設定</h2><span></span></header>
@@ -51,24 +51,28 @@ function psOpen(){$("home").classList.remove("on");PSP="";
   <button class="pcI" data-p="ic" title="アイコンを変える"><i class="pcav"></i></button>
   <div class="pcM"><button class="pcN" data-p="nm" title="名前を変える"><b></b></button><input class="pcNi" id="psnm" maxlength="12" autocomplete="off" placeholder="プレイヤー"><button class="pcT" data-p="tt" title="二つ名を変える"><span></span></button></div>
   <button class="pcC" data-p="ch" title="キャラクターを変える"><i class="chf" style="background-image:url(${chImg(PROF.ch)})"></i></button>
+  <button class="pcS" data-p="bg" title="背景を変える"><i></i><span><small>背景</small><b></b><em></em></span></button>
   <div class="ppop"></div></div>
-  <p class="pshint">アイコン・名前・二つ名・キャラクターをクリックして変えられます。アイコンと二つ名はショップで増えます。</p></div>`;
+  <p class="pshint">アイコン・名前・二つ名・キャラクター・背景をクリックして変えられます。</p></div>`;
  CHR.forEach(c=>chLoad(c.k));PS.classList.add("on");psSync()}
 function psSync(){const av=PS.querySelector(".pcav");if(!av)return;av.style.cssText=avStyle(PROF.icon);av.textContent=avTxt(PROF.icon);av.classList.toggle("e",PROF.icon.startsWith("e:"));
  PS.querySelector(".pcN b").textContent=PROF.name;const t=PS.querySelector(".pcT span");t.textContent=PROF.title||"二つ名なし";t.classList.toggle("none",!PROF.title);
  const cf=PS.querySelector(".pcC .chf"),u="url("+chImg(PROF.ch)+")";if(cf&&cf.style.backgroundImage!==u)cf.style.backgroundImage=u
+ const bk=scnPick(),sb=PS.querySelector(".pcS");sb.querySelector("i").style.backgroundImage=`url(${scnThumb(bk)})`;sb.querySelector("b").textContent=scnName(bk);sb.querySelector("em").textContent=scnOwned().length?"":"ステージの試練クリアで増えます";
+ PS.querySelectorAll(".ppop [data-bg]").forEach(b=>b.classList.toggle("on",b.dataset.bg===bk));
  PS.querySelectorAll(".ppop [data-ic]").forEach(b=>b.classList.toggle("on",b.dataset.ic===PROF.icon));PS.querySelectorAll(".ppop [data-ep]").forEach(b=>b.classList.toggle("on",b.dataset.ep===PROF.title));PS.querySelectorAll(".ppop [data-ch]").forEach(b=>b.classList.toggle("on",b.dataset.ch===PROF.ch))}
 /* クリックの演出：大きさだけを変える（透明度は触らない＝一瞬消えない） */
 function psClk(b,c){c=c||"clk";b.classList.remove("clk","chg");void b.offsetWidth;b.classList.add(c)}
-function psClose(){PSP="";PS.classList.remove("po");const pp=PS.querySelector(".ppop");if(pp)pp.classList.remove("on");PS.querySelectorAll(".pcI,.pcT,.pcC").forEach(b=>b.classList.remove("open"))}
+function psClose(){PSP="";PS.classList.remove("po");const pp=PS.querySelector(".ppop");if(pp)pp.classList.remove("on");PS.querySelectorAll(".pcI,.pcT,.pcC,.pcS").forEach(b=>b.classList.remove("open"))}
 /* 一覧を開く。選べるものが他に無ければ何も出さない */
 function psList(k){const pp=PS.querySelector(".ppop");if(!pp)return;if(PSP===k){psClose();return}
- const n={ic:icOwned().length,tt:ttOwned().length+1,ch:chOwned().length}[k];if(n<=1){psClose();return}
+ const n={ic:icOwned().length,tt:ttOwned().length+1,ch:chOwned().length,bg:scnOwned().length+1}[k];if(n<=1){psClose();return}
  PSP=k;PS.classList.add("po");pp.className="ppop k-"+k;
  pp.innerHTML=k==="ic"?`<h3>アイコン</h3><div class="ppg">${icOwned().map(i=>i.startsWith("e:")?`<button class="ppi e" data-ic="${i}">${i.slice(2)}</button>`:`<button class="ppi" data-ic="${i}" title="${esc(ART_N[i.slice(2)])}" style="background:var(--i-${i.slice(2)}) center/cover no-repeat"></button>`).join("")}</div>`
   :k==="tt"?`<h3>二つ名</h3><div class="ppt"><button data-ep="">なし</button>${ttOwned().map(t=>`<button data-ep="${esc(t)}">${esc(t)}</button>`).join("")}</div>`
+  :k==="bg"?`<h3>背景</h3><div class="ppbs">${["",...scnOwned()].map(x=>`<button class="ppb" data-bg="${x}"><i style="background-image:url(${scnThumb(x)})"></i><span>${scnName(x)}</span></button>`).join("")}</div>`
   :`<h3>キャラクター</h3><div class="ppcs">${chOwned().map(c=>`<button class="ppc" data-ch="${c.k}">${chLayers(c.k)}<span>${c.n}</span></button>`).join("")}</div>`;
- PS.querySelectorAll(".pcI,.pcT,.pcC").forEach(b=>b.classList.toggle("open",b.dataset.p===k));
+ PS.querySelectorAll(".pcI,.pcT,.pcC,.pcS").forEach(b=>b.classList.toggle("open",b.dataset.p===k));
  psSync();void pp.offsetWidth;pp.classList.add("on")}
 function psName(on){const b=PS.querySelector(".pcN"),i=PS.querySelector(".pcNi");if(!b||!i)return;if(on){psClose();b.style.display="none";i.style.display="block";i.value=PROF.name;i.focus();i.select()}else{i.style.display="none";b.style.display="";PS.querySelector(".pcN b").textContent=PROF.name}}
 PS.onclick=e=>{const b=e.target.closest("button");
@@ -76,6 +80,7 @@ PS.onclick=e=>{const b=e.target.closest("button");
  if(b.id==="psbk"){PS.classList.remove("on");psClose();homeOpen();return}
  if(b.dataset.p){psClk(b);if(b.dataset.p==="nm")psName(true);else psList(b.dataset.p);return}
  if(b.dataset.ch){if(b.dataset.ch!==PROF.ch){PROF.ch=b.dataset.ch;profSave();psSync();psClk(PS.querySelector(".pcC"),"chg")}psClose();return}
+ if(b.dataset.bg!==undefined){if(b.dataset.bg!==scnPick()){PROF.bg=b.dataset.bg;profSave();psSync();psClk(PS.querySelector(".pcS"),"clk")}psClose();return}
  if(b.dataset.ic){PROF.icon=b.dataset.ic;profSave();profShow();psSync();psClose();return}
  if(b.dataset.ep!==undefined){PROF.title=b.dataset.ep;profSave();profShow();psSync();psClose()}};
 PS.addEventListener("input",e=>{if(e.target.id==="psnm"){PROF.name=e.target.value.trim().slice(0,12)||"プレイヤー";PNAME=PROF.name;profSave();profShow()}});
@@ -92,7 +97,7 @@ $("bsc2").onclick=()=>{pop($("bsc2"));if(!bsFl)bsFlip(true);else bmatOpen("room"
 
 /* ---- 対戦設定：デッキ選択（ソロ・ランダム・ルーム共通）。自分のデッキ／ソロはCPUのデッキも選べる ---- */
 const BMT=document.createElement("div");BMT.id="bmat";document.body.append(BMT);
-const BMI={solo:["ソロ","フリー対戦：デッキと強さを自由に選ぶ","バトル開始"],random:["ランダムマッチ","世界のだれかと対戦","マッチング開始"],room:["ルーム","合言葉で友だちと対戦","ルームへ進む"],stage:["ソロ","ステージ：キャラクターに挑戦して、カードとキャラを手に入れよう","ステージ開始"]};
+const BMI={solo:["ソロ","フリー対戦：デッキと強さを自由に選ぶ","バトル開始"],random:["ランダムマッチ","だれかと対戦","マッチング開始"],room:["ルーム","合言葉で友だちと対戦","ルームへ進む"],stage:["ソロ","ステージ：キャラクターたちに挑戦して、報酬を手に入れよう","ステージ開始"]};
 const bmFull=d=>dkFull(d);
 function bmatOpen(mode){if(mode)BM.mode=mode;if(BM.mode==="stage")stageInit();$("home").classList.remove("on");$("bset").classList.remove("on");$("dkb").classList.remove("on");
   if(!DKS.some(d=>d.id===BM.my&&bmFull(d)))BM.my=(DKS.find(d=>d.id===ACT&&bmFull(d))||DKS.find(bmFull)||{}).id||null;
@@ -107,7 +112,7 @@ function bmatRender(){const m=BMI[BM.mode],solo=BM.mode==="solo";
   <div class="bmcols"><section class="bmc"><h3>あなたのデッキ</h3><div class="bml">${DKS.filter(bmFull).map(d=>tile(d,"my",d.id===BM.my)).join("")}</div><button class="obtn sub bmed" data-a="edit">デッキ編集画面へ</button></section>
   ${solo?`<section class="bmc"><h3>CPUのデッキ</h3><div class="bml">${pre}${DKS.filter(bmFull).map(d=>tile(d,"cpu",d.id===BM.cpu)).join("")}</div></section>`:BM.mode==="stage"?stageCol():""}</div>
   ${solo?`<section class="bmc bmlv"><h3>CPUの強さ</h3><div class="bmlvs">${[["弱い",CPULV.weak],["普通",CPULV.mid],["強い",CPULV.strong]].map(([n,v])=>`<button class="bmd${cpuLvName(BM.lv)===n?" on":""}" data-s="lv" data-id="${v}"><span class="bmt"><b>${n}</b></span></button>`).join("")}</div><div class="bmlb" style="--v:${BM.lv}"><i></i></div></section>`:BM.mode==="stage"?stageLv():""}
-  ${BM.my?"":`<p class="os bmnote">完成したデッキがないため、初期デッキを使います</p>`}
+  ${BM.my?"":`<p class="os bmnote">完成したデッキがないため、デフォルトデッキを使います</p>`}
   ${BM.mode==="stage"?"":`<div class="orow bmgo"><button class="obtn" data-a="go">${m[2]}</button></div>`}</div>`}
 function bmatBack(){BMT.classList.remove("on");bsetOpen();if(BM.mode==="random"||BM.mode==="room")bsFlip(true,true)}
 function bmatGo(){if(BM.my){ACT=BM.my;dkSave()}

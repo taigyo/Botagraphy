@@ -19,6 +19,7 @@ function init(){$("pp").classList.remove("on");$("sres").classList.remove("on");
   const win=Math.max(1,Math.min(20,+$("win").value||5));$("win").value=win;
   S={rule:BM.st&&BM.st.rule||null,win,max:win*3,turn:0,mana:[0,0],hand:[[],[]],board:Array(36).fill(null),pts:((BM.st&&BM.st.rule&&BM.st.rule.pts)||[0,0]).slice(),st:[],sel:null,over:false,busy:false,log:"",res:"",hide:new Set(),fx:null,jq:[],pop:null,ini:0,nm:[0,0],stk:null,lv:[.5,Math.max(0,Math.min(1,BM.st?BM.st.lv:BM.lv==null?.5:BM.lv))],deck:[myDeck(BM.my||ACT),BM.st?stageDeck(BM.st):BM.cpu==="preset"||!DKS.some(d=>d.id===BM.cpu)?mkDeck("f").filter(c=>c.m!==0):myDeck(BM.cpu)]};
   if(typeof bui==="function")bui();
+  if(typeof scnApply==="function")scnApply();
   /* CPUの枠・エフェクト：ステージはキャラ専用（S.ofx＝盤面の全カード）。フリー対戦で自分のデッキを持たせたら、そのカードの装着どおり（S.oeq）。初期構成の花は無し */
   const sg0=BM.st&&!NET.on?BM.st:null;S.ofx=sg0&&sg0.fx?[...sg0.fx]:null;S.oeq=typeof cpuDk==="function"&&!!cpuDk();S.deck[1].forEach(c=>{c.fx=S.oeq?eqOf(c.n):S.ofx?[...S.ofx]:[];c.fr=S.oeq?frOf(c.n):sg0&&sg0.fr||null});
   const MN=[0,1].map(o=>S.deck[o].find(c=>c.m===1));for(let i=0;i<3;i++){dr(0);dr(1)}rcs();

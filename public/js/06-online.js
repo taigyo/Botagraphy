@@ -46,6 +46,7 @@ function initOnline(g){
   const mine=myDeck(ON.dk);
   S={win:5,max:15,turn:0,mana:[0,0],hand:[[],[]],board:Array(36).fill(null),pts:[0,0],st:[],sel:null,over:false,busy:false,log:"",res:"",hide:new Set(),fx:null,jq:[],pop:null,ini:0,nm:[0,0],stk:null,lg:[],deck:[mine,mine.map(PH)]};
   if(typeof bui==="function")bui();
+  if(typeof scnApply==="function")scnApply();
   const MN0=S.deck[0].find(c=>c.m===1);for(let i=0;i<3;i++){dr(0);dr(1)}
   const s0=S;S.busy=true;
   (typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(async()=>{if(S!==s0)return;const tk=CARDS.find(c=>c.n===(MN0&&MN0.tk||"牡丹のはなびら"));S.hand[0].push({...tk,nw:Date.now()});S.hand[1].push(PH());render();netSend({k:"mull"});await netWait("mull");if(S!==s0)return;S.busy=false;next()});
