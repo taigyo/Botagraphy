@@ -58,7 +58,7 @@ function psOpen(){$("home").classList.remove("on");PSP="";
 function psSync(){const av=PS.querySelector(".pcav");if(!av)return;av.style.cssText=avStyle(PROF.icon);av.textContent=avTxt(PROF.icon);av.classList.toggle("e",PROF.icon.startsWith("e:"));
  PS.querySelector(".pcN b").textContent=PROF.name;const t=PS.querySelector(".pcT span");t.textContent=PROF.title||"二つ名なし";t.classList.toggle("none",!PROF.title);
  const cf=PS.querySelector(".pcC .chf"),u="url("+chImg(PROF.ch)+")";if(cf&&cf.style.backgroundImage!==u)cf.style.backgroundImage=u
- const bk=scnPick(),sb=PS.querySelector(".pcS");sb.querySelector("i").style.backgroundImage=`url(${scnThumb(bk)})`;sb.querySelector("b").textContent=scnName(bk);sb.querySelector("em").textContent=scnOwned().length?"":"ステージの試練クリアで増えます";
+ const bk=scnPick(),sb=PS.querySelector(".pcS");sb.querySelector("i").style.cssText=scnLook(bk);sb.querySelector("b").textContent=scnName(bk);sb.querySelector("em").textContent=scnOwned().length?"":"ステージの試練クリアで増えます";
  PS.querySelectorAll(".ppop [data-bg]").forEach(b=>b.classList.toggle("on",b.dataset.bg===bk));
  PS.querySelectorAll(".ppop [data-ic]").forEach(b=>b.classList.toggle("on",b.dataset.ic===PROF.icon));PS.querySelectorAll(".ppop [data-ep]").forEach(b=>b.classList.toggle("on",b.dataset.ep===PROF.title));PS.querySelectorAll(".ppop [data-ch]").forEach(b=>b.classList.toggle("on",b.dataset.ch===PROF.ch))}
 /* クリックの演出：大きさだけを変える（透明度は触らない＝一瞬消えない） */
@@ -66,11 +66,11 @@ function psClk(b,c){c=c||"clk";b.classList.remove("clk","chg");void b.offsetWidt
 function psClose(){PSP="";PS.classList.remove("po");const pp=PS.querySelector(".ppop");if(pp)pp.classList.remove("on");PS.querySelectorAll(".pcI,.pcT,.pcC,.pcS").forEach(b=>b.classList.remove("open"))}
 /* 一覧を開く。選べるものが他に無ければ何も出さない */
 function psList(k){const pp=PS.querySelector(".ppop");if(!pp)return;if(PSP===k){psClose();return}
- const n={ic:icOwned().length,tt:ttOwned().length+1,ch:chOwned().length,bg:scnOwned().length+1}[k];if(n<=1){psClose();return}
+ const n={ic:icOwned().length,tt:ttOwned().length+1,ch:chOwned().length,bg:scnOwned().length?scnOwned().length+2:1}[k];if(n<=1){psClose();return}
  PSP=k;PS.classList.add("po");pp.className="ppop k-"+k;
  pp.innerHTML=k==="ic"?`<h3>アイコン</h3><div class="ppg">${icOwned().map(i=>i.startsWith("e:")?`<button class="ppi e" data-ic="${i}">${i.slice(2)}</button>`:`<button class="ppi" data-ic="${i}" title="${esc(ART_N[i.slice(2)])}" style="background:var(--i-${i.slice(2)}) center/cover no-repeat"></button>`).join("")}</div>`
   :k==="tt"?`<h3>二つ名</h3><div class="ppt"><button data-ep="">なし</button>${ttOwned().map(t=>`<button data-ep="${esc(t)}">${esc(t)}</button>`).join("")}</div>`
-  :k==="bg"?`<h3>背景</h3><div class="ppbs">${["",...scnOwned()].map(x=>`<button class="ppb" data-bg="${x}"><i style="background-image:url(${scnThumb(x)})"></i><span>${scnName(x)}</span></button>`).join("")}</div>`
+  :k==="bg"?`<h3>背景</h3><div class="ppbs">${["",...scnOwned(),SCN_RND].map(x=>`<button class="ppb" data-bg="${x}"><i style="${scnLook(x)}"></i><span>${scnName(x)}</span></button>`).join("")}</div>`
   :`<h3>キャラクター</h3><div class="ppcs">${chOwned().map(c=>`<button class="ppc" data-ch="${c.k}">${chLayers(c.k)}<span>${c.n}</span></button>`).join("")}</div>`;
  PS.querySelectorAll(".pcI,.pcT,.pcC,.pcS").forEach(b=>b.classList.toggle("open",b.dataset.p===k));
  psSync();void pp.offsetWidth;pp.classList.add("on")}

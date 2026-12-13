@@ -5,22 +5,29 @@
    ・所持は保存しない：そのキャラの「試練」クリア記録（11 の tierDone）がそのまま所持になる。
    背景を足すときは SCN に1件（キー＝そのステージの chr）。粒子の見た目は style.css の .scp-名前。 */
 const SCN={
- fl:{stage:"img/sc-fl-stage-e30eb7.webp",hand:"img/sc-fl-hand-6e1510.webp",deco:"img/sc-fl-deco-0164cd.webp",thumb:"img/sc-fl-thumb-76487d.webp",up:"1.2vw",fx:[["petal",18],["gold",16]],sun:{rgb:"255,244,200",at:[[-6,2,30,.95],[1,34,24,.85],[10,14,18,.72],[72,0,30,.95],[80,30,24,.85],[68,16,18,.72],[36,6,28,.42],[44,30,22,.36]]}},
+ fl:{stage:"img/sc-fl-stage-e30eb7.webp",hand:"img/sc-fl-hand-cf6317.webp",deco:"img/sc-fl-deco-0164cd.webp",thumb:"img/sc-fl-thumb-5af6a0.webp",up:"1.2vw",fx:[["petal",18],["gold",16]],sun:{rgb:"255,224,130",at:[[-6,2,30,.72],[1,34,24,.64],[10,14,18,.56],[72,0,30,.72],[80,30,24,.64],[68,16,18,.56],[36,6,28,.36],[44,30,22,.3]]}},
  hd:{stage:"img/sc-hd-stage-1aeef5.webp",hand:"img/sc-hd-hand-a960fc.webp",deco:"img/sc-hd-deco-b3bfd1.webp",thumb:"img/sc-hd-thumb-e2d7a6.webp",fx:[["fog",5],["spore",22]]},
- br:{stage:"img/sc-br-stage-8aed58.webp",hand:"img/sc-br-hand-536e75.webp",deco:"img/sc-br-deco-49523d.webp",thumb:"img/sc-br-thumb-48f013.webp",fx:[["mote",20]],sun:{rgb:"255,214,80",at:[[30,-4,26,.77],[47,-6,22,.83],[58,2,24,.72],[36,16,20,.61],[50,22,26,.66],[41,36,18,.5],[55,40,16,.44]]}},
+ br:{stage:"img/sc-br-stage-8aed58.webp",hand:"img/sc-br-hand-536e75.webp",deco:"img/sc-br-deco-49523d.webp",thumb:"img/sc-br-thumb-48f013.webp",fx:[["mote",20]],sun:{rgb:"255,214,80",at:[[30,-4,26,.86],[47,-6,22,.92],[58,2,24,.81],[36,16,20,.68],[50,22,26,.73],[41,36,18,.57],[55,40,16,.52]]}},
  mj:{stage:"img/sc-mj-stage-47ca44.webp",hand:"img/sc-mj-hand-1742c8.webp",deco:"img/sc-mj-deco-b43392.webp",thumb:"img/sc-mj-thumb-d0480c.webp",fx:[["bubble",22]]},
 };
 const SCN_STD="img/sc-std-thumb-b93301.webp";
+const SCN_RND="rnd";
 const scnStage=k=>STAGES.find(s=>s.chr===k),
  scnHas=k=>{const s=SCN[k]&&scnStage(k);return !!s&&tierDone(s,TIERS.find(t=>t.k==="t"))},
  scnOwned=()=>Object.keys(SCN).filter(scnHas),
- scnName=k=>SCN[k]&&scnStage(k)?scnStage(k).name:"標準",
+ scnName=k=>k===SCN_RND?"ランダム":SCN[k]&&scnStage(k)?scnStage(k).name:"標準",
  scnThumb=k=>SCN[k]?SCN[k].thumb:SCN_STD,
- scnPick=()=>scnHas(PROF.bg)?PROF.bg:"",                       // 設定で選んでいる背景（未所持・不正な値は標準）
- scnCur=()=>BM.st&&!NET.on?(SCN[BM.st.chr]?BM.st.chr:""):scnPick();  // いまの対戦で使う背景
+ scnPick=()=>PROF.bg===SCN_RND&&scnOwned().length?SCN_RND:scnHas(PROF.bg)?PROF.bg:"",  // 設定の選択（未所持・不正な値は標準）
+ scnCur=()=>BM.st&&!NET.on?(SCN[BM.st.chr]?BM.st.chr:""):scnPick()===SCN_RND?scnDrawn:scnPick();  // いまの対戦で使う背景
+/* ランダム：対戦を始めるたびに「標準＋所持ぶん」から引く。直前と同じものは続けない */
+let scnDrawn="";
+function scnDraw(){const l=["",...scnOwned()].filter(k=>k!==scnDrawn);scnDrawn=l[Math.random()*l.length|0]||""}
+/* 設定画面の見本。ランダムは候補の絵を縦に並べる */
+function scnLook(k){const l=k===SCN_RND?["",...scnOwned()].map(scnThumb):[scnThumb(k)],n=l.length;
+ return `background-image:${l.map(u=>`url(${u})`).join(",")};background-size:${n>1?l.map(()=>`${(100/n).toFixed(2)}% 100%`).join(","):"cover"};background-position:${n>1?l.map((u,i)=>`${(i*100/(n-1)).toFixed(2)}% 50%`).join(","):"center"};background-repeat:no-repeat`}
 /* 木漏れ日：不規則な半透明の光。位置は指定、揺れの速さと開始位置は乱数 */
 function scnSun(sun){if(!sun)return "";const r=(a,b)=>a+Math.random()*(b-a);
- return sun.at.map(([x,y,w,a],i)=>{const d=r(13,24);return `<i class="scp-sun${i%3}" style="left:${x}%;top:${y}%;--w:${w}vw;--a:${a};--c:${sun.rgb};--d:${d.toFixed(1)}s;--t:-${r(0,d).toFixed(1)}s"></i>`}).join("")}
+ return sun.at.map(([x,y,w,a],i)=>{const d=r(8,15);return `<i class="scp-sun${i%3}" style="left:${x}%;top:${y}%;--w:${w}vw;--sa:${a};--c:${sun.rgb};--d:${d.toFixed(1)}s;--t:-${r(0,d).toFixed(1)}s"></i>`}).join("")}
 /* 粒子：1個＝<i>。位置・大きさ・速さは乱数。盤面を邪魔しないよう、多くは左右の端に寄せる */
 function scnDots(fx){const r=(a,b)=>a+Math.random()*(b-a),side=()=>Math.random()<.5?r(0,20):r(80,98);
  return fx.map(([t,n])=>Array.from({length:n},(_,i)=>{
@@ -28,7 +35,7 @@ function scnDots(fx){const r=(a,b)=>a+Math.random()*(b-a),side=()=>Math.random()
    s=t==="fog"?r(380,640):t==="bubble"?r(10,30):t==="petal"?r(9,15):r(4,8),
    d=t==="fog"?r(34,56):t==="bubble"?r(15,27):t==="petal"?r(13,22):r(9,18);
   return `<i class="scp-${t}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s|0}px;--d:${d.toFixed(1)}s;--t:-${r(0,d).toFixed(1)}s;--x:${r(-70,70)|0}px;--h:${r(0,360)|0}"></i>`}).join("")).join("")}
-function scnApply(){const k=scnCur(),m=document.querySelector("main");let e=$("scn");
+function scnApply(){scnDraw();const k=scnCur(),m=document.querySelector("main");let e=$("scn");
  m.classList.toggle("scn",!!k);
  if(!k){if(e)e.remove();return}
  if(e&&e.dataset.k===k)return;
