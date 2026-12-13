@@ -81,16 +81,16 @@ async function mulligan(){
 }
 const sweep=async()=>{const d=[];S.board.forEach((b,i)=>{if(b&&pw(b,i)<=0)d.push(i)});if(!d.length)return;d.forEach(i=>{const el=document.querySelector(`#board [data-i="${i}"] .cd`);if(el)el.classList.add("fo")});await sleep(700);RMW="パワー0で";await rm(d)};
 const rm=async(ix,gs)=>{ix=ix.filter(i=>S.board[i]);if(!ix.length)return[];
- const g=gs||guardSet(),tr=[],dd=[];
+ const g=gs||guardSet(),tr=[],dd=[],gl=[];
  ix.forEach(i=>adj(i).forEach(j=>{const x=S.board[j];if(x&&!ix.includes(j))for(const f of x.card.f)if(f.w==="x"&&f.on(j,i))tr.push([x,j,f,i])}));
- const why=RMW;RMW="";ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else spill(b.o,c)}else{(S.yard||(S.yard=[[],[]]))[b.o].push(b.card);for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
+ const why=RMW;RMW="";ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const ak=S.board.findIndex((x,j)=>x&&x.o===b.o&&x.card.f.some(f=>f.w==="h")&&adj8(j).includes(i));if(ak>=0)gl.push([S.board[ak],ak]);const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else spill(b.o,c)}else{(S.yard||(S.yard=[[],[]]))[b.o].push(b.card);for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
  render();for(const[x,j,f,i]of tr)if(S.board[j]===x&&(!f.can||f.can(x,j,i)))await fire(x,j,f.run?{s:f.s,t:f.t,k:f.k||"up",run:(b,jj)=>f.run(b,jj,i)}:{s:"+1マナ",k:"up",run:()=>{gm(x.o,1)}});
+ for(const[x,j]of gl)if(S.board[j]===x)await fire(x,j,{s:"手札に戻す",t:"周囲の自分の木が撤去されたとき、代わりに-1コストして手札に加える",k:"mv",run:()=>{}});/* アカマツ */
  for(const[b,i,f]of dd)await fire(b,i,{s:f.s,t:f.t,k:f.k||"up",run:()=>f.run(b)});return ix};
 const isAct=c=>!!c&&c.a.includes("アクション");
 const pick=(o,{cells,hand,msg,cancel})=>new Promise(res=>{const L=cells||hand,sync=NET.on&&S.busy;if(o===1||S.bot0){if(sync)return netWait("choice").then(res);return res(cpuPick(o,L,{cells,hand,msg}))}
-  /* 選びようがないとき（対象が1つ／手札の候補がすべて同じカード）は、聞かずに決める。オンラインでは選んだ結果として送る */
-  const key=j=>{const c=S.hand[o][j];return[c.n,c.c,c.p,planned(o,c)].join()};
-  if(!cancel&&(L.length===1||(hand&&L.length&&L.every(j=>key(j)===key(L[0]))))){if(sync)netSend({k:"ch",v:L[0]});return res(L[0])}
+  /* 選びようがないとき（候補が1つだけ）は、聞かずに決める。同名カードが複数あっても自動では選ばない。オンラインでは選んだ結果として送る */
+  if(!cancel&&L.length===1){if(sync)netSend({k:"ch",v:L[0]});return res(L[0])}
   S.pk={cells,hand,res:sync?v=>{netSend({k:"ch",v});res(v)}:res,cancel};$("pp").textContent=msg;$("pp").classList.add("on");render()});
 document.addEventListener("click",e=>{if(!S.pk)return;if(e.target.closest("#tbar,#lgw,#ffw"))return;if(JD){e.stopPropagation();return}const c=e.target.closest("#board [data-i]"),h=e.target.closest("[data-h]");let v=null;
   if(c&&S.pk.cells&&S.pk.cells.includes(+c.dataset.i))v=+c.dataset.i;else if(h&&S.pk.hand&&S.pk.hand.includes(+h.dataset.h))v=+h.dataset.h;
@@ -104,14 +104,14 @@ const fire=async(b,i,f)=>{
   const cc=(s,k)=>k==="dn"?"debuff":/移動|戻/.test(s)?"mv":"buff";
   LG("fx",b.o,`${b.card.n}：${f.t||f.s||""}`);
   if(f.quiet){await f.run(b,i,T,hv);await mq();render();await sweep();await drainQ();return}   // 予約系：盤面のラベルも演出の待ちも出さない（ログには残す）
-  S.eff=1;showCard(b.card,pw(b,i),1);
+  S.eff=1;showCard(b.card,pw(b,i),1);const zm=()=>{if(!finfo.classList.contains("on")||finfo._c!==b.card){S.eff=1;showCard(b.card,pw(b,i),1)}};/* 撤去で閉じた拡大表示を、ラベルの前に出し直す */
   const T0=T.map(j=>S.board[j]),hl=k=>T.forEach((j,n)=>{if(S.board[j]!==T0[n])return;const el=document.querySelector(`#board [data-i="${j}"]`);if(el)el.classList.add(k==="dn"?"dn":"up")});
   if(f.steps){
     for(const st of f.steps){if(st.ok&&!st.ok(b,i,T))break;let r;
-      if(st.s){S.fx={cell:i,k:"clash",c:cc(st.s,st.k),txt:st.s};render();await sleep(1000);await tutEv("fx",{b,i,f})}
+      if(st.s){zm();S.fx={cell:i,k:"clash",c:cc(st.s,st.k),txt:st.s};render();await sleep(1000);await tutEv("fx",{b,i,f})}
       r=await st.run(b,i,T);await mq();S.fx=null;render();if(st.hl)hl(st.k);await sleep(st.hl?800:300);if(r===false)break}
     await sleep(300);await sweep();await drainQ();return}
-  S.fx={cell:i,k:"clash",c:cc(f.s,f.k),txt:f.s};render();await sleep(1100);await tutEv("fx",{b,i,f});
+  zm();S.fx={cell:i,k:"clash",c:cc(f.s,f.k),txt:f.s};render();await sleep(1100);await tutEv("fx",{b,i,f});
   await f.run(b,i,T,hv);await mq();S.fx=null;render();hl(f.k);await sleep(900);await sweep();await drainQ()};
 const onPlace=async cell=>{S.pd=(S.pd||0)+1;try{
   const nb=S.board[cell];if(!nb)return;
@@ -230,7 +230,7 @@ const PF='<svg class="pf" width="242" height="334" viewBox="0 0 242 334"><defs><
 const placeInfo=(el,right)=>{const r=$("board").getBoundingClientRect(),w=232,g=66;el.style.left=(right?Math.min(innerWidth-w-8,r.right+g):Math.max(8,r.left-w-g))+"px";if(right)el.style.right="auto"};
 const showCard=(c,p,F)=>{const info=F?finfo:INFO;if(F){finfo._c=c;finfo._p=p}else clearTimeout(unpin.t);info.classList.remove("un");info.classList.toggle("pin",!F&&PIN===c);info.style.setProperty("--ac",IC[c.d]);
   if(info._n===c.n&&info.classList.contains("on")&&info.querySelector(".ib")){const w=info.querySelector(".pwr");if(w){w.className="pwr "+(p>c.p?"up":p<c.p?"dn":"");w.textContent=p==null?"✦":p}}
-  else{info.innerHTML=ibHTML(c,p,false);info._n=c.n;fitPF(info)}
+  else{info.innerHTML=ibHTML(c,p,false,false,false,true);info._n=c.n;fitPF(info)}
   placeInfo(info,!!F);info.classList.add("on");tiltKick()};
 function setMana(m){const d=$("drop"),n=$("dn");if(d.dataset.v===String(m))return;const first=d.dataset.v===undefined;d.dataset.v=m;if(first){n.textContent=m;return}
   n.style.opacity=0;setTimeout(()=>{n.textContent=m;n.style.opacity=1;jig(1)},110)}
