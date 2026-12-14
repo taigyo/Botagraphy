@@ -16,7 +16,7 @@
 
 ## 現在の一覧
 
-v0.40 の全19ファイル（00〜18）から `tools/map.py` で生成。トップレベル宣言604件、ファイル間の重複なし（2026-12-14確認）。
+v0.41 の全19ファイル（00〜18）から `tools/map.py` で生成。トップレベル宣言606件、ファイル間の重複なし（2026-12-14確認）。
 
 ---
 ### 00-custom.js
@@ -26,7 +26,7 @@ FRD BKD FR_EX BK_EX FRI_K BKO_K FRI BKO friSave bkoSave friTotal frClock frHTML 
 adj fl SEL B D TODO TX mk adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck SPAWN_HINT grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire FIN addPt hcSync CARDS mkDeck pwSt pw AN
 
 ### 02-battle.js
-$ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned leaveHand planCancel PIN actT skh mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana HPOS render gauge arrow DR JD openBd
+$ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned leaveHand planCancel PIN actT skh mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana HPOS HNUM render gauge arrow DR JD openBd
 
 ### 03-art-detail.js
 ART ARTL ARTV stkV BGI drawBG MODE PX tiltRaf stk mdBtns ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick tiltTick
@@ -74,5 +74,5 @@ ENTR entHas ENT entrance
 
 
 ### 18-scene.js
-SCN SCN_STD SCN_RND scnStage scnHas scnDrawn scnDraw scnLook scnSun scnDots scnApply
+SCN SCN_STD SCN_RND scnStage scnHas scnDrawn scnDraw SCN_Q scnLook scnSun scnDots scnApply
 
