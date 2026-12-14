@@ -2,8 +2,9 @@
    ステージ＝キャラクター1人（STAGES）。難易度は共通の4段階（TIERS：弱い・ふつう・強い・試練）。
    ・各難易度の初クリアで ボタコイン +30。
    ・「弱い」初クリアでそのキャラのカード枠×STAGE_FR_N、「ふつう」クリアでそのキャラのカード裏面（どちらもショップに並ばない専用品）。
-   ・「強い」クリアで、そのキャラのデッキを獲得＝カードを所持に加え（04 の ownAdd）、デッキ一覧に相手のデッキをそのまま追加（stageDeckGet。枠・エフェクトは付かない。繰り返しても安全）。
-   ・「試練」クリアで、そのキャラクターが設定画面で使えるようになる（05 の choAdd）。盤面の背景も同時に解放（18-scene.js。クリア記録から判定）。
+   ・クリアするたび（何度でも）、相手デッキから3枚を出して1枚獲得（pickDraw/pickShow）。「試練」は3枚のうち1枚がメインカード。所持済みを選ぶと成長レベル+1（09 の lvUp）。
+   ・「強い」クリアで盤面の背景を解放（18-scene.js。クリア記録から判定）。
+   ・「試練」クリアで、そのキャラクターが設定画面で使えるようになる（05 の choAdd）。
    ・「試練」＝「強い」と同じ強さ＋ステージ固有の特殊ルール（STAGES[].trial → S.rule。仕組みは 02-battle.js の rcOne/rcs/rcGive と 01-cards.js の gm）。
    ステージを増やすときは STAGES に1件足すだけ（選択画面・進行・報酬は自動）。
      fx＝相手の全カードに付くエフェクト(07 の FXG のid)／fr＝相手のカードの枠／back＝相手のカード裏面（fr・backは00-custom.jsのFRD/BKD、報酬にもなる）／
@@ -43,16 +44,13 @@ function stageStart(){const st=STAGES[BM.stage];if(!st||!tierOpen(st,BM.tier))re
 /* 対戦設定（mode=stage）：右列＝ステージ一覧（名前とクリア状況だけ。試練までクリアしたステージは色が変わる）。クリックで詳細パネル（stageOpen）が開く */
 function stageCol(){return `<section class="bmc"><h3>ステージ</h3><div class="bml">${STAGES.map((s,i)=>{const n=stageCnt(s),all=tierDone(s,TIERS[TIERS.length-1]);return `<button class="bmd stg${all?" all":""}" data-s="stage" data-id="${i}"><span class="bmt"><b>${esc(s.name)}</b><em>${TIERS.map(t=>tierDone(s,t)?"●":"○").join("")}　クリア ${n}/${TIERS.length}${all?"　★":""}</em></span></button>`}).join("")}</div></section>`}
 function stageLv(){return ""}
-const stageDeckHas=st=>DKS.some(d=>d.stg===st.id);
-/* デッキ獲得：カードを所持に加え、相手のデッキをそのまま自分のデッキ一覧に追加（枠・エフェクトは付かない。裏面は持っていれば付く）。すでに追加済みなら何もしない */
-function stageDeckGet(b){const nw=ownAdd(stageNames(b));let added=false;if(!stageDeckHas(b)){const d=dkNew(b.who.name+"のデッキ",{main:b.deck.main,k:b.deck.k,bk:b.back});d.stg=b.id;DKS.push(d);dkSave();added=true}return{nw,added}}
 function stageRw(st,j){const t=TIERS[j],L=[],got=(f,x)=>`<li${f?' class="got"':""}>${x}${f?"<u>獲得済み</u>":""}</li>`;
   L.push(got(tierDone(st,t),`<i class="coin">B</i>初回クリアで ボタコイン +${STAGE_COIN}`));
   if(t.k==="w")L.push(got(tierDone(st,t),`<i class="stri">🖼</i>初回クリアで カード枠「${esc(FRD[st.fr].name)}」×${STAGE_FR_N}`));
   if(t.k==="n")L.push(got(BKO.includes(st.back),`<i class="stri">🂠</i>カード裏面「${esc(BKD[st.back].name)}」`));
-  if(t.k==="s")L.push(got(stageDeckHas(st),`<i class="stri">🎴</i>${esc(st.who.name)}のデッキを獲得`));
+  L.push(got(false,`<i class="stri">🎴</i>クリアするたび 3枚から1枚獲得${t.k==="t"?"（1枚はメインカード）":""}`));
+  if(t.k==="s")L.push(got(scnHas(st.chr),`<i class="stri">🏞</i>背景「${esc(st.name)}」が設定で使える`));
   if(t.k==="t")L.push(got(chHas(st.chr),`<i class="stri">👤</i>キャラクター「${esc(st.who.name)}」が設定で使える`));
-  if(t.k==="t")L.push(got(scnHas(st.chr),`<i class="stri">🏞</i>背景「${esc(st.name)}」が設定で使える`));
   return `<ul class="stgrw">${L.join("")}</ul>${t.k==="t"&&st.trial?`<p class="stgru"><b>${esc(st.trial.name)}</b>特殊ルール：${esc(st.trial.text)}</p>`:""}`}
 /* 詳細パネル：相手のキャラ（左右反転して向かい合う）・名前・難易度・クリア報酬（試練なら試練の内容）・挑む／戻る */
 function stageDetail(){const st=STAGES[BM.stage],t=TIERS[BM.tier],w=st.who;
@@ -78,9 +76,9 @@ function stageEnd(r){const st=BM.st;if(!st)return;
     const b=st.base;
     if(st.tier.k==="w"&&first){FRI[b.fr]=(FRI[b.fr]||0)+STAGE_FR_N;friSave();rw.push(`<span class="srw"><i class="stri">🖼</i>カード枠「${esc(FRD[b.fr].name)}」×${STAGE_FR_N}を獲得</span>`)}
     if(st.tier.k==="n"&&!BKO.includes(b.back)){BKO.push(b.back);bkoSave();rw.push(`<span class="srw">${bkHTML(b.back,"mini")}カード裏面「${esc(BKD[b.back].name)}」を獲得</span>`)}
-    if(st.tier.k==="s"){const r=stageDeckGet(b);if(r.added)rw.push(`<span class="srw"><i class="stri">🎴</i>デッキ獲得！　${esc(b.who.name)}のデッキ</span>`)}
     if(st.tier.k==="t"&&choAdd(st.chr))rw.push(`<span class="srw"><i class="stch" style="background-image:url(${chImg(st.chr)})"></i>キャラクター「${esc(st.who.name)}」が設定できるようになりました</span>`);
-    if(st.tier.k==="t"&&first)rw.push(`<span class="srw"><i class="stch scb" style="background-image:url(${scnThumb(st.chr)})"></i>背景「${esc(b.name)}」を獲得！　設定で選べます</span>`);
+    if(st.tier.k==="s"&&first)rw.push(`<span class="srw"><i class="stch scb" style="background-image:url(${scnThumb(st.chr)})"></i>背景「${esc(b.name)}」を獲得！　設定で選べます</span>`);
+    pickDraw(b,st.tier.k);setTimeout(pickShow,1400);
     if(nx&&tierOpen(st.base,j+1)){BM.tier=j+1;$("sresn").textContent=`次の難易度へ（${nx.name}）`;$("sresn").style.display=""}}
   else if(r==="CPUの勝ち")msg="惜しい…もう一度挑戦しよう";
   $("sresm").textContent=msg;$("srew").innerHTML=rw.join("")}
@@ -90,5 +88,23 @@ function stageEnd(r){const st=BM.st;if(!st)return;
   /* テスト用：ステージの進行・所持カード・所持キャラを「全部開ける」「最初に戻す」（押すとページを読み込み直す） */
   const H=$("home"),mk=(id,t,f)=>{const b=document.createElement("button");b.id=id;b.className="gdbg";b.textContent=t;b.onclick=()=>{f();location.reload()};H.append(b)};
   mk("tstA","ステージ全解放（テスト）",()=>{try{const c={};STAGES.forEach(s=>TIERS.forEach(t=>c[s.id+":"+t.k]=1));localStorage.setItem(STAGE_KEY,JSON.stringify({cleared:c}));localStorage.setItem(OWN_K,JSON.stringify(POOL.map(c=>c.n)));localStorage.setItem(CHO_K,JSON.stringify(CHR.map(c=>c.k)));localStorage.setItem(BKO_K,JSON.stringify([...BKO,...STAGES.map(s=>s.back)]));const f={...FRI};STAGES.forEach(s=>f[s.fr]=Math.max(f[s.fr]||0,STAGE_FR_N));localStorage.setItem(FRI_K,JSON.stringify(f))}catch(e){}});
-  mk("tstR","ステージ進行リセット（テスト）",()=>{try{[STAGE_KEY,OWN_K,CHO_K].forEach(k=>localStorage.removeItem(k));/* ショップで買った枠・裏面はそのまま、キャラ専用品と獲得したデッキだけ戻す */localStorage.setItem(BKO_K,JSON.stringify(BKO.filter(k=>k!=="std"&&!BK_EX.has(k))));const f={...FRI};FR_EX.forEach(k=>delete f[k]);localStorage.setItem(FRI_K,JSON.stringify(f));const k=DKS.filter(d=>!d.stg);if(k.length!==DKS.length){DKS=k.length?k:[dkNew("初期デッキ")];if(!DKS.some(d=>d.id===ACT))ACT=DKS[0].id;dkSave()}}catch(e){}});
+  mk("tstR","ステージ進行リセット（テスト）",()=>{try{[STAGE_KEY,OWN_K,CHO_K,PICK_K].forEach(k=>localStorage.removeItem(k));/* ショップで買った枠・裏面はそのまま、キャラ専用品と獲得したデッキだけ戻す */localStorage.setItem(BKO_K,JSON.stringify(BKO.filter(k=>k!=="std"&&!BK_EX.has(k))));const f={...FRI};FR_EX.forEach(k=>delete f[k]);localStorage.setItem(FRI_K,JSON.stringify(f));const k=DKS.filter(d=>!d.stg);if(k.length!==DKS.length){DKS=k.length?k:[dkNew("初期デッキ")];if(!DKS.some(d=>d.id===ACT))ACT=DKS[0].id;dkSave()}}catch(e){}});
 })();
+
+/* クリア報酬のカード選択。候補は選び終わるまで保存し、再読み込みしても残る */
+const PICK_K="bota_pick_v1",SPK=document.createElement("div");SPK.id="spick";document.body.append(SPK);let PICKT=0;
+const pickLoad=()=>{try{const a=JSON.parse(localStorage.getItem(PICK_K)||"[]");return Array.isArray(a)?a.filter(p=>Array.isArray(p)&&p.length&&p.every(n=>byN(n))):[]}catch(e){return[]}};
+const pickSave=a=>{try{localStorage.setItem(PICK_K,JSON.stringify(a))}catch(e){}};
+function pickDraw(st,k){const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  const nm=k==="t"?mix([st.deck.main,...mix(st.deck.k).slice(0,2)]):mix(st.deck.k).slice(0,3);pickSave([...pickLoad(),nm])}
+/* チュートリアル中と成長演出中は出さず、終わってから出す */
+function pickShow(){clearTimeout(PICKT);const q=pickLoad()[0];if(!q||SPK.classList.contains("on"))return;
+  if(GRES.classList.contains("on")||typeof TUT!=="undefined"&&TUT.on){PICKT=setTimeout(pickShow,800);return}
+  SPK.innerHTML=`<div class="spkw"><h3>カードを1枚選んでください</h3><p>持っているカードを選ぶと、成長レベルが1上がります</p><div class="spkr">${q.map(n=>{const have=owned(n),lv=gst(n).lv;return `<button class="spkc" data-n="${esc(n)}">${cardEl(byN(n)).outerHTML}<b class="${have?"up":"new"}">${have?`Lv.${lv} → ${lv+1}`:"NEW"}</b></button>`}).join("")}</div></div>`;
+  SPK.classList.add("on");fxScan()}
+function pickTake(b){const a=pickLoad(),n=b.dataset.n;if(!a[0]||!a[0].includes(n)||SPK.dataset.busy)return;SPK.dataset.busy="1";b.classList.add("sel");
+  setTimeout(()=>{delete SPK.dataset.busy;SPK.classList.remove("on");SPK.innerHTML="";a.shift();pickSave(a);
+    if(owned(n))lvUp(byN(n));else{ownAdd([n]);shopGet({t:"cd",id:n})}
+    if(a.length)PICKT=setTimeout(pickShow,2400)},450)}
+SPK.onclick=e=>{const b=e.target.closest(".spkc");if(b)pickTake(b)};
+addEventListener("load",()=>setTimeout(pickShow,900));

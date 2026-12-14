@@ -4,7 +4,9 @@ let CTAB=null,CNEW=null,CPOP=false,CTOP="fx",GSEL=null,RGPEND=null;/* RGPEND：�
 const GRES=document.createElement("div"),CUST=document.createElement("div");GRES.id="gres";CUST.id="cust";document.body.append(GRES,CUST);
 /* 詳細・成長を開いている間は背面の演出を止める（CSSの body.ov と、FXEの描画対象の絞り込みに使う） */
 {const E=["hmdt","dkdt","bdt","cust"].map(i=>document.getElementById(i)),sy=()=>document.body.classList.toggle("ov",E.some(e=>e&&e.classList.contains("on"))),mo=new MutationObserver(sy);E.forEach(e=>e&&mo.observe(e,{attributes:true,attributeFilter:["class"]}))}
-function growCard(c){const g=gst(c.n);if(COIN<GNEED)return;COIN-=GNEED;coinSave();const l0=g.lv;g.lv++;RGPEND={from:(l0%10)*10,to:(g.lv%10)*10,wrap:g.lv%10===0};
+function growCard(c){const g=gst(c.n);if(COIN<GNEED)return;COIN-=GNEED;coinSave();const l0=g.lv;RGPEND={from:(l0%10)*10,to:((l0+1)%10)*10,wrap:(l0+1)%10===0};lvUp(c)}
+/* レベル+1と演出（コインの支払いは呼ぶ側） */
+function lvUp(c){const g=gst(c.n),l0=g.lv;g.lv++;
   let got=null;const give=id=>{got={id,...FXG[id]};g.own.push(id);CNEW=id;CTAB=got.cat};
   /* 1レベルにつき1つ。10の倍数のレベルは固有（持っていない固有が無ければ一般） */
   if(g.lv%10===0){const u=fxUni(c.n).filter(id=>!g.own.includes(id));if(u.length)give(fxPick(u))}

@@ -13,7 +13,7 @@ const SCN={
 const SCN_STD="img/sc-std-thumb-b93301.webp";
 const SCN_RND="rnd";
 const scnStage=k=>STAGES.find(s=>s.chr===k),
- scnHas=k=>{const s=SCN[k]&&scnStage(k);return !!s&&tierDone(s,TIERS.find(t=>t.k==="t"))},
+ scnHas=k=>{const s=SCN[k]&&scnStage(k);return !!s&&tierDone(s,TIERS.find(t=>t.k==="s"))},
  scnOwned=()=>Object.keys(SCN).filter(scnHas),
  scnName=k=>k===SCN_RND?"ランダム":SCN[k]&&scnStage(k)?scnStage(k).name:"標準",
  scnThumb=k=>SCN[k]?SCN[k].thumb:SCN_STD,
