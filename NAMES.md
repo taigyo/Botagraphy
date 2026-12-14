@@ -16,7 +16,7 @@
 
 ## 現在の一覧
 
-v0.41 の全19ファイル（00〜18）から `tools/map.py` で生成。トップレベル宣言606件、ファイル間の重複なし（2026-12-14確認）。
+v0.42 の全20ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言618件、ファイル間の重複なし（2026-12-14確認）。
 
 ---
 ### 00-custom.js
@@ -75,4 +75,7 @@ ENTR entHas ENT entrance
 
 ### 18-scene.js
 SCN SCN_STD SCN_RND scnStage scnHas scnDrawn scnDraw SCN_Q scnLook scnSun scnDots scnApply
+
+### 19-transition.js
+SCR_MS SCR_EASE SCR_CALM scrIn scrSeq scrPt scrEdge scrXY scrArea scrBand scrRun scrGo
 

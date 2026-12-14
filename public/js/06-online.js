@@ -68,7 +68,7 @@ function netEndUpdate(){if(!NE.dataset.on||!S)return;const s=ON.st,me=s&&s.playe
   const r=S.res==="あなたの勝ち"?"勝利！":S.res==="CPUの勝ち"?"敗北…":"引き分け";
   NE.innerHTML=`<b>${r}</b><span>${gone?"相手が退室しました":me&&me.rm?"相手の返事を待っています…":op&&op.rm?"相手が再戦を希望しています":""}</span><button class="obtn" data-e="rematch"${gone?" disabled":""}>${me&&me.rm?"再戦を取り消す":"再戦"}</button><button class="obtn sub" data-e="back">戻る</button>`}
 NE.onclick=e=>{const b=e.target.closest("[data-e]");if(!b||b.disabled)return;pop(b);if(b.dataset.e==="rematch"){const s=ON.st,me=s&&s.players[s.you];wsSend({t:"rematch",v:!(me&&me.rm)})}else netBack()};
-function netBack(){netLeave();bsetOpen();bsFlip(true,true)}
+function netBack(){scrGo(()=>{netLeave();bsetOpen();bsFlip(true,true)},"back")}
 function netToLobby(){NE.style.display="none";NE.dataset.on="";NET.on=false;NET.dead=false;NET.ack=0;NET.endAt=0;ON.go=null;document.body.classList.remove("net");bsetOpen();bsFlip(true,true)}
 let nbTxt="";
 function netBanner(t){nbTxt=t;NB.innerHTML=t?esc(t):"";NB.style.display=t?"block":"none"}

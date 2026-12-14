@@ -77,7 +77,7 @@ function psList(k){const pp=PS.querySelector(".ppop");if(!pp)return;if(PSP===k){
 function psName(on){const b=PS.querySelector(".pcN"),i=PS.querySelector(".pcNi");if(!b||!i)return;if(on){psClose();b.style.display="none";i.style.display="block";i.value=PROF.name;i.focus();i.select()}else{i.style.display="none";b.style.display="";PS.querySelector(".pcN b").textContent=PROF.name}}
 PS.onclick=e=>{const b=e.target.closest("button");
  if(!b){if(!e.target.closest(".ppop"))psClose();return}
- if(b.id==="psbk"){PS.classList.remove("on");psClose();homeOpen();return}
+ if(b.id==="psbk"){scrGo(()=>{PS.classList.remove("on");psClose();homeOpen()},"back");return}
  if(b.dataset.p){psClk(b);if(b.dataset.p==="nm")psName(true);else psList(b.dataset.p);return}
  if(b.dataset.ch){if(b.dataset.ch!==PROF.ch){PROF.ch=b.dataset.ch;profSave();psSync();psClk(PS.querySelector(".pcC"),"chg")}psClose();return}
  if(b.dataset.bg!==undefined){if(b.dataset.bg!==scnPick()){PROF.bg=b.dataset.bg;profSave();psSync();psClk(PS.querySelector(".pcS"),"clk")}psClose();return}
@@ -87,13 +87,13 @@ PS.addEventListener("input",e=>{if(e.target.id==="psnm"){PROF.name=e.target.valu
 PS.addEventListener("focusout",e=>{if(e.target.id==="psnm")psName(false)});
 PS.addEventListener("keydown",e=>{if(e.target.id==="psnm"&&(e.key==="Enter"||e.key==="Escape")){e.stopPropagation();e.target.blur()}});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&PS.classList.contains("on")&&PSP)psClose()});
-$("hpset").onclick=psOpen;profShow();coinShow();
+$("hpset").onclick=()=>scrGo(psOpen);profShow();coinShow();
 
 function soloStart(){NET.on=false;document.body.classList.remove("net");$("bset").classList.remove("on");$("bmat").classList.remove("on");$("home").classList.remove("on");started=true;init()}
-$("hbB").onclick=bsetOpen;
-$("bsbk").onclick=()=>{if(bsFl)bsFlip(false);else bsetClose()};
-$("bsc1").onclick=()=>{pop($("bsc1"));if(!bsFl)setTimeout(()=>bmatOpen(soloTab()),260);else onlRandomDirect()};
-$("bsc2").onclick=()=>{pop($("bsc2"));if(!bsFl)bsFlip(true);else bmatOpen("room")};
+$("hbB").onclick=()=>scrGo(bsetOpen);
+$("bsbk").onclick=()=>{if(bsFl)bsFlip(false);else scrGo(bsetClose,"back")};
+$("bsc1").onclick=()=>{pop($("bsc1"));if(!bsFl)setTimeout(()=>scrGo(()=>bmatOpen(soloTab())),260);else onlRandomDirect()};
+$("bsc2").onclick=()=>{pop($("bsc2"));if(!bsFl)bsFlip(true);else scrGo(()=>bmatOpen("room"))};
 
 /* ---- 対戦設定：デッキ選択（ソロ・ランダム・ルーム共通）。自分のデッキ／ソロはCPUのデッキも選べる ---- */
 const BMT=document.createElement("div");BMT.id="bmat";document.body.append(BMT);
@@ -119,16 +119,16 @@ function bmatGo(){if(BM.my){ACT=BM.my;dkSave()}
   if(BM.mode==="solo"||BM.mode==="stage"){if(BM.mode==="stage"){if(!stageStart())return}else BM.st=null;BMT.classList.remove("on");soloStart()}else{ON.dk=BM.my;if(BM.mode==="random")onlRandom();else onlRoomMenu()}}
 function bmatEdit(){const k=DKS.findIndex(d=>d.id===BM.my);SELD=k>=0?k:0;DKRET=1;BMT.classList.remove("on");$("dkb").classList.add("on");TOAST="";dkRender()}
 BMT.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;pop(b);
-  if(b.id==="bmbk")setTimeout(bmatBack,120);
+  if(b.id==="bmbk")setTimeout(()=>scrGo(bmatBack,"back"),120);
   else if(b.dataset.s==="tab"){soloTab(b.dataset.id);bmatOpen(b.dataset.id)}
   else if(b.dataset.s==="tier")tierPick(+b.dataset.id)
   else if(b.dataset.s==="stage")stageOpen(+b.dataset.id)
   else if(b.dataset.a==="fight")stageFight()
   else if(b.dataset.a==="stclose")stageClose()
   else if(b.dataset.s){if(b.dataset.s==="my"){BM.my=b.dataset.id;ACT=BM.my;dkSave()}else if(b.dataset.s==="lv"){BM.lv=+b.dataset.id;try{localStorage.setItem("cpuLv",BM.lv)}catch(e){}BMT.querySelector(".bmlb").style.setProperty("--v",BM.lv)}else BM.cpu=b.dataset.id;BMT.querySelectorAll(`[data-s="${b.dataset.s}"]`).forEach(x=>x.classList.toggle("on",x===b))}
-  else if(b.dataset.a==="edit")setTimeout(bmatEdit,150);else if(b.dataset.a==="go")setTimeout(bmatGo,150)};
-$("sresr").onclick=()=>{$("sres").classList.remove("on");init()};
-$("sresb").onclick=()=>{$("sres").classList.remove("on");bmatOpen(BM.st?"stage":"solo")};
+  else if(b.dataset.a==="edit")setTimeout(()=>scrGo(bmatEdit),150);else if(b.dataset.a==="go")setTimeout(()=>BM.mode==="solo"||BM.mode==="stage"?scrGo(bmatGo,"bloom"):bmatGo(),150)};
+$("sresr").onclick=()=>scrGo(()=>{$("sres").classList.remove("on");init()},"bloom");
+$("sresb").onclick=()=>scrGo(()=>{$("sres").classList.remove("on");bmatOpen(BM.st?"stage":"solo")},"back");
 
 const onl=$("onl"),obox=$("obox");
 const onlShow=h=>{obox.innerHTML=h;onl.classList.add("on")};

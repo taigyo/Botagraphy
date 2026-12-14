@@ -135,7 +135,7 @@ function shopOpen(){SHS={t:"",h:0};shopRender();SH.classList.add("on");shopTimer
 new MutationObserver(()=>document.body.classList.toggle("shopon",SH.classList.contains("on"))).observe(SH,{attributes:true,attributeFilter:["class"]});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SH.classList.contains("on")){shopRender();shopTimer()}});
 SH.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
- if(b.dataset.s==="back"){SH.classList.remove("on");clearTimeout(SHT);homeOpen()}
+ if(b.dataset.s==="back"){scrGo(()=>{SH.classList.remove("on");clearTimeout(SHT);homeOpen()},"back")}
  else if(b.dataset.s==="preview"){const it=shopLineup(shopSync()).find(x=>x.k===b.dataset.k);if(it){pvwOpen(it.t,it.id);shopSay("気になりますか？どうぞご覧ください。",0)}}
  else if(b.dataset.s==="refresh"){SHOP.n=(SHOP.n||0)+1;SHOP.sold=[];shopSave();SHS={t:"",h:0};shopRender();shopSay("新しい品が届きましたよ。",0)}
  else if(b.dataset.s==="buy"){const it=shopLineup(shopSync()).find(x=>x.k===b.dataset.k);if(!it||SHOP.sold.includes(it.k)||COIN<it.price||shopOwned(it))return;shopConfirm(it)}};
@@ -151,7 +151,7 @@ SHC.onclick=e=>{const b=e.target.closest("[data-s]");if(SHC.classList.contains("
  COIN-=it.price;coinSave();
  if(it.t==="fx"){INV[it.id]=(INV[it.id]||0)+1;invSave()}else if(it.t==="fr"){FRI[it.id]=(FRI[it.id]||0)+1;friSave()}else if(it.t==="bk"){BKO.push(it.id);bkoSave()}else if(it.t==="ic"){ICO.push(it.id);icoSave()}else{TTO.push(it.id);ttoSave()}
  SHOP.sold.push(k);shopSave();SHN=k;shopRender();shopSay("お買い上げ、ありがとうございます！",1);shopGet(it)};
-$("hbS").onclick=shopOpen;
+$("hbS").onclick=()=>scrGo(shopOpen);
 
 const fxR=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)},fxX=(s,k)=>(6+fxR(s,k+500)*88).toFixed(1),
  fxSP=(s,k)=>`left:${(12+fxR(s,k+700)*76).toFixed(1)}%;top:${(10+fxR(s,k+900)*78).toFixed(1)}%;`;

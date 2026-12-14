@@ -44,7 +44,7 @@ function dkRender(){
   if(document.activeElement!==$("dkname"))$("dkname").value=D.name;
   const full=dkFull(D);const ak=$("dkact");ak.textContent=D.id===ACT?"★":"☆";ak.classList.toggle("is",D.id===ACT);ak.title=D.id===ACT?"使用中のデッキ":full?"対戦で使う":"25枚そろうと使えます";ak.disabled=!full||D.id===ACT;$("dkdel").disabled=DKS.length<2;
   const n=dkCnt(D),c=$("dkc");c.textContent=`${n} / 25`;c.className=n===25?"ok":"ng";
-  $("dkm").textContent=TOAST||(D.id===ACT&&!full?"未完成のため、対戦では初期構成のデッキを使います":"");
+  $("dkm").textContent=TOAST||(D.id===ACT&&!full?"未完成のため、対戦ではデフォルトデッキを使います":"");
   const L=$("dkdk");L.innerHTML="";const mr=document.createElement("div");mr.className="dkmain";mr.appendChild(D.main?cardEl(byN(D.main)):emptyEl("メイン"));
   {const bb=document.createElement("button");bb.className="dkbk";bb.title="裏面を選ぶ";bb.innerHTML=bkHTML(D.bk||"std","bkc");bb.onclick=bkpOpen;mr.appendChild(bb)}
   L.appendChild(mr);
@@ -58,7 +58,7 @@ function dkRender(){
   const R=$("dkg"),st=R.scrollTop;R.innerHTML="";HITS=0;
   [["メイン",MAINS],["通常カード",NORM],["トークン",TOKS]].forEach(([t,a])=>{const hh=document.createElement("h3");hh.textContent=t;if(t==="メイン")hh.dataset.t="メイン";R.appendChild(hh);const gg=document.createElement("div");gg.className="dkgr";
     a.filter(c=>owned(c.n)).filter(dkMatch).forEach(c=>{HITS++;const e=cardEl(c);if(c.n===D.main||D.k.includes(c.n)){e.classList.add("in");e.insertAdjacentHTML("beforeend",'<b class="dkok">✓</b>')}gg.appendChild(e)});if(!gg.childElementCount)hh.remove();else R.appendChild(gg)});if(!HITS){const p=document.createElement("p");p.className="dkno";p.textContent="該当するカードがありません";R.appendChild(p)}
-  {const lk=POOL.filter(c=>!owned(c.n)).length;if(lk){const p=document.createElement("p");p.className="dkno dklk";p.textContent=`未入手のカードが、あと${lk}種あります。ソロのステージで手に入ります`;R.appendChild(p)}}
+  {const lk=POOL.filter(c=>!owned(c.n)).length;if(lk){const p=document.createElement("p");p.className="dkno dklk";p.textContent=`未入手のカードが、あと${lk}種あります`;R.appendChild(p)}}
   R.scrollTop=st}
 const dkCards=D=>[...(D.main?[[byN(D.main),1]]:[]),...D.k.map(n=>[byN(n),2])];
 function dkToggle(n){const D=DKS[SELD],c=byN(n);TOAST="";if(!owned(n))return;if(c.tok){TOAST="トークンはデッキに入れられません";dkRender();return}
@@ -78,8 +78,8 @@ dkb.addEventListener("click",e=>{if(DKL){DKL=0;return}if(e.target.closest("#dkdt
 $("dkname").oninput=e=>{DKS[SELD].name=e.target.value||"デッキ";dkSave()};$("dkname").onchange=dkRender;
 $("dkact").onclick=()=>{ACT=DKS[SELD].id;dkSave();dkRender()};
 $("dkdel").onclick=()=>{if(DKS.length<2)return;const d=DKS.splice(SELD,1)[0];if(d.id===ACT)ACT=DKS[0].id;SELD=0;dkSave();dkRender()};
-$("hbD").onclick=()=>{DKRET=0;$("home").classList.remove("on");$("dkb").classList.add("on");SELD=Math.max(0,DKS.findIndex(d=>d.id===ACT));TOAST="";dkRender()};
-$("dkbk").onclick=()=>{if(DKRET){DKRET=0;$("dkb").classList.remove("on");$("dkdt").classList.remove("on");bmatOpen()}else homeOpen()};
+$("hbD").onclick=()=>scrGo(()=>{DKRET=0;$("home").classList.remove("on");$("dkb").classList.add("on");SELD=Math.max(0,DKS.findIndex(d=>d.id===ACT));TOAST="";dkRender()});
+$("dkbk").onclick=()=>scrGo(()=>{if(DKRET){DKRET=0;$("dkb").classList.remove("on");$("dkdt").classList.remove("on");bmatOpen()}else homeOpen()},"back");
 
 
 /* デッキの裏面を選ぶ（所持している裏面から。デッキごとに丸ごと装着・消費しない） */

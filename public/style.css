@@ -2335,3 +2335,15 @@ body:has(#home.on,#bmat.on,#bset.on,#pset.on,#dkb.on) #scn i{animation-play-stat
 body:has(#home.on,#bmat.on,#bset.on,#pset.on,#dkb.on) #scn span{animation-play-state:paused}
 /* v0.41 手札のコスト・パワーが変わったときのポップ */
 #hand .card>b.spop,#hand .card>small.spop{animation:spop .55s cubic-bezier(.2,.9,.3,1.4) both}
+
+/* v0.42 画面切り替え（19-transition.js） */
+::view-transition{pointer-events:none}
+::view-transition-group(*){animation:none}
+::view-transition-old(*),::view-transition-new(*){animation:none;mix-blend-mode:normal}
+::view-transition-old(scr-rib-a),::view-transition-old(scr-rib-b){display:none}
+.scr-rib{position:fixed;inset:0;pointer-events:none;z-index:6000}
+::view-transition-new(scr-rib-a),::view-transition-new(scr-rib-b){clip-path:polygon(0 0,0 0,0 0)}
+.scr-rib.a{view-transition-name:scr-rib-a;background:linear-gradient(180deg,#d9f6a6,#8fe0b6 45%,#7fd8ca);opacity:.92}
+.scr-rib.b{view-transition-name:scr-rib-b;background:linear-gradient(180deg,#ffe9a8,#e9c46a);opacity:.85}
+/* 切り替え演出があるときは、画面ごとのふわっと表示は重ねない */
+:root.has-vt #shop.on,:root.has-vt #cust.on{animation:none}

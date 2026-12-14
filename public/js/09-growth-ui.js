@@ -66,7 +66,7 @@ PVW.onclick=e=>{const b=e.target.closest("[data-p]"),p=b&&b.dataset.p;
 addEventListener("keydown",e=>{if(e.key==="Escape")pvwClose()});
 function custOpen(c){GCUR=c;CNEW=null;CTOP="fx";GSEL=null;custRender();CUST.classList.add("on")}
 CUST.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,c=GCUR,g=gst(c.n);pop(b);
-  if(a==="close"){CUST.classList.remove("on");if($("dkdt").classList.contains("on"))dkDetail(c.n)}
+  if(a==="close"){scrGo(()=>{CUST.classList.remove("on");if($("dkdt").classList.contains("on"))dkDetail(c.n)},"back")}
   else if(a==="tog"){const id=b.dataset.id;CNEW=null;if(g.eq.includes(id))g.eq=g.eq.filter(x=>x!==id);else if(g.own.includes(id))fxEquip(g,id);gsave();custList();fxScan()}
   else if(a==="tab"){CTAB=b.dataset.k;custList()}
   else if(a==="top"){CTOP=b.dataset.k;GSEL=null;custList()}
@@ -76,7 +76,7 @@ CUST.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dat
   else if(a==="gapply"){const id=(GSEL||"").replace(/^fx:/,"");if(!id||!INV[id]||g.own.includes(id)||!fxOk(id,c.n))return;INV[id]--;if(INV[id]<=0)delete INV[id];invSave();g.own.push(id);gsave();CNEW=id;CTAB=FXG[id].cat;CTOP="fx";GSEL=null;custList();toast(`「${esc(FXG[id].name)}」が${esc(c.n)}専用になりました`)}
   else if(a==="grow")growCard(c);
   else if(a==="dbg"){COIN+=10;coinSave();custLeft()}};
-document.addEventListener("click",e=>{const b=e.target.closest("button[data-gr]");if(!b)return;e.stopPropagation();pop(b);custOpen(byN(b.dataset.gr))},true);
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-gr]");if(!b)return;e.stopPropagation();pop(b);scrGo(()=>custOpen(byN(b.dataset.gr)))},true);
 window.BG={add:n=>{COIN+=n|0;coinSave()},reset:()=>{GR={items:0,cards:{}};gsave()},get:()=>GR};
 init();
 homeOpen();

@@ -11,7 +11,7 @@
 ```
 public/index.html   画面の骨組み。jsは番号順に読み込む
 public/style.css    見た目。新しいCSSは末尾に足す
-public/js/00〜18    ゲーム本体（下の地図）
+public/js/00〜19    ゲーム本体（下の地図）
 public/img/         カード絵・アイコン（名前は 用途-ハッシュ.拡張子）
 src/worker.js       オンライン用サーバー（Worker + Durable Objects）
 tools/              生成・変換・テスト用スクリプト
@@ -41,6 +41,7 @@ jsは普通の `<script>` を番号順に読み、全ファイルでグローバ
 - 14-lines … ステージ相手のセリフ
 - 15〜17-entrance … メインカードの登場演出
 - 18-scene … 盤面・手札エリアの背景（ステージごと／設定で選択）
+- 19-transition … 画面切り替えの演出（`scrGo`）
 
 分野別の詳細：`docs/battle.md` / `docs/growth-shop.md` / `docs/solo-tutorial.md` / `docs/online.md` / `docs/cpu.md` / `docs/entrance.md` / `docs/design.md`
 
