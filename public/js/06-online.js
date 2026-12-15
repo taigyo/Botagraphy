@@ -33,7 +33,7 @@ function netRecv(m){
   if(m.q&&m.q<=NET.ack)return;if(m.q)NET.ack=m.q;
   if(m.t==="plans")netPush("plans:"+m.turn,m.p);
   else if(m.t==="opp_left"){if(NET.on){if(S&&S.over){NET.oppGone=1;netEndUpdate()}else netForfeitWin("相手が退室しました")}}
-  else{const d=m.d||{};if(d.k==="ch")netPush("choice",d.v);else if(d.k==="out")netPush("out",d.v);else if(d.k==="mull")netPush("mull",1);else if(d.k==="ff"){if(NET.on&&S&&!S.over){LG("end",1,"降参しました");forceEnd("あなたの勝ち",OPN()+"が降参しました");netOut({t:"done"})}}else if(d.k==="sum"){NET.sums[d.t]=d.h;netCheck(d.t)}}
+  else{const d=m.d||{};if(d.k==="ch")netPush("choice",d.v);else if(d.k==="out")netPush("out",d.v);else if(d.k==="mull")netPush("mull",d.g==null?1:d.g);else if(d.k==="ff"){if(NET.on&&S&&!S.over){LG("end",1,"降参しました");forceEnd("あなたの勝ち",OPN()+"が降参しました");netOut({t:"done"})}}else if(d.k==="sum"){NET.sums[d.t]=d.h;netCheck(d.t)}}
 }
 function netState(m){const op=m.players[1-m.you];NET.opp=op?op.name:NET.opp;if(S&&S.who&&NET.on&&typeof bui==="function")bui(1);NET.off=op&&op.online===false?(NET.off||Date.now()):0;netEndUpdate()}
 function netStartGame(g){ON.go=g;onl.classList.remove("on");initOnline(g)}
@@ -49,7 +49,7 @@ function initOnline(g){
   if(typeof scnApply==="function")scnApply();
   const MN0=S.deck[0].find(c=>c.m===1);for(let i=0;i<3;i++){dr(0);dr(1)}
   const s0=S;S.busy=true;
-  (typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(async()=>{if(S!==s0)return;const tk=CARDS.find(c=>c.n===(MN0&&MN0.tk||"牡丹のはなびら"));S.hand[0].push({...tk,nw:Date.now()});S.hand[1].push(PH());render();netSend({k:"mull"});await netWait("mull");if(S!==s0)return;S.busy=false;next()});
+  (typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(async()=>{if(S!==s0)return;const g0=mainGive(0,MN0);if(g0)S.hand[0].push({...g0.c,nw:Date.now()});render();netSend({k:"mull",g:g0?1+g0.d:0});const gv=await netWait("mull");if(S!==s0)return;if(gv===2)S.deck[1].pop();if(gv>0)S.hand[1].push(PH());render();S.busy=false;next()});
 }
 function netForfeitWin(msg){if(!NET.on||NET.dead||!S||S.over)return;NET.oppGone=1;NET.dead=true;LG("end",-1,msg+"（不戦勝）");forceEnd("あなたの勝ち",msg+"（不戦勝）");netBanner("")}
 function netLeave(){if(NET.on){netFlush({t:"leave"})}NE.style.display="none";NE.dataset.on="";NET.on=false;NET.dead=true;ON.bye=1;try{ON.ws&&ON.ws.close()}catch{}ON.ws=null;document.body.classList.remove("net");netBanner("")}

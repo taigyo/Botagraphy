@@ -2460,3 +2460,10 @@ body:has(#home.on,#bmat.on,#bset.on,#pset.on,#dkb.on) #scn span{animation-play-s
 .card.ill.ac-tmg,.dkc.ill.ac-tmg{background-image:url(img/card-ill-ac-tmg-95f056.webp)}
 .card.ill.ac-tmt,.dkc.ill.ac-tmt{background-image:url(img/card-ill-ac-tmt-789291.webp)}
 .card.ill.ac-yms,.dkc.ill.ac-yms{background-image:url(img/card-ill-ac-yms-e0497e.webp)}
+
+/* v0.44 葉面散布のマス選択：マスだけを、ゆっくり・弱く（カードは動かさない） */
+.cell.tgs{outline-color:#ffd45e99;animation:tgs 2.6s ease-in-out infinite}
+@keyframes tgs{50%{box-shadow:0 0 0 2px #ffe9a055,0 0 12px 3px #ffd45e66;filter:brightness(1.06)}}
+.cell.tgs:hover{transform:none;animation:tgs 1.8s ease-in-out infinite;outline-color:#ffe9a0}
+.cell.tgs:active{transform:none}
+.cell.tgs .ej,.cell.tgs:hover .ej,.cell.tgs .ej.ic{animation:none}
