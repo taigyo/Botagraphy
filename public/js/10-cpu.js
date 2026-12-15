@@ -65,6 +65,7 @@ function aiTrig(c,b,i){let r=0;
 const AI_BAD=5;
 const AI_USE={
   "ハナミズキ":(c,b)=>c.H.some(h=>h!==b.card&&!c.used.has(h)&&!h.hid&&h.a.includes("木")&&h.c>0)?0:-AI_BAD,   // -1コストにする木が手札にない（hvfは自分自身を数えるのでここで判定）
+  "キュウリ":(c,b)=>c.H.some(h=>h!==b.card&&!c.used.has(h)&&!h.hid&&h.a.includes("野菜")&&h.c>0)?0:-AI_BAD,   // -2コストにする野菜が手札にない
   "クレマチス":(c,b,i)=>SEL.op(b,i).length?0:-AI_BAD*.5,   // -4する相手カードがない
   "ネモフィラ":()=>S.turn>5?-AI_BAD*.6:0,
   "マンゴー":(c,b)=>S.pts[1-b.o]+1>=S.win?-AI_BAD*3:0,   // 相手に勝利点を渡してしまう                   // +5は4〜5ターン目だけ
@@ -99,7 +100,7 @@ function aiSynD(c,X,mv,dep,pc,cache){const hs=dep.filter(h=>h!==mv.card);if(!hs.
 const AI_SYN=.35;   // 潜在パワー1あたりのスコア
 
 /* アクション（牡丹のはなびら・剪定・トレリス）。t＝対象マス（rndは-1） */
-function aiAct(c,card,t){const f=card.f.find(x=>x.w==="a"),n=/\+(\d)(?!マナ|枚)/.exec(f.t),mn=/\+(\d)マナ/.exec(f.t);let r=0;
+function aiAct(c,card,t){if(card.n==="葉面散布"){lnX(t).forEach(j=>{const x=S.board[j];if(x&&x.o===c.o)c.vb(j,1)});return 0}const f=card.f.find(x=>x.w==="a"),n=/\+(\d)(?!マナ|枚)/.exec(f.t),mn=/\+(\d)マナ/.exec(f.t);let r=0;
   if(!f.rnd&&t>=0&&n)c.vb(t,+n[1]);if(mn)r+=AI_V.mana*mn[1]*c.P.fx;if(f.rnd)r+=2.2*c.P.fx;return r}
 const aiSample=(L,n)=>{if(L.length<=n)return L;const a=[...L];for(let k=0;k<n;k++){const j=k+rnd(a.length-k);[a[k],a[j]]=[a[j],a[k]]}return a.slice(0,n)};
 const aiGauss=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.4;
@@ -113,7 +114,7 @@ function aiScore(o,X){const s=sums(),pr=[];let sh=0;
 function aiPlan(o,lv,opt){
   const P=cpuP(lv,opt),H=S.hand[o],U=[],t0=performance.now();
   const vs=(j,v)=>{const w=S.board[j];S.board[j]=v;U.push(()=>{S.board[j]=w})};
-  const vb=(j,n)=>{const x=S.board[j];if(!x||(n>0&&noUp(j)))return;const w=x.bonus;x.bonus=(w||0)+n;U.push(()=>{x.bonus=w})};
+  const vb=(j,n)=>{const x=S.board[j];if(!x||(n>0&&noUp(j))||(n<0&&noDn(j)))return;const w=x.bonus;x.bonus=(w||0)+n;U.push(()=>{x.bonus=w})};
   const undo=m=>{while(U.length>m)U.pop()()};
   let plan=[];
   try{

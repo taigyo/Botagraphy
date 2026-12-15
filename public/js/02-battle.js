@@ -118,7 +118,7 @@ const onPlace=async cell=>{S.pd=(S.pd||0)+1;try{
   const nb=S.board[cell];if(!nb)return;
   for(let j=0;j<36;j++){const sb=S.board[j];if(!sb||sb===nb)continue;
     for(const f of sb.card.f)if(f.w==="t"&&f.on(sb,j,nb,cell))await fire(sb,j,f.run?{...f,k:f.k||"up",run:(b2,i2,T2,hv)=>f.run(sb,j,nb,cell,hv)}:{s:"+"+f.n,k:"up",tg:()=>[cell],run:()=>{gb(cell,f.n)}})}
-  for(const f of nb.card.f)if(f.w==="p")await fire(nb,cell,f);
+  for(const f of nb.card.f)if(f.w==="p"){if(S.board[cell]!==nb)break;await fire(nb,cell,f)}
   while(S.q.length){const c=S.q.shift();if(S.board[c])await onPlace(c)}}finally{S.pd--}};
 async function commit(){try{await commitRun()}catch(e){if(e!==FIN)throw e;await finEnd()}}
 async function commitRun(){
@@ -150,8 +150,8 @@ async function commitRun(){
   if(c0>c1){S.pts[0]=Math.min(S.win,S.pts[0]+1);S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]=Math.min(S.win,S.pts[1]+1);S.pop=1;msg=OPN()+"が1点"}
   lgArea(sm,w);LG("pt",c0>c1?0:c1>c0?1:-1,c0===c1?"引き分けのターン（得点なし）":`エリア ${c0}–${c1} で1点獲得（得点 ${S.pts[0]}–${S.pts[1]}）`);S.log=`エリア ${c0} – ${c1}：${msg}`;stSay(c0>c1?"ptFoe":c1>c0?"ptSelf":"draw");if(c0!==c1){flyPt(c0>c1?0:1);await sleep(1250)}render();await sleep(900);if(c0!==c1)await tutEv("point",{who:c0>c1?0:1});
   let over=S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max;
-  if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===b.o)for(const f of b.card.f)if(f.w==="v")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}over=over||S.pts[0]>=S.win||S.pts[1]>=S.win;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
-  S.jq=[];if(NET.on)netSum(over);
+  if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===b.o)for(const f of b.card.f)if(f.w==="v")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}[0,1].forEach(o=>S.hand[o].forEach(c=>{if(!c.hid&&c.p!=null&&c.f&&c.f.some(f=>f.w==="k")){c.p++;if(o===0)LG("fx",0,`${c.n}：手札でターン終了時+1`)}}));over=over||S.pts[0]>=S.win||S.pts[1]>=S.win;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
+  S.ta=null;S.jq=[];if(NET.on)netSum(over);
   if(over){await endBattle(sm,c0,c1)  }else{S.busy=false;next()}
 }
 /* 対戦の決着（通常はターン終了時、ポイントが勝利点に届いたときはその場で） */
@@ -159,7 +159,7 @@ async function endBattle(sm,c0,c1){
   const t=sm.reduce((a,[x,y])=>[a[0]+x,a[1]+y],[0,0]);
   let r="引き分け";for(const[x,y]of[S.pts,[c0,c1],t]){if(x!==y){r=x>y?"あなたの勝ち":"CPUの勝ち";break}}
   LG("end",-1,"対戦終了："+r.replace("CPU",OPN()));S.over=true;S.res=r;S.busy=false;render();finale(r);if(BM.st)stageEnd(r);else sayEnd(r);await tutEv("end",{r})}
-async function finEnd(){S.q=[];S.pd=0;S.all=null;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;S.lose=null;S.jq=[];if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();
+async function finEnd(){S.ta=null;S.q=[];S.pd=0;S.all=null;S.fx=null;S.hide.clear();S.stk=null;S.eff=0;S.lose=null;S.jq=[];if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();
   const sm=sums(),w=wins();if(NET.on)netSum(true);await endBattle(sm,w.filter(x=>x===0).length,w.filter(x=>x===1).length)}
 function jig(big){const el=document.querySelector(".dp");if(!big&&el._a&&el._a.playState==="running")return;
   const R=big?["41% 59% 45% 55%/57% 41% 59% 43%","58% 42% 56% 44%/43% 58% 42% 57%","47% 53% 42% 58%/55% 45% 55% 45%"]:["46% 54% 48% 52%/52% 46% 54% 48%","54% 46% 53% 47%/47% 54% 46% 53%","49% 51% 47% 53%/52% 48% 52% 48%"],k=big?1.06:1.035,q=(k-1)/3;

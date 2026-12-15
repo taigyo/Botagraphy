@@ -2364,3 +2364,99 @@ body:has(#home.on,#bmat.on,#bset.on,#pset.on,#dkb.on) #scn span{animation-play-s
 .sp-pv.cdpv .dkc>:not(.fxo,.fro){display:none}
 #shop .shr .spv:has(.cdpv){border-radius:8px;background:none;box-shadow:none;overflow:visible}
 #shop .shb{gap:3px;padding-top:6px}#shop .shsec{padding-bottom:8px}#shop .shsec .shr button.spc{padding-top:5px;padding-bottom:5px}
+
+/* v0.44 新カード15枚（野菜・アケビ）の絵 */
+:root{--i-akb:url(img/i-akb-5bcd6c.webp);--i-asp:url(img/i-asp-3a5a08.webp);--i-brc:url(img/i-brc-9b11f3.webp);--i-dkn:url(img/i-dkn-0d7d41.webp);--i-edm:url(img/i-edm-0a48ad.webp);--i-jgi:url(img/i-jgi-c0ff51.webp);--i-kbc:url(img/i-kbc-34dbe7.webp);--i-kbt:url(img/i-kbt-5ea357.webp);--i-kyr:url(img/i-kyr-8ec5ce.webp);--i-nsu:url(img/i-nsu-901dce.webp);--i-njn:url(img/i-njn-edf2c3.webp);--i-ppk:url(img/i-ppk-0b7dc9.webp);--i-tmg:url(img/i-tmg-a1e229.webp);--i-tmt:url(img/i-tmt-445e75.webp);--i-yms:url(img/i-yms-328b68.webp)}
+.al-akb-bg{background-image:url(img/al-akb-bg-7af8dc.webp)}
+.al-akb-main{background-image:url(img/al-akb-main-e2e8ad.webp)}
+.al-akb-sub{background-image:url(img/al-akb-sub-3be5dc.webp)}
+.ic-akb{--ic:var(--i-akb)}
+.al-asp-bg{background-image:url(img/al-asp-bg-e2bca2.webp)}
+.al-asp-main{background-image:url(img/al-asp-main-761d1a.webp)}
+.al-asp-sub{background-image:url(img/al-asp-sub-2f1f25.webp)}
+.ic-asp{--ic:var(--i-asp)}
+.al-brc-bg{background-image:url(img/al-brc-bg-5f67a8.webp)}
+.al-brc-main{background-image:url(img/al-brc-main-cad040.webp)}
+.al-brc-sub2{background-image:url(img/al-brc-sub2-75279e.webp)}
+.ic-brc{--ic:var(--i-brc)}
+.al-dkn-bg{background-image:url(img/al-dkn-bg-791971.webp)}
+.al-dkn-main{background-image:url(img/al-dkn-main-152810.webp)}
+.ic-dkn{--ic:var(--i-dkn)}
+.al-edm-bg{background-image:url(img/al-edm-bg-5c39ea.webp)}
+.al-edm-main{background-image:url(img/al-edm-main-caa736.webp)}
+.al-edm-sub{background-image:url(img/al-edm-sub-cfbfb3.webp)}
+.ic-edm{--ic:var(--i-edm)}
+.al-jgi-bg{background-image:url(img/al-jgi-bg-2d49f7.webp)}
+.al-jgi-main{background-image:url(img/al-jgi-main-6fdd19.webp)}
+.al-jgi-sub{background-image:url(img/al-jgi-sub-865bb9.webp)}
+.ic-jgi{--ic:var(--i-jgi)}
+.al-kbc-bg{background-image:url(img/al-kbc-bg-56b719.webp)}
+.al-kbc-sub{background-image:url(img/al-kbc-sub-81ca00.webp)}
+.al-kbc-sub2{background-image:url(img/al-kbc-sub2-92a269.webp)}
+.al-kbc-main{background-image:url(img/al-kbc-main-9ece55.webp)}
+.al-kbc-sub3{background-image:url(img/al-kbc-sub3-77fab6.webp)}
+.ic-kbc{--ic:var(--i-kbc)}
+.al-kbt-bg{background-image:url(img/al-kbt-bg-7399ef.webp)}
+.al-kbt-main{background-image:url(img/al-kbt-main-c15cb7.webp)}
+.al-kbt-sub{background-image:url(img/al-kbt-sub-b8980d.webp)}
+.ic-kbt{--ic:var(--i-kbt)}
+.al-kyr-bg{background-image:url(img/al-kyr-bg-2380c5.webp)}
+.al-kyr-main{background-image:url(img/al-kyr-main-b0801e.webp)}
+.al-kyr-sub{background-image:url(img/al-kyr-sub-93ba40.webp)}
+.ic-kyr{--ic:var(--i-kyr)}
+.al-nsu-bg{background-image:url(img/al-nsu-bg-d6f13f.webp)}
+.al-nsu-main{background-image:url(img/al-nsu-main-6f0677.webp)}
+.al-nsu-sub{background-image:url(img/al-nsu-sub-8e9ec7.webp)}
+.ic-nsu{--ic:var(--i-nsu)}
+.al-njn-bg{background-image:url(img/al-njn-bg-169b95.webp)}
+.al-njn-main{background-image:url(img/al-njn-main-fc923f.webp)}
+.ic-njn{--ic:var(--i-njn)}
+.al-ppk-bg{background-image:url(img/al-ppk-bg-aedd5f.webp)}
+.al-ppk-sub{background-image:url(img/al-ppk-sub-ab04d5.webp)}
+.al-ppk-sub2{background-image:url(img/al-ppk-sub2-a5b94d.webp)}
+.al-ppk-main{background-image:url(img/al-ppk-main-f7e3dc.webp)}
+.ic-ppk{--ic:var(--i-ppk)}
+.al-tmg-bg{background-image:url(img/al-tmg-bg-8be7d9.webp)}
+.al-tmg-sub{background-image:url(img/al-tmg-sub-4b0ffb.webp)}
+.al-tmg-main{background-image:url(img/al-tmg-main-6833e2.webp)}
+.al-tmg-sub2{background-image:url(img/al-tmg-sub2-88a924.webp)}
+.ic-tmg{--ic:var(--i-tmg)}
+.al-tmt-bg{background-image:url(img/al-tmt-bg-c73281.webp)}
+.al-tmt-main{background-image:url(img/al-tmt-main-e1ef69.webp)}
+.al-tmt-sub{background-image:url(img/al-tmt-sub-b16256.webp)}
+.ic-tmt{--ic:var(--i-tmt)}
+.al-yms-bg{background-image:url(img/al-yms-bg-77a451.webp)}
+.al-yms-sub{background-image:url(img/al-yms-sub-eecc90.webp)}
+.al-yms-sub2{background-image:url(img/al-yms-sub2-efe135.webp)}
+.al-yms-main{background-image:url(img/al-yms-main-d18411.webp)}
+.ic-yms{--ic:var(--i-yms)}
+.card.ill.ac-akb,.dkc.ill.ac-akb{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-asp,.dkc.ill.ac-asp{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-brc,.dkc.ill.ac-brc{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-dkn,.dkc.ill.ac-dkn{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-edm,.dkc.ill.ac-edm{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-jgi,.dkc.ill.ac-jgi{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-kbc,.dkc.ill.ac-kbc{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-kbt,.dkc.ill.ac-kbt{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-kyr,.dkc.ill.ac-kyr{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-nsu,.dkc.ill.ac-nsu{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-njn,.dkc.ill.ac-njn{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-ppk,.dkc.ill.ac-ppk{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-tmg,.dkc.ill.ac-tmg{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-tmt,.dkc.ill.ac-tmt{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-yms,.dkc.ill.ac-yms{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-akb,.dkc.ill.ac-akb{background-image:url(img/card-ill-ac-akb-c1201f.webp)}
+.card.ill.ac-asp,.dkc.ill.ac-asp{background-image:url(img/card-ill-ac-asp-295294.webp)}
+.card.ill.ac-brc,.dkc.ill.ac-brc{background-image:url(img/card-ill-ac-brc-e3e543.webp)}
+.card.ill.ac-dkn,.dkc.ill.ac-dkn{background-image:url(img/card-ill-ac-dkn-1dffd4.webp)}
+.card.ill.ac-edm,.dkc.ill.ac-edm{background-image:url(img/card-ill-ac-edm-2f9e01.webp)}
+.card.ill.ac-jgi,.dkc.ill.ac-jgi{background-image:url(img/card-ill-ac-jgi-b558df.webp)}
+.card.ill.ac-kbc,.dkc.ill.ac-kbc{background-image:url(img/card-ill-ac-kbc-8c79e7.webp)}
+.card.ill.ac-kbt,.dkc.ill.ac-kbt{background-image:url(img/card-ill-ac-kbt-1540ac.webp)}
+.card.ill.ac-kyr,.dkc.ill.ac-kyr{background-image:url(img/card-ill-ac-kyr-d7cf46.webp)}
+.card.ill.ac-nsu,.dkc.ill.ac-nsu{background-image:url(img/card-ill-ac-nsu-4abff3.webp)}
+.card.ill.ac-njn,.dkc.ill.ac-njn{background-image:url(img/card-ill-ac-njn-429167.webp)}
+.card.ill.ac-ppk,.dkc.ill.ac-ppk{background-image:url(img/card-ill-ac-ppk-c67ec9.webp)}
+.card.ill.ac-tmg,.dkc.ill.ac-tmg{background-image:url(img/card-ill-ac-tmg-95f056.webp)}
+.card.ill.ac-tmt,.dkc.ill.ac-tmt{background-image:url(img/card-ill-ac-tmt-789291.webp)}
+.card.ill.ac-yms,.dkc.ill.ac-yms{background-image:url(img/card-ill-ac-yms-e0497e.webp)}
