@@ -95,7 +95,7 @@ const cnC=(b,i)=>lnC(i).filter(j=>j!==i&&S.board[j]&&S.board[j].o===b.o).length,
 /* ダイコン(w:"n")：同じ列の自分のカードは、パワーが減らない。マイナスの加算はすべて gb() を通す */
 const noDn=(j,o=(S.board[j]||{}).o)=>S.board.some((d,k)=>d&&d.o===o&&d.card.f.some(f=>f.w==="n")&&sameX(j,k));
 /* 葉面散布：このターン中の「同じ列+1」。S.ta＝[[持ち主,マス]…]（ターン終了で消える）。あとから置かれたカードにも効く */
-const pwTa=(b,i)=>{const n=(S.ta||[]).filter(([o,c])=>o===b.o&&sameX(c,i)).length;return n&&!noUp(i,b.o)?n:0};
+const pwTa=(b,i)=>{const n=(S.ta||[]).filter(t=>t[2].has(b)).length;return n&&!noUp(i,b.o)?n:0};   // 使った時点で盤面にいたカードだけ（配置予定のカードには効かない）
 SEL.og=(b,i)=>S.board.map((x,j)=>j).filter(j=>j!==i&&S.board[j]&&S.board[j].o===b.o&&S.board[j].card.a.includes("草")&&!noUp(j));   // 自分の他の草（アケビ）
 TX.k=TX.c;TX.n="";   // k＝手札にある間のターン終了時効果（カボチャ）／n＝常在（ダイコン）
 /* パプリカ：配置誘発のたびに、下の表からランダムな効果を1つ（重みつき）。乱数はすべて RN（オンラインで両端末が同じ結果になる）。
@@ -202,12 +202,12 @@ const CARDS=[
 ["🎃","カボチャ","アトランティック・ジャイアント",8,1,["野菜","メイン"],[{w:"k",t:"ターン終了時+1"},{w:"v",t:"このエリアが勝ったとき、同じ列の自分の他のカードすべて+3、相手すべて-3",s:"+3 / -3",k:"up",ok:(b,i)=>lnX(i).some(j=>j!==i&&S.board[j]),run:async(b,i)=>{const A=[],F=[];lnX(i).forEach(j=>{const x=S.board[j];if(x&&j!==i)(x.o===b.o?A:F).push(j)});const U=A.filter(j=>gb(j,3)),V=F.filter(j=>gb(j,-3));S.fx=null;render();[...U.map(j=>[j,"up"]),...V.map(j=>[j,"dn"])].forEach(([j,c])=>{const e=document.querySelector(`#board [data-i="${j}"]`);if(e)e.classList.add(c)});await sleep(900)}}],1,"t","カボチャ"],
 ["🥬","キャベツ","ゴールデンエーカー",4,2,["野菜"],[D(1,"1枚引く"),{w:"p",t:"縦列の自分の他のカードの数分+1",s:"+縦列の数",k:"up",tg:(b,i)=>cnC(b,i)&&!noUp(i)?[i]:[],run:(b,i)=>{gb(i,cnC(b,i))},av:(c,b,i)=>{c.vb(i,cnC(b,i));return 0}}],void 0,"t"],
 ["🥒","キュウリ","夏すずみ",2,1,["野菜"],[{w:"p",t:"手札の野菜1つのコスト-2",s:"-2コスト",k:"up",hvf:b=>S.hand[b.o].some(c=>c.a.includes("野菜")&&c.c>0),run:async b=>{const H=S.hand[b.o],ix=H.map((c,k)=>k).filter(k=>H[k].hid||(H[k].a.includes("野菜")&&H[k].c>0));const i=await pick(b.o,{hand:ix,msg:"-2コストにする野菜を選んでください"});if(H[i]&&!H[i].hid&&H[i].c>0){const d=Math.min(2,H[i].c);H[i].c-=d;if(planned(b.o,H[i]))S.mana[b.o]+=d/* 支払い済みの予定カードは、下がったぶんを返す */}}}],void 0,"t"],
-["🍆","ナス","ブラックビューティー",3,5,["野菜"],[{w:"p",t:"相手の手札を1枚捨てる",s:"手札を捨てる",k:"dn",ok:b=>S.hand[1-b.o].length>0,run:async b=>{const o=1-b.o,H=S.hand[o],c=H.splice(RN(H.length),1)[0];if(c){planCancel(o,c);spill(o,c)}render();await sleep(700)},av:()=>1.2},{w:"s",t:"横列の相手カードの数だけ-1",pw:(b,i)=>-cnO(b,i)}],void 0,"t"],
+["🍆","ナス","ブラックビューティー",3,5,["野菜"],[{w:"p",t:"相手の手札を1枚捨てる",s:"手札を捨てる",k:"dn",ok:b=>S.hand[1-b.o].length>0,run:async b=>{const o=1-b.o,H=S.hand[o],c=H.splice(RN(H.length),1)[0];if(c)planCancel(o,c);render();await sleep(700)},av:()=>1.2},{w:"s",t:"横列の相手カードの数だけ-1",pw:(b,i)=>-cnO(b,i)}],void 0,"t"],
 ["🥕","ニンジン","ナント",2,1,["野菜"],[{w:"p",t:"同じ列のカードすべて+1",s:"+1",k:"up",tg:(b,i)=>lnX(i).filter(j=>S.board[j]&&!noUp(j)),run:(b,i,T)=>T.forEach(j=>gb(j,1))}],void 0,"t"],
 ["🫑","パプリカ","カリフォルニアワンダー",3,1,["野菜"],[{w:"t",t:"同じ列に自分のカードを配置したとき、なにかが起こる",s:"？",k:"up",on:(sb,si,nb,ni)=>nb.o===sb.o&&sameX(si,ni),pre:function(b){const r=ppkRoll(b.o);ppkR=r;this.s=r.s;this.k=r.k;this.t="なにかが起こる："+r.t},run:async()=>{const r=ppkR;ppkR=null;if(r)await r.run()}}],void 0,"t"],
 ["🧅","タマネギ","泉州中高黄",2,2,["野菜"],[{w:"p",t:"縦列の一番パワーの高いカードすべて-1",s:"-1",k:"dn",tg:(b,i)=>{const L=lnC(i).filter(j=>S.board[j]);if(!L.length)return[];const m=Math.max(...L.map(j=>pw(S.board[j],j)));return L.filter(j=>pw(S.board[j],j)===m&&!noDn(j))},run:(b,i,T)=>T.forEach(j=>gb(j,-1))}],void 0,"t"],
 ["🍅","トマト","サンマルツァーノ",3,2,["野菜"],[{w:"p",t:"「葉面散布」を2枚手札に加える",s:"+葉面散布×2",k:"up",run:b=>{addHand(b.o,"葉面散布");addHand(b.o,"葉面散布")},av:()=>1.6}],void 0,"t"],
-["💧","葉面散布","ようめんさんぷ",0,null,["アクション","野菜"],[{w:"a",soft:1,t:"1マスを選び、このターン中、同じ列の自分のカードすべて+1",msg:"+1する列の中心にするマスを選んでください",cells:()=>[...Array(36).keys()],use:async(o,j)=>{(S.ta=S.ta||[]).push([o,j]);S.fx=null;render();lnX(j).forEach(k=>{const e=document.querySelector(`#board [data-i="${k}"]`);if(e&&S.board[k]&&S.board[k].o===o&&!noUp(k))e.classList.add("up")});await sleep(1000)}}],void 0,"t"]
+["💧","葉面散布","ようめんさんぷ",0,null,["アクション","野菜"],[{w:"a",soft:1,t:"1マスを選び、このターン中、同じ列の自分のカードすべて+1",msg:"+1する列の中心にするマスを選んでください",cells:()=>[...Array(36).keys()],use:async(o,j)=>{(S.ta=S.ta||[]).push([o,j,new Set(lnX(j).map(k=>S.board[k]).filter(x=>x&&x.o===o))]);S.fx=null;render();lnX(j).forEach(k=>{const e=document.querySelector(`#board [data-i="${k}"]`);if(e&&S.board[k]&&S.board[k].o===o&&!noUp(k))e.classList.add("up")});await sleep(1000)}}],void 0,"t"]
 ].map(mk);
 const mkDeck=d=>CARDS.filter(c=>c.d===d).flatMap(c=>c.m?[{...c}]:[{...c},{...c}]).sort(()=>Math.random()-.5);
 const pwSt=(b,i)=>{const st=b.card.f.filter(f=>f.w==="s").reduce((s,f)=>s+f.pw(b,i),0);return st>0&&noUp(i,b.o)||st<0&&noDn(i,b.o)?0:st};   // 常在効果ぶんの増減

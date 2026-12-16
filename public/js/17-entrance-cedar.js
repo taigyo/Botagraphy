@@ -52,3 +52,48 @@ ENT.kinds.cedar=(cell,card,o,th)=>{
   raf=requestAnimationFrame(tick);
   return sleep(T.place*1000).then(()=>{if(performance.now()-t0<T.place*500)end()})};
 })();
+
+/* カボチャの登場演出（v0.46）
+   配置マスに小さな丸い影ができ、だんだん大きくなる → 上から巨大なカボチャが降ってきて、着地と同時にカードが登場。
+   着地の瞬間、画面（main）が衝撃で揺れ、砂煙と衝撃波が広がる。キャンバス1枚（全画面）に手描き。見た目だけで、状態・乱数には触れない。 */
+(()=>{
+const {sg,lerp,eo3,rr,TAU}=ENT,T={land:1.5,place:1.55,fade0:1.58,fade1:2.0,end:2.7};
+/* 巨大カボチャ（足元中心 x,y／幅 w）。7つの房を外側から重ねる */
+const pumpkin=(c,x,y,w,sx,sy,a)=>{
+  const h=w*.78;c.save();c.globalAlpha=a;c.translate(x,y);c.scale(sx,sy);
+  for(const k of [-3,3,-2,2,-1,1,0]){const px=k*w*.15,rw=w*(.3-Math.abs(k)*.02),ry=h*(.5-Math.abs(k)*.035);
+    const g=c.createRadialGradient(px-rw*.25,-h*.62,rw*.1,px,-h*.45,rw*1.1);g.addColorStop(0,"#ffd08a");g.addColorStop(.45,"#f4a246");g.addColorStop(1,"#c9621a");
+    c.beginPath();c.ellipse(px,-h*.5,rw,ry,0,0,TAU);c.fillStyle=g;c.fill();c.lineWidth=w*.008;c.strokeStyle="rgba(120,50,10,.45)";c.stroke()}
+  c.beginPath();c.ellipse(0,-h*.02,w*.46,h*.07,0,0,TAU);c.fillStyle="rgba(120,50,10,.25)";c.fill();
+  /* へた */
+  c.beginPath();c.moveTo(-w*.05,-h*.93);c.quadraticCurveTo(-w*.07,-h*1.1,-w*.02,-h*1.16);c.lineTo(w*.07,-h*1.15);c.quadraticCurveTo(w*.06,-h*1.05,w*.06,-h*.93);c.closePath();
+  const sg2=c.createLinearGradient(-w*.06,0,w*.07,0);sg2.addColorStop(0,"#7a8a3a");sg2.addColorStop(1,"#4b5a22");c.fillStyle=sg2;c.fill();
+  c.restore()};
+const shake=()=>{const el=document.querySelector("main");if(!el||!el.animate)return;const A=15,n=14,ks=[];
+  for(let i=0;i<=n;i++){const d=Math.pow(1-i/n,1.6)*A;ks.push({transform:i===n?"none":`translate(${(rr(-1,1)*d).toFixed(1)}px,${(rr(-1,1)*d*1.1).toFixed(1)}px)`,offset:i/n})}
+  el.animate(ks,{duration:650,easing:"linear"})};
+ENT.kinds.pumpkin=(cell,card,o,th)=>{
+  ENT.dim("#06100a",[[0,0],[.7,.28],[1.6,.28],[2.5,0]],2.6);
+  return ENT.run(cell,card,o,th,{place:T.place,end:T.end,full:true,dpr:1,
+    init:env=>({dust:null,shook:false}),
+    draw:(c,t,dt,env,st)=>{
+      const {cx,gy,u0,vh}=env,w=u0*3.1,rx0=u0*.07,rx1=u0*1.55;
+      /* 影：小さな丸から、だんだん大きく（地面に合わせて縦をつぶす） */
+      const sr=lerp(rx0,rx1,Math.pow(sg(t,.05,T.land),1.6)),sa=Math.min(1,t/.5)*(1-sg(t,T.fade0,T.fade1)*.9);
+      if(sa>0){const g=c.createRadialGradient(cx,gy,0,cx,gy,sr);g.addColorStop(0,`rgba(10,6,2,${.55*sa})`);g.addColorStop(.7,`rgba(10,6,2,${.4*sa})`);g.addColorStop(1,"rgba(10,6,2,0)");
+        c.save();c.translate(cx,gy);c.scale(1,.5);c.translate(-cx,-gy);c.beginPath();c.arc(cx,gy,sr,0,TAU);c.fillStyle=g;c.fill();c.restore()}
+      /* 落下→着地（つぶれて戻る）→薄れて、置かれたカードに入れ替わる */
+      const f0=T.land-.42;
+      if(t>=f0){
+        const fall=t<T.land?eo3(0)+Math.pow(sg(t,f0,T.land),2):1,top=-w*.8-30,y=lerp(top,gy+u0*.12,fall);
+        const q=t<T.land?0:Math.exp(-(t-T.land)*7)*Math.cos((t-T.land)*20),sx=1+.16*q,sy=1-.2*q;
+        pumpkin(c,cx,y,w,t<T.land?.94:sx,t<T.land?1.05:sy,1-sg(t,T.fade0,T.fade1))}
+      /* 着地の瞬間：揺れ・衝撃波・砂煙・白い閃光 */
+      if(t>=T.land&&!st.shook){st.shook=true;shake();
+        st.dust=[...Array(18)].map(()=>{const d=rr(-1,1);return{x:cx+d*u0*.9,y:gy+rr(-.05,.15)*u0,vx:d*u0*rr(1.2,2.6),vy:-u0*rr(.2,.9),r:u0*rr(.12,.26),l:rr(.5,.9)}})}
+      if(st.shook){const e=t-T.land;
+        const rr1=lerp(u0*.4,u0*2.8,eo3(sg(e,0,.6)));c.save();c.translate(cx,gy);c.scale(1,.42);c.beginPath();c.arc(0,0,rr1,0,TAU);c.lineWidth=u0*.1*(1-sg(e,0,.6));c.strokeStyle=`rgba(255,236,190,${.7*(1-sg(e,0,.6))})`;c.stroke();c.restore();
+        const fl=1-sg(e,0,.2);if(fl>0){c.fillStyle=`rgba(255,244,214,${.28*fl})`;c.fillRect(0,0,env.vw,vh)}
+        st.dust.forEach(p=>{const k=e/p.l;if(k>=1)return;const px=p.x+p.vx*e*(1-.5*k),py=p.y+p.vy*e+u0*.5*e*e,g=c.createRadialGradient(px,py,0,px,py,p.r*(1+k));g.addColorStop(0,`rgba(214,190,150,${.55*(1-k)})`);g.addColorStop(1,"rgba(214,190,150,0)");c.fillStyle=g;c.beginPath();c.arc(px,py,p.r*(1+k),0,TAU);c.fill()})}
+    }})};
+})();

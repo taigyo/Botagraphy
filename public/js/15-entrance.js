@@ -19,7 +19,8 @@ const ENTR={
   "牡丹":{kind:"peony",petal:["#a30f2b","#e23a5e","#ffb7c8","#ffffff"],leaf:["#cdeeb0","#5fae4c","#2c7a3a"],glow:[255,170,190]},
   "クズ":{kind:"kudzu"},
   "リンゴ":{kind:"apple"},
-  "スギ":{kind:"cedar"}
+  "スギ":{kind:"cedar"},
+  "カボチャ":{kind:"pumpkin"}
 };
 const entHas=n=>!RM&&!!ENTR[n];
 const ENT=(()=>{
