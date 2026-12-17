@@ -98,7 +98,7 @@ const noDn=(j,o=(S.board[j]||{}).o)=>S.board.some((d,k)=>d&&d.o===o&&d.card.f.so
 const pwTa=(b,i)=>{const n=(S.ta||[]).filter(t=>t[2].has(b)).length;return n&&!noUp(i,b.o)?n:0};   // 使った時点で盤面にいたカードだけ（配置予定のカードには効かない）
 SEL.og=(b,i)=>S.board.map((x,j)=>j).filter(j=>j!==i&&S.board[j]&&S.board[j].o===b.o&&S.board[j].card.a.includes("草")&&!noUp(j));   // 自分の他の草（アケビ）
 TX.k=TX.c;TX.n="";   // k＝手札にある間のターン終了時効果（カボチャ）／n＝常在（ダイコン）
-/* パプリカ：配置誘発のたびに、下の表からランダムな効果を1つ（重みつき）。乱数はすべて RN（オンラインで両端末が同じ結果になる）。
+/* パプリカ：配置誘発のたびに、区分（自分に利50％／どちらにも40％／相手に利10％）→表から効果を1つ（重みつき）。乱数はすべて RN（オンラインで両端末が同じ結果になる）。
    適用できるかの判定は公開情報だけで行う（手札・山札は枚数だけ）。相手の伏せ札は触れない＝持ち主の端末だけが書き換え、出すときのプランが c/p を運ぶ。
    影響の大きい撤去は重みを小さく。k は「パプリカの持ち主にとって」良いか悪いか（ラベルの色） */
 let ppkR=null;
@@ -108,26 +108,36 @@ const ppkPick=(L,n)=>{L=[...L];const r=[];while(r.length<n&&L.length)r.push(L.sp
 const ppkFx=async(L,n)=>{const A=L.filter(j=>S.board[j]&&gb(j,n));S.fx=null;render();A.forEach(j=>{const e=document.querySelector(`#board [data-i="${j}"]`);if(e)e.classList.add(n<0?"dn":"up")});await sleep(900)};
 const ppkRm=async L=>{L=L.filter(j=>S.board[j]);if(!L.length)return;const g=guardSet();S.fx=null;render();await fadeOut(L);RMW="パプリカの効果で";await rm(L,g);S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")};
 const ppkLn=()=>{const r=RN(2),x=RN(6);return{x,r,L:ppkAll().filter(j=>r?(j/6|0)===x:j%6===x),nm:r?`${x+1}行目`:`${x+1}列目`}};
-const PPK=[
- [90,o=>{const t=ppkSd(o),n=[1,1,2,2,3][RN(5)];return{s:`${t===o?"":"相手"}${n}枚引く`,t:`${ppkWho(t,o)}が${n}枚引く`,k:t===o?"up":"dn",run:async()=>{for(let k=0;k<n;k++)dr(t);render();await sleep(900)}}}],
- [90,o=>{const t=ppkSd(o),g=ppkSg(),n=ppkM();return{s:`${t===o?"":"相手"}マナ${ppkN(g*n)}`,t:`${ppkWho(t,o)}のマナ${ppkN(g*n)}`,k:ppkK(t,o,g),run:async()=>{if(g>0)gm(t,n);else S.mana[t]=Math.max(0,S.mana[t]-n);render();await sleep(900)}}}],
- [60,o=>{const t=ppkSd(o),H=S.hand[t];if(!H.length)return null;const g=ppkSg(),d=ppkS(),i=RN(H.length);return{s:`${t===o?"":"相手"}手札コスト${ppkN(-g*d)}`,t:`${ppkWho(t,o)}の手札1枚のコスト${ppkN(-g*d)}`,k:ppkK(t,o,g),run:async()=>{const x=H[i];if(x&&!x.hid){const nc=Math.max(0,x.c-g*d),df=nc-x.c,pl=planned(t,x);if(df<0||!pl){x.c=nc;if(df<0&&pl)S.mana[t]-=df}}render();await sleep(900)}}}],
- [45,o=>{const t=ppkSd(o),H=S.hand[t];if(!H.length)return null;const g=ppkSg(),d=ppkS(),i=RN(H.length);return{s:`${t===o?"":"相手"}手札パワー${ppkN(g*d)}`,t:`${ppkWho(t,o)}の手札1枚のパワー${ppkN(g*d)}`,k:ppkK(t,o,g),run:async()=>{const x=H[i];if(x&&!x.hid&&x.p!=null)x.p=Math.max(0,x.p+g*d);render();await sleep(900)}}}],
- [30,o=>{const t=ppkSd(o),D=S.deck[t];if(!D.length)return null;const g=ppkSg(),d=ppkS(),i=RN(D.length),pc=RN(2);return{s:`${t===o?"":"相手"}山札${pc?"パワー":"コスト"}${ppkN(pc?g*d:-g*d)}`,t:`${ppkWho(t,o)}の山札1枚の${pc?"パワー":"コスト"}${ppkN(pc?g*d:-g*d)}`,k:ppkK(t,o,g),run:async()=>{const x=D[i];if(x&&!x.hid){if(pc){if(x.p!=null)x.p=Math.max(0,x.p+g*d)}else x.c=Math.max(0,x.c-g*d)}await sleep(700)}}}],
- [130,o=>{const L=ppkAll(),n=ppkSg()*ppkM(),j=L[RN(L.length)];return{s:`ランダム1枚${ppkN(n)}`,t:`ランダムなカード1枚${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx([j],n)}}],
- [60,o=>{const c=2+RN(3),n=ppkSg()*ppkS(),A=ppkPick(ppkAll(),c);return{s:`ランダム${A.length}枚${ppkN(n)}`,t:`ランダムなカード${A.length}枚${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(A,n)}}],
- [55,o=>{const a=RN(4),L=ppkAll().filter(j=>ar(j)===a);if(!L.length)return null;const n=ppkSg()*ppkS();return{s:`${AN[a]}エリア${ppkN(n)}`,t:`${AN[a]}エリアのカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
- [45,o=>{const l=ppkLn();if(!l.L.length)return null;const n=ppkSg()*ppkS();return{s:`${l.nm}${ppkN(n)}`,t:`${l.nm}のカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(l.L,n)}}],
- [35,o=>{const r=RN(6),c=RN(6),d=RN(2),L=ppkAll().filter(j=>{const y=j/6|0,z=j%6;return d?y-r===z-c:y-r===c-z});if(!L.length)return null;const n=ppkSg()*ppkS();return{s:`斜め${ppkN(n)}`,t:`斜めのカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
- [25,o=>{const L=ppkAll().filter(j=>edge(j)),n=ppkSg();return{s:`端${ppkN(n)}`,t:`端のカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
- [25,o=>{const L=[0,5,30,35].filter(j=>S.board[j]);if(!L.length)return null;const n=ppkSg()*[1,2][RN(2)];return{s:`四隅${ppkN(n)}`,t:`四隅のカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
- [25,o=>{const r=RN(6),p=RN(2),L=[0,1,2,3,4,5].filter(k=>k%2===p).map(k=>r*6+k).filter(j=>S.board[j]);if(!L.length)return null;const n=ppkSg();return{s:`1マス飛ばし${ppkN(n)}`,t:`${r+1}行目の1マス飛ばしのカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
- [35,o=>{const L=ppkAll(),j=L[RN(L.length)];return{s:"ランダム1枚撤去",t:"ランダムなカード1枚を撤去",k:"dn",run:()=>ppkRm([j])}}],
- [8,o=>{const A=ppkPick(ppkAll(),2+RN(2));return{s:`ランダム${A.length}枚撤去`,t:`ランダムなカード${A.length}枚を撤去`,k:"dn",run:()=>ppkRm(A)}}],
- [4,o=>{const l=ppkLn();if(l.L.length<2)return null;return{s:`${l.nm}撤去`,t:`${l.nm}のカードすべてを撤去`,k:"dn",run:()=>ppkRm(l.L)}}],
- [30,o=>{const t=ppkSd(o),g=ppkSg();if(g<0&&!S.pts[t])return null;if(g>0&&S.pts[t]>=S.win)return null;return{s:`${t===o?"":"相手"}ポイント${ppkN(g)}`,t:`${ppkWho(t,o)}のポイント${ppkN(g)}`,k:ppkK(t,o,g),run:async()=>{await addPt(t,g)}}}]
+/* 区分の割合：自分に利がある50％／どちらにもなりうる40％／相手に利がある10％。
+   PPK_S＝「誰に・どちら向きに」が決まる系（引く・マナ・手札・山札・ポイント）。区分ごとに向きを決めて fn(o,対象,向き) を呼ぶ（向き＋＝対象に良い）。
+   PPK_E＝盤面のランダム系（増減の向きもランダム＝どちらにもなりうる。撤去は重みを小さく） */
+const PPK_S=[
+ [30,(o,t,g)=>{if(g<0)return null;const n=[1,1,2,2,3][RN(5)];return{s:`${t===o?"":"相手"}${n}枚引く`,t:`${ppkWho(t,o)}が${n}枚引く`,k:t===o?"up":"dn",run:async()=>{for(let k=0;k<n;k++)dr(t);render();await sleep(900)}}}],
+ [30,(o,t,g)=>{const n=ppkM();if(g<0&&!S.mana[t])return null;return{s:`${t===o?"":"相手"}マナ${ppkN(g*n)}`,t:`${ppkWho(t,o)}のマナ${ppkN(g*n)}`,k:ppkK(t,o,g),run:async()=>{if(g>0)gm(t,n);else S.mana[t]=Math.max(0,S.mana[t]-n);render();await sleep(900)}}}],
+ [16,(o,t,g)=>{const H=S.hand[t];if(!H.length)return null;const d=ppkS(),i=RN(H.length);return{s:`${t===o?"":"相手"}手札コスト${ppkN(-g*d)}`,t:`${ppkWho(t,o)}の手札1枚のコスト${ppkN(-g*d)}`,k:ppkK(t,o,g),run:async()=>{const x=H[i];if(x&&!x.hid){const nc=Math.max(0,x.c-g*d),df=nc-x.c,pl=planned(t,x);if(df<0||!pl){x.c=nc;if(df<0&&pl)S.mana[t]-=df}}render();await sleep(900)}}}],
+ [12,(o,t,g)=>{const H=S.hand[t];if(!H.length)return null;const d=ppkS(),i=RN(H.length);return{s:`${t===o?"":"相手"}手札パワー${ppkN(g*d)}`,t:`${ppkWho(t,o)}の手札1枚のパワー${ppkN(g*d)}`,k:ppkK(t,o,g),run:async()=>{const x=H[i];if(x&&!x.hid&&x.p!=null)x.p=Math.max(0,x.p+g*d);render();await sleep(900)}}}],
+ [6,(o,t,g)=>{const D=S.deck[t];if(!D.length)return null;const d=ppkS(),i=RN(D.length),pc=RN(2);return{s:`${t===o?"":"相手"}山札${pc?"パワー":"コスト"}${ppkN(pc?g*d:-g*d)}`,t:`${ppkWho(t,o)}の山札1枚の${pc?"パワー":"コスト"}${ppkN(pc?g*d:-g*d)}`,k:ppkK(t,o,g),run:async()=>{const x=D[i];if(x&&!x.hid){if(pc){if(x.p!=null)x.p=Math.max(0,x.p+g*d)}else x.c=Math.max(0,x.c-g*d)}await sleep(700)}}}],
+ [8,(o,t,g)=>{if(g<0&&!S.pts[t])return null;if(g>0&&S.pts[t]>=S.win)return null;return{s:`${t===o?"":"相手"}ポイント${ppkN(g)}`,t:`${ppkWho(t,o)}のポイント${ppkN(g)}`,k:ppkK(t,o,g),run:async()=>{await addPt(t,g)}}}]
 ];
-const ppkRoll=o=>{const tot=PPK.reduce((a,[w])=>a+w,0);for(let k=0;k<12;k++){let q=RN(tot),j=0;while(j<PPK.length-1&&q>=PPK[j][0]){q-=PPK[j][0];j++}const r=PPK[j][1](o);if(r)return r}return PPK[0][1](o)};
+const PPK_E=[
+ [28,o=>{const L=ppkAll(),n=ppkSg()*ppkM(),j=L[RN(L.length)];return{s:`ランダム1枚${ppkN(n)}`,t:`ランダムなカード1枚${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx([j],n)}}],
+ [14,o=>{const c=2+RN(3),n=ppkSg()*ppkS(),A=ppkPick(ppkAll(),c);return{s:`ランダム${A.length}枚${ppkN(n)}`,t:`ランダムなカード${A.length}枚${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(A,n)}}],
+ [12,o=>{const a=RN(4),L=ppkAll().filter(j=>ar(j)===a);if(!L.length)return null;const n=ppkSg()*ppkS();return{s:`${AN[a]}エリア${ppkN(n)}`,t:`${AN[a]}エリアのカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
+ [10,o=>{const l=ppkLn();if(!l.L.length)return null;const n=ppkSg()*ppkS();return{s:`${l.nm}${ppkN(n)}`,t:`${l.nm}のカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(l.L,n)}}],
+ [8,o=>{const r=RN(6),c=RN(6),d=RN(2),L=ppkAll().filter(j=>{const y=j/6|0,z=j%6;return d?y-r===z-c:y-r===c-z});if(!L.length)return null;const n=ppkSg()*ppkS();return{s:`斜め${ppkN(n)}`,t:`斜めのカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
+ [6,o=>{const L=ppkAll().filter(j=>edge(j)),n=ppkSg();return{s:`端${ppkN(n)}`,t:`端のカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
+ [6,o=>{const L=[0,5,30,35].filter(j=>S.board[j]);if(!L.length)return null;const n=ppkSg()*[1,2][RN(2)];return{s:`四隅${ppkN(n)}`,t:`四隅のカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
+ [6,o=>{const r=RN(6),p=RN(2),L=[0,1,2,3,4,5].filter(k=>k%2===p).map(k=>r*6+k).filter(j=>S.board[j]);if(!L.length)return null;const n=ppkSg();return{s:`1マス飛ばし${ppkN(n)}`,t:`${r+1}行目の1マス飛ばしのカードすべて${ppkN(n)}`,k:n>0?"up":"dn",run:()=>ppkFx(L,n)}}],
+ [8,o=>{const L=ppkAll(),j=L[RN(L.length)];return{s:"ランダム1枚撤去",t:"ランダムなカード1枚を撤去",k:"dn",run:()=>ppkRm([j])}}],
+ [2,o=>{const A=ppkPick(ppkAll(),2+RN(2));return{s:`ランダム${A.length}枚撤去`,t:`ランダムなカード${A.length}枚を撤去`,k:"dn",run:()=>ppkRm(A)}}],
+ [1,o=>{const l=ppkLn();if(l.L.length<2)return null;return{s:`${l.nm}撤去`,t:`${l.nm}のカードすべてを撤去`,k:"dn",run:()=>ppkRm(l.L)}}]
+];
+const ppkPickW=(T,fn)=>{const tot=T.reduce((a,[w])=>a+w,0);let q=RN(tot),j=0;while(j<T.length-1&&q>=T[j][0]){q-=T[j][0];j++}return fn(T[j][1])};
+const ppkRoll=o=>{for(let k=0;k<12;k++){const q=RN(100),c=q<50?0:q<90?1:2;let r=null;
+  if(c===1)r=ppkPickW(PPK_E,f=>f(o));
+  else{const op=c===0?[[o,1],[1-o,-1]]:[[1-o,1],[o,-1]];if(RN(2))op.reverse();r=ppkPickW(PPK_S,f=>{for(const[t,g]of op){const x=f(o,t,g);if(x)return x}return null})}
+  if(r)return r}
+  return PPK_S[0][1](o,o,1)};
 const CARDS=[
 ["🌷","クロッカス","ダッチ・クロッカス",1,1,["花"],[{w:"p",t:"マナ+1",s:"マナ+1",k:"up",run:b=>{gm(b.o,1)}}]],
 ["🌺","ポピー","アイスランドポピー",1,4,["花"],[B(-4,"me","このエリアが負けたとき-4","l")]],

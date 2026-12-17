@@ -57,7 +57,7 @@ ENT.kinds.cedar=(cell,card,o,th)=>{
    配置マスに小さな丸い影ができ、だんだん大きくなる → 上から巨大なカボチャが降ってきて、着地と同時にカードが登場。
    着地の瞬間、画面（main）が衝撃で揺れ、砂煙と衝撃波が広がる。キャンバス1枚（全画面）に手描き。見た目だけで、状態・乱数には触れない。 */
 (()=>{
-const {sg,lerp,eo3,rr,TAU}=ENT,T={land:1.5,place:1.55,fade0:1.58,fade1:2.0,end:3.1},K=1.5;   // K＝着地後の衝撃（衝撃波・砂煙・揺れ）の尺の倍率
+const {sg,lerp,eo3,rr,TAU}=ENT,T={land:1.5,place:2.4,fade0:2.4,fade1:3.0,end:3.5},K=1.5;   // 巨大カボチャは着地後も約0.9秒そのまま見せ、薄れ始めと同時にカードを置く   // K＝着地後の衝撃（衝撃波・砂煙・揺れ）の尺の倍率
 /* 巨大カボチャ（足元中心 x,y／幅 w／縦長 .9）。7つの房を外側から重ね、房ごとに陰影・筋・ツヤを入れる */
 const pumpkin=(c,x,y,w,sx,sy,a)=>{
   const h=w*.9;c.save();c.globalAlpha=a;c.translate(x,y);c.scale(sx,sy);
@@ -82,13 +82,13 @@ const pumpkin=(c,x,y,w,sx,sy,a)=>{
   c.beginPath();c.ellipse(w*.027,-h*1.165,w*.048,h*.013,0,0,TAU);c.fillStyle="#b3b45e";c.fill();
   c.beginPath();c.moveTo(w*.06,-h*1.0);c.bezierCurveTo(w*.16,-h*1.02,w*.2,-h*.93,w*.15,-h*.9);c.bezierCurveTo(w*.12,-h*.88,w*.1,-h*.93,w*.125,-h*.94);c.lineWidth=w*.008;c.lineCap="round";c.strokeStyle="#6f8a2e";c.stroke();
   c.restore()};
-const shake=()=>{const el=document.querySelector("main");if(!el||!el.animate)return;const A=15,n=14,ks=[];
-  for(let i=0;i<=n;i++){const d=Math.pow(1-i/n,1.6)*A;ks.push({transform:i===n?"none":`translate(${(rr(-1,1)*d).toFixed(1)}px,${(rr(-1,1)*d*1.1).toFixed(1)}px)`,offset:i/n})}
-  el.animate(ks,{duration:650*K,easing:"linear"})};
+const shake=()=>{const A=15,n=14,ks=[];   // ボタン（#tbar #cc #go #hmd）は揺らさない。画面の中身（盤面・アバター・手札など）だけ揺らす
+  for(let i=0;i<=n;i++){const d=Math.pow(1-i/n,1.6)*A;ks.push({translate:i===n?"0 0":`${(rr(-1,1)*d).toFixed(1)}px ${(rr(-1,1)*d*1.1).toFixed(1)}px`,offset:i/n})}
+  document.querySelectorAll("#field>:not(#tbar), #hand, #drop").forEach(el=>{if(el.animate)el.animate(ks,{duration:650*K,easing:"linear"})})};
 ENT.kinds.pumpkin=(cell,card,o,th)=>{
-  ENT.dim("#06100a",[[0,0],[.7,.28],[1.6,.28],[2.9,0]],3.0);
+  ENT.dim("#06100a",[[0,0],[.7,.28],[2.5,.28],[3.3,0]],3.4);
   return ENT.run(cell,card,o,th,{place:T.place,end:T.end,full:true,dpr:1,
-    init:env=>({dust:null,shook:false}),
+    init:env=>{const w=env.u0*3.1,oc=document.createElement("canvas");oc.width=Math.ceil(w*1.7);oc.height=Math.ceil(w*1.3);return{dust:null,shook:false,oc}},
     draw:(c,t,dt,env,st)=>{
       const {cx,gy,u0,vh}=env,w=u0*3.1,rx0=u0*.07,rx1=u0*1.55;
       /* 影：小さな丸から、だんだん大きく（地面に合わせて縦をつぶす） */
@@ -100,12 +100,13 @@ ENT.kinds.pumpkin=(cell,card,o,th)=>{
       if(t>=f0){
         const fall=t<T.land?Math.pow(sg(t,f0,T.land),2):1,top=-w*.95-30,y=lerp(top,gy+u0*.12,fall);
         const q=t<T.land?0:Math.exp(-(t-T.land)*7)*Math.cos((t-T.land)*20),sx=1+.16*q,sy=1-.2*q;
-        pumpkin(c,cx,y,w,t<T.land?.94:sx,t<T.land?1.05:sy,1-sg(t,T.fade0,T.fade1))}
+        const oc=st.oc,o2=oc.getContext("2d"),by=oc.height-w*.06;o2.clearRect(0,0,oc.width,oc.height);pumpkin(o2,oc.width/2,by,w,t<T.land?.94:sx,t<T.land?1.05:sy,1);
+        c.save();c.globalAlpha=1-sg(t,T.fade0,T.fade1);c.drawImage(oc,cx-oc.width/2,y-by);c.restore()}
       /* 着地の瞬間：揺れ・衝撃波・砂煙・白い閃光（揺れ・衝撃波・砂煙は K 倍の尺） */
       if(t>=T.land&&!st.shook){st.shook=true;shake();
-        st.dust=[...Array(22)].map(()=>{const d=rr(-1,1);return{x:cx+d*u0*.9,y:gy+rr(-.05,.15)*u0,vx:d*u0*rr(1.2,2.6),vy:-u0*rr(.2,.9),r:u0*rr(.12,.26),l:rr(.5,.9)}})}
+        st.dust=[...Array(34)].map(()=>{const d=rr(-1,1);return{x:cx+d*u0*1.3,y:gy+rr(-.05,.2)*u0,vx:d*u0*rr(2,4.2),vy:-u0*rr(.3,1.3),r:u0*rr(.22,.46),l:rr(.55,1)}})}
       if(st.shook){const e=t-T.land,e1=e/K;
-        const rr1=lerp(u0*.4,u0*2.8,eo3(sg(e1,0,.6)));c.save();c.translate(cx,gy);c.scale(1,.42);c.beginPath();c.arc(0,0,rr1,0,TAU);c.lineWidth=u0*.1*(1-sg(e1,0,.6));c.strokeStyle=`rgba(255,236,190,${.7*(1-sg(e1,0,.6))})`;c.stroke();c.restore();
+        const rr1=lerp(u0*.5,u0*4.6,eo3(sg(e1,0,.6)));c.save();c.translate(cx,gy);c.scale(1,.42);c.beginPath();c.arc(0,0,rr1,0,TAU);c.lineWidth=u0*.16*(1-sg(e1,0,.6));c.strokeStyle=`rgba(255,236,190,${.7*(1-sg(e1,0,.6))})`;c.stroke();c.restore();
         const fl=1-sg(e,0,.2);if(fl>0){c.fillStyle=`rgba(255,244,214,${.28*fl})`;c.fillRect(0,0,env.vw,vh)}
         st.dust.forEach(p=>{const k=e1/p.l;if(k>=1)return;const px=p.x+p.vx*e1*(1-.5*k),py=p.y+p.vy*e1+u0*.5*e1*e1,g=c.createRadialGradient(px,py,0,px,py,p.r*(1+k));g.addColorStop(0,`rgba(214,190,150,${.8*(1-Math.pow(k,1.5))})`);g.addColorStop(1,"rgba(214,190,150,0)");c.fillStyle=g;c.beginPath();c.arc(px,py,p.r*(1+k),0,TAU);c.fill()})}
     }})};

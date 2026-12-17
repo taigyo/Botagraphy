@@ -2467,3 +2467,7 @@ body:has(#home.on,#bmat.on,#bset.on,#pset.on,#dkb.on) #scn span{animation-play-s
 .cell.tgs:hover{transform:none;animation:tgs 1.8s ease-in-out infinite;outline-color:#ffe9a0}
 .cell.tgs:active{transform:none}
 .cell.tgs .ej,.cell.tgs:hover .ej,.cell.tgs .ej.ic{animation:none}
+
+/* v0.48 画面のスクロールバーは出さない（スクロールは効く） */
+html,body{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
