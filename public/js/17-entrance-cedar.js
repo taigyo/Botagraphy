@@ -53,27 +53,40 @@ ENT.kinds.cedar=(cell,card,o,th)=>{
   return sleep(T.place*1000).then(()=>{if(performance.now()-t0<T.place*500)end()})};
 })();
 
-/* カボチャの登場演出（v0.46）
+/* カボチャの登場演出（v0.46／v0.47で衝撃まわりを1.5倍の尺に・カボチャを縦長に）
    配置マスに小さな丸い影ができ、だんだん大きくなる → 上から巨大なカボチャが降ってきて、着地と同時にカードが登場。
    着地の瞬間、画面（main）が衝撃で揺れ、砂煙と衝撃波が広がる。キャンバス1枚（全画面）に手描き。見た目だけで、状態・乱数には触れない。 */
 (()=>{
-const {sg,lerp,eo3,rr,TAU}=ENT,T={land:1.5,place:1.55,fade0:1.58,fade1:2.0,end:2.7};
-/* 巨大カボチャ（足元中心 x,y／幅 w）。7つの房を外側から重ねる */
+const {sg,lerp,eo3,rr,TAU}=ENT,T={land:1.5,place:1.55,fade0:1.58,fade1:2.0,end:3.1},K=1.5;   // K＝着地後の衝撃（衝撃波・砂煙・揺れ）の尺の倍率
+/* 巨大カボチャ（足元中心 x,y／幅 w／縦長 .9）。7つの房を外側から重ね、房ごとに陰影・筋・ツヤを入れる */
 const pumpkin=(c,x,y,w,sx,sy,a)=>{
-  const h=w*.78;c.save();c.globalAlpha=a;c.translate(x,y);c.scale(sx,sy);
-  for(const k of [-3,3,-2,2,-1,1,0]){const px=k*w*.15,rw=w*(.3-Math.abs(k)*.02),ry=h*(.5-Math.abs(k)*.035);
-    const g=c.createRadialGradient(px-rw*.25,-h*.62,rw*.1,px,-h*.45,rw*1.1);g.addColorStop(0,"#ffd08a");g.addColorStop(.45,"#f4a246");g.addColorStop(1,"#c9621a");
-    c.beginPath();c.ellipse(px,-h*.5,rw,ry,0,0,TAU);c.fillStyle=g;c.fill();c.lineWidth=w*.008;c.strokeStyle="rgba(120,50,10,.45)";c.stroke()}
-  c.beginPath();c.ellipse(0,-h*.02,w*.46,h*.07,0,0,TAU);c.fillStyle="rgba(120,50,10,.25)";c.fill();
-  /* へた */
-  c.beginPath();c.moveTo(-w*.05,-h*.93);c.quadraticCurveTo(-w*.07,-h*1.1,-w*.02,-h*1.16);c.lineTo(w*.07,-h*1.15);c.quadraticCurveTo(w*.06,-h*1.05,w*.06,-h*.93);c.closePath();
-  const sg2=c.createLinearGradient(-w*.06,0,w*.07,0);sg2.addColorStop(0,"#7a8a3a");sg2.addColorStop(1,"#4b5a22");c.fillStyle=sg2;c.fill();
+  const h=w*.9;c.save();c.globalAlpha=a;c.translate(x,y);c.scale(sx,sy);
+  /* 接地の影 */
+  c.beginPath();c.ellipse(0,-h*.01,w*.47,h*.06,0,0,TAU);c.fillStyle="rgba(60,25,5,.35)";c.fill();
+  for(const k of [-3,3,-2,2,-1,1,0]){const ak=Math.abs(k),px=k*w*.15,rw=w*(.3-ak*.02),ry=h*(.5-ak*.03),cy=-h*.5;
+    const g=c.createRadialGradient(px-rw*.3,cy-ry*.45,rw*.08,px,cy,rw*1.15);g.addColorStop(0,"#ffd694");g.addColorStop(.4,"#f6a647");g.addColorStop(.8,"#d87a22");g.addColorStop(1,"#a8500f");
+    c.beginPath();c.ellipse(px,cy,rw,ry,0,0,TAU);c.fillStyle=g;c.fill();
+    /* 房の縁の暗がり（外側ほど濃く）と筋 */
+    const e=c.createLinearGradient(px-rw,0,px+rw,0);e.addColorStop(0,"rgba(110,45,8,.38)");e.addColorStop(.28,"rgba(110,45,8,0)");e.addColorStop(.72,"rgba(110,45,8,0)");e.addColorStop(1,"rgba(110,45,8,.38)");
+    c.beginPath();c.ellipse(px,cy,rw,ry,0,0,TAU);c.fillStyle=e;c.fill();
+    c.lineWidth=w*.006;c.strokeStyle="rgba(130,55,10,.3)";c.stroke();
+    for(const d of [-.4,.38]){c.beginPath();c.moveTo(px+rw*d*.5,cy-ry*.92);c.quadraticCurveTo(px+rw*d*1.15,cy,px+rw*d*.5,cy+ry*.92);c.lineWidth=w*.0035;c.strokeStyle="rgba(150,70,15,.2)";c.stroke()}
+    /* ツヤ（左上から） */
+    const hl=c.createRadialGradient(px-rw*.35,cy-ry*.5,0,px-rw*.35,cy-ry*.5,rw*.6);hl.addColorStop(0,`rgba(255,246,214,${.5-ak*.1})`);hl.addColorStop(1,"rgba(255,246,214,0)");
+    c.beginPath();c.ellipse(px,cy,rw,ry,0,0,TAU);c.fillStyle=hl;c.fill()}
+  /* 上のくぼみと、へた・巻きひげ */
+  c.beginPath();c.ellipse(0,-h*.93,w*.12,h*.035,0,0,TAU);c.fillStyle="rgba(100,40,5,.4)";c.fill();
+  c.beginPath();c.moveTo(-w*.055,-h*.92);c.bezierCurveTo(-w*.085,-h*1.04,-w*.045,-h*1.12,-w*.02,-h*1.17);c.lineTo(w*.075,-h*1.16);c.bezierCurveTo(w*.06,-h*1.06,w*.075,-h*.99,w*.065,-h*.92);c.closePath();
+  const st=c.createLinearGradient(-w*.07,0,w*.08,0);st.addColorStop(0,"#9aa34a");st.addColorStop(.45,"#6b7a2c");st.addColorStop(1,"#3f4c1a");c.fillStyle=st;c.fill();
+  c.lineWidth=w*.004;c.strokeStyle="rgba(40,50,10,.5)";c.stroke();
+  c.beginPath();c.ellipse(w*.027,-h*1.165,w*.048,h*.013,0,0,TAU);c.fillStyle="#b3b45e";c.fill();
+  c.beginPath();c.moveTo(w*.06,-h*1.0);c.bezierCurveTo(w*.16,-h*1.02,w*.2,-h*.93,w*.15,-h*.9);c.bezierCurveTo(w*.12,-h*.88,w*.1,-h*.93,w*.125,-h*.94);c.lineWidth=w*.008;c.lineCap="round";c.strokeStyle="#6f8a2e";c.stroke();
   c.restore()};
 const shake=()=>{const el=document.querySelector("main");if(!el||!el.animate)return;const A=15,n=14,ks=[];
   for(let i=0;i<=n;i++){const d=Math.pow(1-i/n,1.6)*A;ks.push({transform:i===n?"none":`translate(${(rr(-1,1)*d).toFixed(1)}px,${(rr(-1,1)*d*1.1).toFixed(1)}px)`,offset:i/n})}
-  el.animate(ks,{duration:650,easing:"linear"})};
+  el.animate(ks,{duration:650*K,easing:"linear"})};
 ENT.kinds.pumpkin=(cell,card,o,th)=>{
-  ENT.dim("#06100a",[[0,0],[.7,.28],[1.6,.28],[2.5,0]],2.6);
+  ENT.dim("#06100a",[[0,0],[.7,.28],[1.6,.28],[2.9,0]],3.0);
   return ENT.run(cell,card,o,th,{place:T.place,end:T.end,full:true,dpr:1,
     init:env=>({dust:null,shook:false}),
     draw:(c,t,dt,env,st)=>{
@@ -85,15 +98,15 @@ ENT.kinds.pumpkin=(cell,card,o,th)=>{
       /* 落下→着地（つぶれて戻る）→薄れて、置かれたカードに入れ替わる */
       const f0=T.land-.42;
       if(t>=f0){
-        const fall=t<T.land?eo3(0)+Math.pow(sg(t,f0,T.land),2):1,top=-w*.8-30,y=lerp(top,gy+u0*.12,fall);
+        const fall=t<T.land?Math.pow(sg(t,f0,T.land),2):1,top=-w*.95-30,y=lerp(top,gy+u0*.12,fall);
         const q=t<T.land?0:Math.exp(-(t-T.land)*7)*Math.cos((t-T.land)*20),sx=1+.16*q,sy=1-.2*q;
         pumpkin(c,cx,y,w,t<T.land?.94:sx,t<T.land?1.05:sy,1-sg(t,T.fade0,T.fade1))}
-      /* 着地の瞬間：揺れ・衝撃波・砂煙・白い閃光 */
+      /* 着地の瞬間：揺れ・衝撃波・砂煙・白い閃光（揺れ・衝撃波・砂煙は K 倍の尺） */
       if(t>=T.land&&!st.shook){st.shook=true;shake();
-        st.dust=[...Array(18)].map(()=>{const d=rr(-1,1);return{x:cx+d*u0*.9,y:gy+rr(-.05,.15)*u0,vx:d*u0*rr(1.2,2.6),vy:-u0*rr(.2,.9),r:u0*rr(.12,.26),l:rr(.5,.9)}})}
-      if(st.shook){const e=t-T.land;
-        const rr1=lerp(u0*.4,u0*2.8,eo3(sg(e,0,.6)));c.save();c.translate(cx,gy);c.scale(1,.42);c.beginPath();c.arc(0,0,rr1,0,TAU);c.lineWidth=u0*.1*(1-sg(e,0,.6));c.strokeStyle=`rgba(255,236,190,${.7*(1-sg(e,0,.6))})`;c.stroke();c.restore();
+        st.dust=[...Array(22)].map(()=>{const d=rr(-1,1);return{x:cx+d*u0*.9,y:gy+rr(-.05,.15)*u0,vx:d*u0*rr(1.2,2.6),vy:-u0*rr(.2,.9),r:u0*rr(.12,.26),l:rr(.5,.9)}})}
+      if(st.shook){const e=t-T.land,e1=e/K;
+        const rr1=lerp(u0*.4,u0*2.8,eo3(sg(e1,0,.6)));c.save();c.translate(cx,gy);c.scale(1,.42);c.beginPath();c.arc(0,0,rr1,0,TAU);c.lineWidth=u0*.1*(1-sg(e1,0,.6));c.strokeStyle=`rgba(255,236,190,${.7*(1-sg(e1,0,.6))})`;c.stroke();c.restore();
         const fl=1-sg(e,0,.2);if(fl>0){c.fillStyle=`rgba(255,244,214,${.28*fl})`;c.fillRect(0,0,env.vw,vh)}
-        st.dust.forEach(p=>{const k=e/p.l;if(k>=1)return;const px=p.x+p.vx*e*(1-.5*k),py=p.y+p.vy*e+u0*.5*e*e,g=c.createRadialGradient(px,py,0,px,py,p.r*(1+k));g.addColorStop(0,`rgba(214,190,150,${.55*(1-k)})`);g.addColorStop(1,"rgba(214,190,150,0)");c.fillStyle=g;c.beginPath();c.arc(px,py,p.r*(1+k),0,TAU);c.fill()})}
+        st.dust.forEach(p=>{const k=e1/p.l;if(k>=1)return;const px=p.x+p.vx*e1*(1-.5*k),py=p.y+p.vy*e1+u0*.5*e1*e1,g=c.createRadialGradient(px,py,0,px,py,p.r*(1+k));g.addColorStop(0,`rgba(214,190,150,${.8*(1-Math.pow(k,1.5))})`);g.addColorStop(1,"rgba(214,190,150,0)");c.fillStyle=g;c.beginPath();c.arc(px,py,p.r*(1+k),0,TAU);c.fill()})}
     }})};
 })();
