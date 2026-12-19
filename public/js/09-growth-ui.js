@@ -51,21 +51,18 @@ function gPreview(){const st=CUST.querySelector(".rg-stage"),ib=st&&st.querySele
   if(on){const[t,id]=GSEL.split(":"),L=lookOf(GCUR.n,t,id);ib.dataset.xf=L.fx.join(",");ib.dataset.xr=L.fr}else{delete ib.dataset.xf;delete ib.dataset.xr}
   const m=st.querySelector(".gpvm");if(on&&!m)st.insertAdjacentHTML("beforeend",'<span class="gpvm">プレビュー中</span>');else if(!on&&m)m.remove();
   fxScan()}
-/* ショップ：持っているカードからランダムに1枚選んで見せる */
-const PVW=document.createElement("div");PVW.id="pvw";document.body.append(PVW);let PVC=null;
-function pvwOpen(t,id){const all=[...new Map(CARDS.filter(c=>!c.tok&&ART[c.n]&&owned(c.n)&&(t!=="fx"||fxOk(id,c.n))).map(c=>[c.n,c])).values()],L=all.length>1?all.filter(c=>c.n!==PVC):all;
-  if(!L.length){toast("このエフェクトを着けられるカードがありません");return}
-  const c=L[rnd(L.length)],k=lookOf(c.n,t,id);PVC=c.n;PVW.dataset.k=t+":"+id;PVW.dataset.c=c.n;
-  PVW.innerHTML=`<div class="pvwb"><b class="pvwt">${esc(t==="fx"?fxName(id):FRD[id].name)}<em class="pvwe">${esc(c.n)}に装着した場合</em></b><div class="dkw" style="--ac:${IC[c.d]}">${ibHTML({...c,fx:k.fx,fr:k.fr},c.p,true,true,true)}</div><div class="pvwf">${all.length>1?'<button class="bsb" data-p="next">別のカードで見る</button>':""}<button class="pvt on" data-p="tog" aria-pressed="true"><i></i><b>ON</b></button></div><small class="pvwh">まわりをタップで閉じます</small></div>`;
-  PVW.classList.add("on");fitPF(PVW);fxScan();introOn(PVW);tiltKick()}
-const pvwClose=()=>{PVW.classList.remove("on");PVW.innerHTML=""};
-PVW.onclick=e=>{const b=e.target.closest("[data-p]"),p=b&&b.dataset.p;
-  if(p==="next"){const[t,...r]=PVW.dataset.k.split(":");pvwOpen(t,r.join(":"))}
-  else if(p==="tog"){const on=b.classList.toggle("on"),[t,...r]=PVW.dataset.k.split(":"),n=PVW.dataset.c,ib=PVW.querySelector(".ib"),g=gst(n),L=on?lookOf(n,t,r.join(":")):{fx:g.eq.filter(x=>fxOk(x,n)),fr:g.fr||""};
-   b.setAttribute("aria-pressed",on);b.querySelector("b").textContent=on?"ON":"OFF";if(ib){ib.dataset.xf=L.fx.join(",");ib.dataset.xr=L.fr}
-   const em=PVW.querySelector(".pvwe");if(em)em.textContent=n+(on?"に装着した場合":"の今の見た目");fxScan()}
-  else if(e.target===PVW)pvwClose()};
-addEventListener("keydown",e=>{if(e.key==="Escape")pvwClose()});
+/* ショップの詳細ウインドウ：持っているカードからランダムに1枚選び、エフェクト／枠を着けた姿を host の中に描く（色つき・動く。ON/OFFで今の見た目と比べられる）。着けられるカードが無ければ false を返し何も描かない */
+let PVC=null;
+function pvwMount(host,t,id){const all=[...new Map(CARDS.filter(c=>!c.tok&&ART[c.n]&&owned(c.n)&&(t!=="fx"||fxOk(id,c.n))).map(c=>[c.n,c])).values()],L=all.length>1?all.filter(c=>c.n!==PVC):all;
+  if(!L.length)return false;
+  const c=L[rnd(L.length)],k=lookOf(c.n,t,id);PVC=c.n;host.dataset.k=t+":"+id;host.dataset.c=c.n;
+  host.innerHTML=`<div class="pvwb"><div class="dkw" style="--ac:${IC[c.d]}">${ibHTML({...c,fx:k.fx,fr:k.fr},c.p,true,true,true)}</div><div class="pvwf"><em class="pvwe">${esc(c.n)}に装着した場合</em>${all.length>1?'<button class="np-bt" data-p="next" type="button">別のカードで見る</button>':""}<button class="pvt on" data-p="tog" type="button" aria-pressed="true"><i></i><b>ON</b></button></div></div>`;
+  host.onclick=e=>{const b=e.target.closest("[data-p]"),p=b&&b.dataset.p;if(!p)return;e.stopPropagation();
+    if(p==="next"){const[t,...r]=host.dataset.k.split(":");pvwMount(host,t,r.join(":"))}
+    else if(p==="tog"){const on=b.classList.toggle("on"),[t,...r]=host.dataset.k.split(":"),n=host.dataset.c,ib=host.querySelector(".ib"),g=gst(n),L=on?lookOf(n,t,r.join(":")):{fx:g.eq.filter(x=>fxOk(x,n)),fr:g.fr||""};
+      b.setAttribute("aria-pressed",on);b.querySelector("b").textContent=on?"ON":"OFF";if(ib){ib.dataset.xf=L.fx.join(",");ib.dataset.xr=L.fr}
+      const em=host.querySelector(".pvwe");if(em)em.textContent=n+(on?"に装着した場合":"の今の見た目");fxScan()}};
+  fitPF(host);fxScan();introOn(host);tiltKick();return true}
 function custOpen(c){GCUR=c;CNEW=null;CTOP="fx";GSEL=null;custRender();CUST.classList.add("on")}
 CUST.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const a=b.dataset.c,c=GCUR,g=gst(c.n);pop(b);
   if(a==="close"){scrGo(()=>{CUST.classList.remove("on");if($("dkdt").classList.contains("on"))dkDetail(c.n)},"back")}

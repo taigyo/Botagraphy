@@ -70,4 +70,3 @@ const RAR={
  ti:{"芽吹きの園丁":1,"朝露の詩人":1,"深緑の守り人":2,"緑陰の放浪者":2,"花嵐の使者":3,"開花の導き手":3,"巨木の継承者":4,"常緑の覇者":4,"千花の歌い手":5,"根源に触れし者":5}};
 const rarOf=(t,id)=>{if(t==="cd"){const c=byN(id);return isMn(c)?5:c.c>=6?5:c.c>=4?4:c.c>=2?3:2}if(t==="ic"&&id[0]==="c"){const c=byCard(ART_N[id.slice(2)]);return c?(c.c>=6?5:c.c>=4?4:c.c>=2?3:2):3}return(RAR[t]&&RAR[t][t==="ic"?id.slice(2):id])||1};
 const priceOf=(t,id)=>rarOf(t,id)*10;
-const rarHTML=r=>`<span class="rar r${r}" title="${RAR_N[r]}">${"★".repeat(r)}</span>`;

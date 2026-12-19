@@ -1,9 +1,9 @@
 /* ===== 成長・カスタマイズ（土台） =====
    エフェクト＝カードを飾るアニメーション（Canvas描画。定義は FXG / FXCFG）。
-   成長：アイテムを GNEED 個使うとレベルが上がり、エフェクトをランダムに1つ獲得。
+   成長：GNEED ボタコインで1レベル上がり、エフェクトを1つ獲得。
    カスタマイズ：獲得したエフェクトをそのカードに付け外し。手札・盤面・一覧・詳細に反映。 */
 const GK="bota_grow_v1",GNEED=10;
-/* 成長エフェクトの定義（仕様：growth_effects_spec.md 第4版）
+/* 成長エフェクトの定義
    一般＝FXG のカタログ。カテゴリごとに同時装着の上限があり（FX_CAT）、合計7種まで。
    固有＝FX_UNI に載っている植物だけが獲得でき、上の7種には数えない。
    「付き方」＝カードごとの書き出しJSON（animation）。FXCFG に入れると既定値より優先される。 */
@@ -94,69 +94,127 @@ const SHOP_K="bota_shop_v1";
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const hash32=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const rng32=a=>()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
-/* 毎日：カード3枚（shopCards）と、エフェクト・カード枠・カード裏面・アイコン・二つ名を3つずつ。レア度が高いほど出にくい（重み 12/8/5/3/1）。値段はレア度×10。品ぞろえは種（日付）で決まる */
-const SHOP_ORDER=["cd","fx","fr","bk","ic","ti"],RAR_W=[0,12,8,5,3,1];
-function shopLineup(key){const r=rng32(hash32("botagraphy-shop4:"+key)),pool={fx:Object.keys(FXG).filter(k=>!FX_UQ.has(k)),fr:Object.keys(FRD).filter(k=>!FR_EX.has(k)),bk:Object.keys(BKD).filter(k=>k!=="std"&&!BK_EX.has(k)),
-  ic:[...ICON_E.map(e=>"e:"+e),...Object.keys(ART_N).map(k=>"c:"+k)].filter(x=>x!=="e:🌱"),ti:[...EPI]},out=[];
- out.push(...shopCardItems());
- for(const x of SHOP_ORDER){const p=pool[x]||[];for(let i=0;i<3&&p.length;i++){const w=p.map(id=>RAR_W[rarOf(x,id)]);let q=r()*w.reduce((s,v)=>s+v,0),j=0;while(j<p.length-1&&q>=w[j]){q-=w[j];j++}
-   const id=p.splice(j,1)[0];out.push({t:x,id,k:x+":"+id,rar:rarOf(x,id),price:priceOf(x,id)})}}
+/* ===== ショップ：植物新聞の一面（朝刊） =====
+   毎日10品。カード・エフェクト・カード枠・カード裏面・アイコン・二つ名をひとつの袋に入れ、レア度の重み（12/8/5/3/1）で重複なしに引く。値段は rarOf×10（00）。
+   品ぞろえ・並び・紙面（SH_TPL）はすべて日付の種で決まる。品ぞろえは最初に開いたときに SHOP.ln へ保存するので、買っても開き直しても入れ替わらない（カードの候補は引く時点の未所持）。
+   レア度が一番高い品が主役（最大の枠）。残りはレア度の高い順に、枠の大きい順へ入る（同じレア度は日付の種で順番を決める）＝枠の大きさはその日の中での相対的なレア度。 */
+const RAR_W=[0,12,8,5,3,1],SHOP_N=10;
+const SHT_N={cd:"カード",fx:"エフェクト",fr:"カード枠",bk:"カード裏面",ic:"アイコン",ti:"二つ名"},SHT_E={cd:"CARD",fx:"EFFECT",fr:"FRAME",bk:"CARD BACK",ic:"ICON",ti:"TITLE"};
+const SH_USE={cd:"手に入れると、デッキに入れて使えます。",fx:"成長画面の「アイテム」から好きなカードに装着できます。装着するとそのカード専用になります。",fr:"成長画面の「アイテム」から好きなカードに装着できます。装着するとそのカード専用になります。",bk:"デッキ構築画面で、デッキごとに装着できます。一度買えばずっと使えます。",ic:"設定画面で、プロフィールのアイコンにできます。",ti:"設定画面で、プロフィールの二つ名にできます。"};
+const SH_CAP={fx:"成長画面で装着",fr:"成長画面で装着",bk:"デッキ構築で装着",ic:"設定画面で使用",ti:"設定画面で使用"};
+/* 絵の縦横比（歪ませない）：[CSSのaspect-ratio, 数値] */
+/* 白黒にすると地と同化する淡い絵（霧・雪・白い花など）。コントラストを強めて見分けられるようにする。tools/shoptest.py が全品を測って、足りない品を知らせる */
+const SH_PALE=new Set(["bk:hyouka","bk:fubuki","cd:キウイ","cd:ハナミズキ","fx:goldFoil","fx:f_winter","ic:c:kw","ic:c:ks","ic:c:hm","ic:c:iv"]);
+const SH_AR={cd:["124/201",.617],fx:["1/1",1],fr:["50/74",.676],bk:["50/74",.676],ic:["1/1",1]};
+/* 紙面（12列）。文字＝枠の名前、a が主役、b→j が2番手以下。必ず長方形で、a→j の順に面積が小さくなること（tools/shoptest.py が検査）。
+   枠の大きさ：全体の10%以上＝M（説明文あり）、4.5%以上＝S、それ未満＝X。主役はL */
+const SH_TPL=[
+ ["aaaaaabbbccc","aaaaaabbbccc","aaaaaabbbccc","aaaaaaddeeff","aaaaaaddeeff","ggghhhiiijjj"],
+ ["bbbbaaaaaaaa","bbbbaaaaaaaa","bbbbaaaaaaaa","bbbbaaaaaaaa","ccccdddeeeff","ccccdddeeeff","ccccgghhiijj"],
+ ["aaaaaaabbbbb","aaaaaaabbbbb","aaaaaaaccccc","aaaaaaaccccc","ddddeeeeffff","ddddeeeeffff","ggghhhiiijjj"],
+ ["bbbaaaaaaccc","bbbaaaaaaccc","bbbaaaaaaccc","bbbaaaaaaccc","dddeeefffggg","dddeeefffggg","hhhhiiiijjjj"],
+ ["bbbbcccaaaaa","bbbbcccaaaaa","bbbbcccaaaaa","ddddeeeaaaaa","ddddeeeaaaaa","fffgghhaaaaa","fffiijjaaaaa"],
+ ["ggghhhiiijjj","aaaaaaabbbbb","aaaaaaabbbbb","aaaaaaaccccc","aaaaaaaccccc","ddddeeeeffff","ddddeeeeffff"]];
+function shopTiers(T){const R=T.length,n={};for(const r of T)for(const c of r)n[c]=(n[c]||0)+1;return[..."abcdefghij"].map((c,i)=>{const f=n[c]/(12*R);return i?f>=.1?"M":f>=.045?"S":"X":"L"})}
+const shopTplIx=key=>hash32("botagraphy-tpl:"+key)%SH_TPL.length;
+const shopItem=(t,id)=>({t,id,k:t+":"+id,rar:rarOf(t,id),price:priceOf(t,id)}),shopSplit=k=>{const i=k.indexOf(":");return[k.slice(0,i),k.slice(i+1)]};
+const shopExists=(t,id)=>t==="cd"?!!byN(id)&&!byN(id).tok:t==="fx"?!!FXG[id]:t==="fr"?!!FRD[id]:t==="bk"?!!BKD[id]:t==="ic"?id.startsWith("e:")||(id.startsWith("c:")&&!!ART_N[id.slice(2)]):t==="ti"?EPI.includes(id):false;
+/* 袋の中身（これまでと同じ）：カードは未所持、エフェクト・枠・裏面・二つ名はキャラ専用・固有・標準を除く、アイコンは🌱を除く */
+function shopPool(){const p=[];POOL.filter(c=>!owned(c.n)).forEach(c=>p.push({t:"cd",id:c.n}));
+ Object.keys(FXG).filter(k=>!FX_UQ.has(k)).forEach(id=>p.push({t:"fx",id}));Object.keys(FRD).filter(k=>!FR_EX.has(k)).forEach(id=>p.push({t:"fr",id}));
+ Object.keys(BKD).filter(k=>k!=="std"&&!BK_EX.has(k)).forEach(id=>p.push({t:"bk",id}));
+ [...ICON_E.map(e=>"e:"+e),...Object.keys(ART_N).map(k=>"c:"+k)].filter(x=>x!=="e:🌱").forEach(id=>p.push({t:"ic",id}));EPI.forEach(id=>p.push({t:"ti",id}));return p}
+function shopDraw(key){const r=rng32(hash32("botagraphy-shop5:"+key)),p=shopPool(),out=[];
+ while(out.length<SHOP_N&&p.length){const w=p.map(x=>RAR_W[rarOf(x.t,x.id)]);let q=r()*w.reduce((s,v)=>s+v,0),j=0;while(j<p.length-1&&q>=w[j]){q-=w[j];j++}const x=p.splice(j,1)[0];out.push(x.t+":"+x.id)}
  return out}
-let SHOP=(()=>{try{const j=JSON.parse(localStorage.getItem(SHOP_K)||"{}")||{};return{d:typeof j.d==="string"?j.d:"",n:j.n|0,sold:Array.isArray(j.sold)?j.sold.map(x=>String(x).includes(":")?x:"fx:"+x):[],cd:Array.isArray(j.cd)?j.cd.filter(n=>byN(n)):null}}catch{return{d:"",n:0,sold:[]}}})();
+let SHOP=(()=>{try{const j=JSON.parse(localStorage.getItem(SHOP_K)||"{}")||{};return{d:typeof j.d==="string"?j.d:"",n:j.n|0,sold:Array.isArray(j.sold)?j.sold.map(x=>String(x).includes(":")?x:"fx:"+x):[],ln:Array.isArray(j.ln)?j.ln.filter(x=>typeof x==="string"):null}}catch{return{d:"",n:0,sold:[],ln:null}}})();
 const shopSave=()=>{try{localStorage.setItem(SHOP_K,JSON.stringify(SHOP))}catch{}};
-/* 品ぞろえの種：日付＋更新回数（更新回数はテスト用の「商品更新」で増える。日付が変わると0に戻る） */
-const shopSync=()=>{const k=dayKey();if(SHOP.d!==k){SHOP={d:k,n:0,sold:[]};shopSave()}shopCards();return k+(SHOP.n?":"+SHOP.n:"")};
-/* カード3枚：その時点の未所持から選んで保存（買っても並びは変わらない） */
-function shopCards(){if(Array.isArray(SHOP.cd))return;const r=rng32(hash32("botagraphy-cd:"+SHOP.d+":"+SHOP.n)),p=POOL.filter(c=>!owned(c.n)).map(c=>c.n);SHOP.cd=[];
- while(SHOP.cd.length<3&&p.length){const w=p.map(n=>RAR_W[rarOf("cd",n)]);let q=r()*w.reduce((s,v)=>s+v,0),j=0;while(j<p.length-1&&q>=w[j]){q-=w[j];j++}SHOP.cd.push(p.splice(j,1)[0])}shopSave()}
-const shopCardItems=()=>(SHOP.cd||[]).map(id=>({t:"cd",id,k:"cd:"+id,rar:rarOf("cd",id),price:priceOf("cd",id)}));
+/* 品ぞろえの種：日付＋更新回数（更新回数はテスト用の「商品更新」で増える。日付が変わると0に戻る）。その日の10品は最初に開いたときに保存する */
+const shopSync=()=>{const k=dayKey();if(SHOP.d!==k){SHOP={d:k,n:0,sold:[],ln:null};shopSave()}const key=k+(SHOP.n?":"+SHOP.n:"");
+ if(!(SHOP.ln&&SHOP.ln.length===SHOP_N&&new Set(SHOP.ln).size===SHOP_N&&SHOP.ln.every(x=>shopExists(...shopSplit(x))))){SHOP.ln=shopDraw(key);shopSave()}return key};
+/* 紙面の順：レア度の高い順。同じレア度は日付の種で決める。先頭が主役 */
+function shopLineup(){const key=shopSync();return SHOP.ln.map(k=>{const it=shopItem(...shopSplit(k));it.tb=hash32("botagraphy-tb:"+key+":"+k);return it}).sort((a,b)=>b.rar-a.rar||a.tb-b.tb)}
 const SH=document.createElement("div");SH.id="shop";document.body.append(SH);let SHT=0,SHN=null;
-const SHT_N={cd:"カード",fx:"エフェクト",fr:"カード枠",bk:"カード裏面",ic:"アイコン",ti:"二つ名"};
 const shopOwned=it=>it.t==="cd"?owned(it.id):it.t==="bk"?BKO.includes(it.id):it.t==="ic"?ICO.includes(it.id):it.t==="ti"?TTO.includes(it.id):false;
+const shopHave=it=>it.t==="cd"?+owned(it.id):it.t==="fx"?INV[it.id]||0:it.t==="fr"?FRI[it.id]||0:+shopOwned(it);
+/* 状態：own＝持っている（カード・裏面・アイコン・二つ名）／sold＝売り切れ（今日買った・持っている）／poor＝コイン不足 */
+const shopSt=it=>{const own=shopOwned(it),sold=SHOP.sold.includes(it.k)||own;return{own,sold,poor:!sold&&COIN<it.price}};
 function shopInfo(it){if(it.t==="cd"){const c=byN(it.id);return{n:c.n,d:`${isMn(c)?"メイン・":""}コスト${c.c}　パワー${c.p}`}}if(it.t==="fx"){const d=FXG[it.id];return{n:d.name,d:d.desc}}if(it.t==="fr"||it.t==="bk"){const d=(it.t==="fr"?FRD:BKD)[it.id];return{n:d.name,d:d.desc}}
- if(it.t==="ic")return{n:it.id[0]==="e"?"絵文字アイコン":(ART_N[it.id.slice(2)]||"")+"のイラスト",d:""};return{n:it.id,d:""}}
+  if(it.t==="ic")return{n:it.id[0]==="e"?"絵文字アイコン":(ART_N[it.id.slice(2)]||"")+"のイラスト",d:""};return{n:it.id,d:""}}
+/* 小さな見本（GET! ウインドウ用） */
 function shopPv(it){if(it.t==="cd")return`<div class="sp-pv cdpv">${cardEl(byN(it.id)).outerHTML}</div>`;
- if(it.t==="fx")return`<div class="sp-pv">${fxHTML([it.id],"")}</div>`;
- if(it.t==="fr")return`<div class="sp-pv cardpv"><div class="pvf"><i>🌱</i>${frHTML(it.id)}</div></div>`;
- if(it.t==="bk")return`<div class="sp-pv cardpv">${bkHTML(it.id,"pvb")}</div>`;
- return`<i class="spav${it.id[0]==="e"?" e":""}" style="${avStyle(it.id)}">${esc(avTxt(it.id))}</i>`}
-function shopCard(it){const d=shopInfo(it),own=shopOwned(it),sold=SHOP.sold.includes(it.k)||own,ok=COIN>=it.price,have=it.t==="fx"?INV[it.id]||0:it.t==="fr"?FRI[it.id]||0:0;
- /* 商品そのものがボタン。押すと購入確認へ（売り切れ・コイン不足は押せない） */
- const card=`<button class="spc t-${it.t}${sold?" sold":""}${it.k===SHN?" got":""}" data-s="buy" data-k="${it.k}"${sold||!ok?" disabled":""}>${it.t==="ti"?"":`<span class="spv">${shopPv(it)}</span>`}<span class="spi"><b class="nm">${esc(d.n)}${rarHTML(it.rar)}</b>${d.d||have?`<span class="spd">${esc(d.d)}${have?`　<em class="own">所持 ${have}</em>`:""}</span>`:""}</span><span class="spp${!sold&&!ok?" no":""}">${sold?(own?"所持済み":"売り切れ"):`<i class="coin s">B</i>${it.price}`}</span></button>`;
- /* エフェクトと枠は、買えない・売り切れでもプレビューできる（ボタンは商品ボタンの外に置く）。エフェクトとカード枠は成長画面の「アイテム」から、カード裏面はデッキ構築画面から、アイコンと二つ名は設定画面から使えます。 */
- return it.t==="fx"||it.t==="fr"?`<div class="spw">${card}<button class="sppv" data-s="preview" data-k="${it.k}">プレビュー</button></div>`:card}
-/* ホルトの店番：ひとこと（購入・プレビュー・更新で変わり、数秒で元に戻る）。表情は購入のときだけ happy */
-const SHS_L=["いらっしゃいませ。今日の入荷品です。","朝摘みの品が届いていますよ。ゆっくりご覧ください。","気になる品は、プレビューで試せます。","温室の奥から、とっておきを出しました。"];
+  if(it.t==="fx")return`<div class="sp-pv">${fxHTML([it.id],"")}</div>`;
+  if(it.t==="fr")return`<div class="sp-pv cardpv"><div class="pvf"><i>🌱</i>${frHTML(it.id)}</div></div>`;
+  if(it.t==="bk")return`<div class="sp-pv cardpv">${bkHTML(it.id,"pvb")}</div>`;
+  return`<i class="spav${it.id[0]==="e"?" e":""}" style="${avStyle(it.id)}">${esc(avTxt(it.id))}</i>`}
+/* 紙面の絵：枠いっぱいに、縦横比を保って置く（.np-pl が比率を持つ） */
+/* エフェクト・枠は、持っているカードの1枚（品ごとに日替わりで固定）に重ねた姿で見せる。着けられるカードが無いときだけ小さな見本 */
+const shopSample=it=>{if(it.t!=="fx"&&it.t!=="fr")return null;const a=CARDS.filter(c=>!c.tok&&ART[c.n]&&owned(c.n)&&(it.t!=="fx"||fxOk(it.id,c.n))).sort((x,y)=>x.n<y.n?-1:1);return a.length?a[hash32("sample:"+it.k)%a.length]:null};
+/* 紙面のカードには data-n を付けない（付けると fxScan／frScan が「そのカードの装着中の状態」で上書きしてしまい、見せたいエフェクト・枠が消える） */
+const shopCard=c=>{const e=cardEl(c);delete e.dataset.n;return e};
+function shopPlate(it,smp){if(it.t==="cd")return shopCard(byN(it.id)).outerHTML;
+  if(smp){const e=shopCard(smp);e.insertAdjacentHTML("beforeend",it.t==="fx"?fxHTML([it.id],smp.n,true):frHTML(it.id));return e.outerHTML}
+  if(it.t==="fx")return`<span class="sp-pv">${fxHTML([it.id],"")}</span>`;if(it.t==="fr")return`<span class="pvf"><i>🌱</i>${frHTML(it.id)}</span>`;if(it.t==="bk")return bkHTML(it.id,"pvb");
+  return`<i class="spav${it.id[0]==="e"?" e":""}" style="${avStyle(it.id)}">${esc(avTxt(it.id))}</i>`}
+const shopVisHTML=it=>{if(it.t==="ti")return"";const smp=shopSample(it),ar=smp?SH_AR.cd:SH_AR[it.t];return`<span class="np-v" style="--ar:${ar[0]};--arn:${ar[1]}"><span class="np-pl k-${smp?"cd":it.t}">${shopPlate(it,smp)}</span></span>`};
+const shopStars=r=>`<span class="np-st" role="img" aria-label="レア度${r}（${RAR_N[r]}）">${"★".repeat(r)}${"☆".repeat(5-r)}</span>`;
+const shopDeck=it=>it.t==="cd"?String(byN(it.id).t||"").replace(/<[^>]*>/g,""):shopInfo(it).d,shopCap=it=>it.t==="cd"?shopInfo(it).d:SH_CAP[it.t];
+const shopPrice=(it,s)=>`<span class="np-pr${s.sold?" is-sold":s.poor?" is-poor":""}"><span class="np-pv"><i>B</i>${it.price}</span>${s.sold?`<em>${s.own?"所持済み":"売り切れ"}</em>`:s.poor?"<em>不足</em>":""}</span>`;
+/* 1品：枠の大きさ（tier）で文字の量が変わる。L＝主役、M＝説明文あり、S/X＝絵・名前・レア度・値段だけ */
+function shopItemHTML(it,i,tier){const d=shopInfo(it),s=shopSt(it),big=tier==="L"||tier==="M",deck=big?shopDeck(it):"",cap=big?shopCap(it):"";
+  const lab=`${d.n}、${SHT_N[it.t]}、レア度${it.rar}、${it.price}ボタコイン${s.sold?(s.own?"、所持済み":"、売り切れ"):s.poor?"、コイン不足":""}`;
+  return`<button type="button" class="np-it s${i} t${tier} k-${it.t}${SH_PALE.has(it.k)?" pale":""}${s.sold?" sold":""}${s.own?" own":""}${s.poor?" poor":""}${it.k===SHN?" got":""}" data-s="open" data-k="${esc(it.k)}" aria-label="${esc(lab)}"><span class="np-in">${shopVisHTML(it)}<span class="np-tx">${big?`<span class="np-kk"><b>${tier==="L"?"TOP STORY":SHT_E[it.t]}</b>${tier==="L"?"本日の一面　"+SHT_N[it.t]:SHT_N[it.t]}</span>`:""}<b class="np-h">${esc(d.n)}</b>${deck?`<span class="np-dk">${esc(deck)}</span>`:""}${cap?`<span class="np-cp">${esc(cap)}</span>`:""}<span class="np-mt">${shopStars(it.rar)}${shopPrice(it,s)}</span></span></span></button>`}
+/* 店番ホルトのひとこと（購入・更新で変わり、数秒で元に戻る）。表情は購入のときだけ happy */
+const SHS_L=["いらっしゃいませ。今日の入荷品です。","朝摘みの品が届いていますよ。ゆっくりご覧ください。","気になる品は、タップで詳しく見られます。","温室の奥から、とっておきを出しました。"];
 let SHS={t:"",h:0},SHSTM=0;
 const shopIdle=()=>SHS_L[hash32(shopSync())%SHS_L.length],HOLT_IMG=h=>h?"img/tutorial-holt-happy.webp":"img/tutorial-holt.webp";
-function shopSay(t,h){SHS={t,h:h?1:0};const e=SH.querySelector(".shsay"),im=SH.querySelector(".shh img");if(e)e.textContent=t;if(im)im.src=HOLT_IMG(h);
- clearTimeout(SHSTM);SHSTM=setTimeout(()=>{SHS={t:"",h:0};const e=SH.querySelector(".shsay"),im=SH.querySelector(".shh img");if(e)e.textContent=shopIdle();if(im)im.src=HOLT_IMG(0)},5000)}
-function shopRender(){const key=shopSync(),L=shopLineup(key);
- SH.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><span class="shl"><button class="bsb" data-s="back">← 戻る</button><button class="bsb tst" data-s="refresh">商品更新（テスト）</button></span><h2><small>ショップ</small>温室のマルシェ</h2><div class="shcb cbadge"><i class="coin">B</i><b class="cb-n">${COIN}</b><span>ボタコイン</span></div></header>
- <div class="shb">${SHOP_ORDER.map(x=>`<section class="shsec t-${x}"><h4>${SHT_N[x]}</h4><div class="shr">${L.filter(i=>i.t===x).map(shopCard).join("")||`<p class="shnone">すべてのカードを所持しています</p>`}</div></section>`).join("")}
- </div><footer class="shk"><div class="shchalk"><b>毎日0時に</b><b>入れ替わります</b></div><div class="shh"><p class="shsay">${esc(SHS.t||shopIdle())}</p><img src="${HOLT_IMG(SHS.h)}" alt="" draggable="false"></div></footer>`;SHN=null}
-function shopTimer(){clearTimeout(SHT);const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0,200);SHT=setTimeout(()=>{if(SH.classList.contains("on")){shopRender();shopTimer()}},Math.max(1000,m-n))}
-function shopOpen(){SHS={t:"",h:0};shopRender();SH.classList.add("on");shopTimer();/* ショップが不透明になるまでホームを残す（背面のバトル画面が一瞬見えるのを防ぐ） */setTimeout(()=>{if(SH.classList.contains("on"))$("home").classList.remove("on")},300)}
+function shopSay(t,h){SHS={t,h:h?1:0};const e=SH.querySelector(".np-say"),im=SH.querySelector(".np-holt img");if(e)e.textContent=t;if(im)im.src=HOLT_IMG(h);
+  clearTimeout(SHSTM);SHSTM=setTimeout(()=>{SHS={t:"",h:0};const e=SH.querySelector(".np-say"),im=SH.querySelector(".np-holt img");if(e)e.textContent=shopIdle();if(im)im.src=HOLT_IMG(0)},5000)}
+/* 題字：今日の日付が看板。号数は元日からの通し日数 */
+function shopMast(){const n=new Date(),w="日月火水木金土"[n.getDay()],no=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(n.getFullYear(),0,0))/864e5);
+  return`<header class="np-mast"><div class="np-tt"><small>THE DAILY BOTANICAL</small><h2>ボタグラフィ日報</h2></div><time class="np-dt" datetime="${dayKey()}"><b>${n.getDate()}</b><span><em>${n.getFullYear()}年${n.getMonth()+1}月</em><em>${w}曜日</em></span></time></header>
+  <p class="np-strip"><span>第${no}号</span><span>本日の入荷 ${SHOP_N}品</span><span>毎日0時に入れ替わります</span></p>`}
+function shopRender(){const key=shopSync(),L=shopLineup(),T=SH_TPL[shopTplIx(key)],tiers=shopTiers(T),ga=T.map(r=>`'${[...r].join(" ")}'`).join(" ");
+  SH.innerHTML=`<div class="np-pg"><nav class="np-bar"><button class="np-bt" data-s="back" type="button">← 戻る</button><button class="np-bt tst" data-s="refresh" type="button">商品更新（テスト）</button><span class="sp"></span><span class="cbadge np-coin"><small>所持ボタコイン</small><b><i>B</i><span class="cb-n">${COIN}</span></b></span></nav>${shopMast()}
+  <div class="np-grid" style="--ga:${ga};--rows:${T.length}">${L.map((it,i)=>shopItemHTML(it,i,tiers[i])).join("")}</div>
+  <footer class="np-ft"><span class="np-holt"><img src="${HOLT_IMG(SHS.h)}" alt="" draggable="false"></span><p class="np-say"><b>店番 ホルト</b>${esc(SHS.t||shopIdle())}</p></footer></div>`;SHN=null}
+function shopTimer(){clearTimeout(SHT);const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0,200);SHT=setTimeout(()=>{if(SH.classList.contains("on")){shopDetailClose(1);shopRender();shopTimer()}},Math.max(1000,m-n))}
+function shopOpen(){SHS={t:"",h:0};shopRender();SH.scrollTop=0;SH.classList.add("on");shopTimer();/* ショップが不透明になるまでホームを残す（背面のバトル画面が一瞬見えるのを防ぐ） */setTimeout(()=>{if(SH.classList.contains("on"))$("home").classList.remove("on")},300)}
 /* ショップ表示中は背面の画面を描画しない（body.shopon。CSSで content-visibility:hidden）。これが一番効く */
 new MutationObserver(()=>document.body.classList.toggle("shopon",SH.classList.contains("on"))).observe(SH,{attributes:true,attributeFilter:["class"]});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SH.classList.contains("on")){shopRender();shopTimer()}});
-SH.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
- if(b.dataset.s==="back"){scrGo(()=>{SH.classList.remove("on");clearTimeout(SHT);homeOpen()},"back")}
- else if(b.dataset.s==="preview"){const it=shopLineup(shopSync()).find(x=>x.k===b.dataset.k);if(it){pvwOpen(it.t,it.id);shopSay("気になりますか？どうぞご覧ください。",0)}}
- else if(b.dataset.s==="refresh"){SHOP.n=(SHOP.n||0)+1;SHOP.sold=[];SHOP.cd=null;shopSave();SHS={t:"",h:0};shopRender();shopSay("新しい品が届きましたよ。",0)}
- else if(b.dataset.s==="buy"){const it=shopLineup(shopSync()).find(x=>x.k===b.dataset.k);if(!it||SHOP.sold.includes(it.k)||COIN<it.price||shopOwned(it))return;shopConfirm(it)}};
-/* 購入の確認ウインドウ → 買ったら「○○ GET!」を約2秒 */
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SH.classList.contains("on")){const d=SD.classList.contains("on")?SD.dataset.k:null;shopRender();shopTimer();if(d&&!shopLineup().some(x=>x.k===d))shopDetailClose(1)}});
+SH.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const a=b.dataset.s;
+  if(a==="back"){scrGo(()=>{shopDetailClose(1);SH.classList.remove("on");clearTimeout(SHT);homeOpen()},"back")}
+  else if(a==="refresh"){SHOP.n=(SHOP.n||0)+1;SHOP.sold=[];SHOP.ln=null;shopSave();SHS={t:"",h:0};shopRender();shopSay("新しい品が届きましたよ。",0)}
+  else if(a==="open"){shopDetail(b.dataset.k);shopSay("気になりますか？どうぞご覧ください。",0)}};
+/* 詳細ウインドウ（#shdt）：名前・種類・レア度・説明・所持数・価格・購入ボタン。エフェクトと枠は、持っているカードにランダムに着けた姿を色つき・動く状態で見せる。
+   ここは常にカラー・動きあり（紙面の白黒・静止は一覧だけ。「動きを減らす」の設定では動かさない） */
+const SD=document.createElement("div");SD.id="shdt";document.body.append(SD);
+function shopDetail(k){const it=shopLineup().find(x=>x.k===k);if(!it)return;const d=shopInfo(it),s=shopSt(it),have=shopHave(it),lack=Math.max(0,it.price-COIN),dk=shopDeck(it),live=it.t==="fx"||it.t==="fr";
+  const stt=s.own?["own","すでに持っています。"]:s.sold?["sold","この品は売り切れです。"]:s.poor?["poor",`ボタコインが足りません。あと B ${lack}。`]:["ok","購入できます。"],lab=s.own?"所持済み":s.sold?"売り切れ":s.poor?"コイン不足":"購入する";
+  SD.dataset.k=k;SD.className="on";
+  SD.innerHTML=`<div class="np-dw" role="dialog" aria-modal="true" aria-label="${esc(d.n)}"><button class="np-x" data-s="close" type="button">閉じる　✕</button>
+  <div class="np-dv k-${it.t}">${it.t==="ti"?`<div class="np-dty"><i>“</i>${esc(d.n)}</div>`:shopVisHTML(it)}</div>
+  <div class="np-dx"><p class="np-kk"><b>${SHT_E[it.t]}</b>${SHT_N[it.t]}</p><h3 class="np-dh">${esc(d.n)}</h3><p class="np-ds">${shopStars(it.rar)}<span>${RAR_N[it.rar]}</span></p>
+   ${dk?`<p class="np-dd">${esc(dk)}</p>`:""}${it.t==="cd"?`<p class="np-dd sub">${esc(d.d)}</p>`:""}<p class="np-dd sub">${esc(SH_USE[it.t])}</p>
+   <dl class="np-dl"><div><dt>所持数</dt><dd>${have}</dd></div><div class="pr"><dt>価格</dt><dd><i>B</i>${it.price}</dd></div></dl>
+   <p class="np-state ${stt[0]}" role="status">${stt[1]}</p>
+   <button class="np-buy" data-s="buy" data-k="${esc(it.k)}" type="button"${s.sold||s.poor?" disabled":""}><span>${lab}</span><b><i>B</i>${it.price}</b></button></div></div>`;
+  if(live){const host=SD.querySelector(".np-dv"),keep=host.innerHTML;if(!pvwMount(host,it.t,it.id)){host.innerHTML=keep+'<small class="np-note">着けられる所持カードがないため、見本を表示しています。</small>'}}
+  const x=SD.querySelector(".np-x");if(x)x.focus({preventScroll:true})}
+function shopDetailClose(quiet){if(!SD.classList.contains("on"))return;const k=SD.dataset.k;SD.className="";SD.innerHTML="";if(!quiet){const b=[...SH.querySelectorAll(".np-it")].find(e=>e.dataset.k===k);if(b)b.focus({preventScroll:true})}fxScan()}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&SD.classList.contains("on"))shopDetailClose()});
+SD.onclick=e=>{const b=e.target.closest("[data-s]");if(!b){if(e.target===SD)shopDetailClose();return}
+  if(b.dataset.s==="close"){shopDetailClose();return}if(b.dataset.s!=="buy"||b.disabled)return;pop(b);
+  const k=b.dataset.k,it=shopLineup().find(x=>x.k===k);if(!it||SHOP.sold.includes(k)||COIN<it.price||shopOwned(it)){shopDetailClose(1);shopRender();return}
+  COIN-=it.price;coinSave();
+  if(it.t==="cd")ownAdd([it.id]);else if(it.t==="fx"){INV[it.id]=(INV[it.id]||0)+1;invSave()}else if(it.t==="fr"){FRI[it.id]=(FRI[it.id]||0)+1;friSave()}else if(it.t==="bk"){BKO.push(it.id);bkoSave()}else if(it.t==="ic"){ICO.push(it.id);icoSave()}else{TTO.push(it.id);ttoSave()}
+  SHOP.sold.push(k);shopSave();SHN=k;shopDetailClose(1);shopRender();shopSay("お買い上げ、ありがとうございます！",1);shopGet(it)};
+/* 「○○ GET!」を約2秒（ソロの報酬でも使う） */
 const SHC=document.createElement("div");SHC.id="shcf";document.body.append(SHC);let SHCT=0;
 const shcPv=it=>it.t==="ti"?"":`<div class="shcpv">${shopPv(it)}</div>`;
-function shopConfirm(it){const d=shopInfo(it);clearTimeout(SHCT);SHC.className="on";
- SHC.innerHTML=`<div class="shcw"><h3>購入の確認</h3>${shcPv(it)}<b class="shcn">${esc(d.n)}</b><span class="shcc">${esc(SHT_N[it.t])}　${rarHTML(it.rar)} ${RAR_N[it.rar]}</span>${d.d?`<p>${esc(d.d)}</p>`:""}${it.t==="cd"?`<p>${esc(byN(it.id).e||"")}</p>`:""}<div class="shcb2"><button class="bsb" data-s="no">やめる</button><button class="shbuy" data-s="yes" data-k="${it.k}"><i class="coin s">B</i>${it.price}</button></div></div>`}
 function shopGet(it){clearTimeout(SHCT);SHC.className="on g";SHC.innerHTML=`<div class="shcw get">${shcPv(it)}<b class="shcn">${esc(shopInfo(it).n)}</b><span class="shcg">GET!</span></div>`;SHCT=setTimeout(()=>{SHC.className=""},2000)}
-SHC.onclick=e=>{const b=e.target.closest("[data-s]");if(SHC.classList.contains("g")){clearTimeout(SHCT);SHC.className="";return}
- if(!b){if(e.target===SHC)SHC.className="";return}pop(b);if(b.dataset.s==="no"){SHC.className="";return}
- if(b.dataset.s!=="yes")return;const k=b.dataset.k,it=shopLineup(shopSync()).find(x=>x.k===k);if(!it||SHOP.sold.includes(k)||COIN<it.price||shopOwned(it)){SHC.className="";return}
- COIN-=it.price;coinSave();
- if(it.t==="cd")ownAdd([it.id]);else if(it.t==="fx"){INV[it.id]=(INV[it.id]||0)+1;invSave()}else if(it.t==="fr"){FRI[it.id]=(FRI[it.id]||0)+1;friSave()}else if(it.t==="bk"){BKO.push(it.id);bkoSave()}else if(it.t==="ic"){ICO.push(it.id);icoSave()}else{TTO.push(it.id);ttoSave()}
- SHOP.sold.push(k);shopSave();SHN=k;shopRender();shopSay("お買い上げ、ありがとうございます！",1);shopGet(it)};
+SHC.onclick=()=>{clearTimeout(SHCT);SHC.className=""};
 $("hbS").onclick=()=>scrGo(shopOpen);
 
 const fxR=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)},fxX=(s,k)=>(6+fxR(s,k+500)*88).toFixed(1),
