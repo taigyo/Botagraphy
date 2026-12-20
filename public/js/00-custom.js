@@ -69,4 +69,5 @@ const RAR={
  ic:{"🌸":1,"🌻":1,"🍀":1,"🌷":1,"🌿":1,"🌳":2,"🍁":2,"🍄":2,"🪻":3},
  ti:{"芽吹きの園丁":1,"朝露の詩人":1,"深緑の守り人":2,"緑陰の放浪者":2,"花嵐の使者":3,"開花の導き手":3,"巨木の継承者":4,"常緑の覇者":4,"千花の歌い手":5,"根源に触れし者":5}};
 const rarOf=(t,id)=>{if(t==="cd"){const c=byN(id);return isMn(c)?5:c.c>=6?5:c.c>=4?4:c.c>=2?3:2}if(t==="ic"&&id[0]==="c"){const c=byCard(ART_N[id.slice(2)]);return c?(c.c>=6?5:c.c>=4?4:c.c>=2?3:2):3}return(RAR[t]&&RAR[t][t==="ic"?id.slice(2):id])||1};
-const priceOf=(t,id)=>rarOf(t,id)*10;
+/* 価格：アイコンは一律10。カードと裏面はレア度×10に約2割上乗せ（10の位に丸め：10/20/40/50/60）。他はレア度×10 */
+const priceOf=(t,id)=>t==="ic"?10:t==="cd"||t==="bk"?Math.round(rarOf(t,id)*1.2)*10:rarOf(t,id)*10;

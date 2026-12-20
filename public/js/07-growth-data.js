@@ -95,11 +95,11 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMont
 const hash32=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const rng32=a=>()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
 /* ===== ショップ：植物新聞の一面（朝刊） =====
-   毎日10品。カード・エフェクト・カード枠・カード裏面・アイコン・二つ名をひとつの袋に入れ、レア度の重み（12/8/5/3/1）で重複なしに引く。値段は rarOf×10（00）。
+   毎日10品。カード1＋エフェクト3は必ず入れ、残り6品はカード裏面・カード枠・アイコン・二つ名の袋から、レア度の重み（12/8/5/3/1）で重複なしに引く。値段は priceOf（00）。
    品ぞろえ・並び・紙面（SH_TPL）はすべて日付の種で決まる。品ぞろえは最初に開いたときに SHOP.ln へ保存するので、買っても開き直しても入れ替わらない（カードの候補は引く時点の未所持）。
-   レア度が一番高い品が主役（最大の枠）。残りはレア度の高い順に、枠の大きい順へ入る（同じレア度は日付の種で順番を決める）＝枠の大きさはその日の中での相対的なレア度。 */
+   並びはカード＞エフェクト＞裏面＞枠＞アイコン＞二つ名、同じ種類の中はレア度の高い順（同じレア度は日付の種）。先頭（必ずカード）が主役で最大の枠、あとは枠の大きい順に入る。 */
 const RAR_W=[0,12,8,5,3,1],SHOP_N=10;
-const SHT_N={cd:"カード",fx:"エフェクト",fr:"カード枠",bk:"カード裏面",ic:"アイコン",ti:"二つ名"},SHT_E={cd:"CARD",fx:"EFFECT",fr:"FRAME",bk:"CARD BACK",ic:"ICON",ti:"TITLE"};
+const SHT_N={cd:"カード",fx:"エフェクト",fr:"カード枠",bk:"カード裏面",ic:"アイコン",ti:"二つ名"},SHT_E={cd:"CARD",fx:"EFFECT",fr:"FRAME",bk:"BACK",ic:"ICON",ti:"TITLE"},SH_ORD={cd:0,fx:1,bk:2,fr:3,ic:4,ti:5};
 const SH_USE={cd:"手に入れると、デッキに入れて使えます。",fx:"成長画面の「アイテム」から好きなカードに装着できます。装着するとそのカード専用になります。",fr:"成長画面の「アイテム」から好きなカードに装着できます。装着するとそのカード専用になります。",bk:"デッキ構築画面で、デッキごとに装着できます。一度買えばずっと使えます。",ic:"設定画面で、プロフィールのアイコンにできます。",ti:"設定画面で、プロフィールの二つ名にできます。"};
 const SH_CAP={fx:"成長画面で装着",fr:"成長画面で装着",bk:"デッキ構築で装着",ic:"設定画面で使用",ti:"設定画面で使用"};
 /* 絵の縦横比（歪ませない）：[CSSのaspect-ratio, 数値] */
@@ -124,16 +124,16 @@ function shopPool(){const p=[];POOL.filter(c=>!owned(c.n)).forEach(c=>p.push({t:
  Object.keys(FXG).filter(k=>!FX_UQ.has(k)).forEach(id=>p.push({t:"fx",id}));Object.keys(FRD).filter(k=>!FR_EX.has(k)).forEach(id=>p.push({t:"fr",id}));
  Object.keys(BKD).filter(k=>k!=="std"&&!BK_EX.has(k)).forEach(id=>p.push({t:"bk",id}));
  [...ICON_E.map(e=>"e:"+e),...Object.keys(ART_N).map(k=>"c:"+k)].filter(x=>x!=="e:🌱").forEach(id=>p.push({t:"ic",id}));EPI.forEach(id=>p.push({t:"ti",id}));return p}
-function shopDraw(key){const r=rng32(hash32("botagraphy-shop5:"+key)),p=shopPool(),out=[];
- while(out.length<SHOP_N&&p.length){const w=p.map(x=>RAR_W[rarOf(x.t,x.id)]);let q=r()*w.reduce((s,v)=>s+v,0),j=0;while(j<p.length-1&&q>=w[j]){q-=w[j];j++}const x=p.splice(j,1)[0];out.push(x.t+":"+x.id)}
- return out}
-let SHOP=(()=>{try{const j=JSON.parse(localStorage.getItem(SHOP_K)||"{}")||{};return{d:typeof j.d==="string"?j.d:"",n:j.n|0,sold:Array.isArray(j.sold)?j.sold.map(x=>String(x).includes(":")?x:"fx:"+x):[],ln:Array.isArray(j.ln)?j.ln.filter(x=>typeof x==="string"):null}}catch{return{d:"",n:0,sold:[],ln:null}}})();
+function shopDraw(key){const r=rng32(hash32("botagraphy-shop6:"+key)),p=shopPool(),out=[];
+ const take=(L,n)=>{L=L.slice();while(n-->0&&L.length){const w=L.map(x=>RAR_W[rarOf(x.t,x.id)]);let q=r()*w.reduce((a,v)=>a+v,0),j=0;while(j<L.length-1&&q>=w[j]){q-=w[j];j++}const x=L.splice(j,1)[0];out.push(x.t+":"+x.id)}};
+ take(p.filter(x=>x.t==="cd"),1);take(p.filter(x=>x.t==="fx"),3);take(p.filter(x=>x.t!=="cd"&&x.t!=="fx"),SHOP_N-out.length);return out}
+let SHOP=(()=>{try{const j=JSON.parse(localStorage.getItem(SHOP_K)||"{}")||{};return{v:j.v|0,d:typeof j.d==="string"?j.d:"",n:j.n|0,sold:Array.isArray(j.sold)?j.sold.map(x=>String(x).includes(":")?x:"fx:"+x):[],ln:Array.isArray(j.ln)?j.ln.filter(x=>typeof x==="string"):null}}catch{return{v:2,d:"",n:0,sold:[],ln:null}}})();
 const shopSave=()=>{try{localStorage.setItem(SHOP_K,JSON.stringify(SHOP))}catch{}};
 /* 品ぞろえの種：日付＋更新回数（更新回数はテスト用の「商品更新」で増える。日付が変わると0に戻る）。その日の10品は最初に開いたときに保存する */
-const shopSync=()=>{const k=dayKey();if(SHOP.d!==k){SHOP={d:k,n:0,sold:[],ln:null};shopSave()}const key=k+(SHOP.n?":"+SHOP.n:"");
+const shopSync=()=>{const k=dayKey();if(SHOP.v!==2){SHOP.v=2;SHOP.ln=null}/* v0.51：品ぞろえの構成を変えたので、旧版の保存分は一度だけ引き直す */if(SHOP.d!==k){SHOP={v:2,d:k,n:0,sold:[],ln:null};shopSave()}const key=k+(SHOP.n?":"+SHOP.n:"");
  if(!(SHOP.ln&&SHOP.ln.length===SHOP_N&&new Set(SHOP.ln).size===SHOP_N&&SHOP.ln.every(x=>shopExists(...shopSplit(x))))){SHOP.ln=shopDraw(key);shopSave()}return key};
-/* 紙面の順：レア度の高い順。同じレア度は日付の種で決める。先頭が主役 */
-function shopLineup(){const key=shopSync();return SHOP.ln.map(k=>{const it=shopItem(...shopSplit(k));it.tb=hash32("botagraphy-tb:"+key+":"+k);return it}).sort((a,b)=>b.rar-a.rar||a.tb-b.tb)}
+/* 紙面の順：カード＞エフェクト＞裏面＞枠＞アイコン＞二つ名。同じ種類の中はレア度の高い順（同じレア度は日付の種）。先頭が主役 */
+function shopLineup(){const key=shopSync();return SHOP.ln.map(k=>{const it=shopItem(...shopSplit(k));it.tb=hash32("botagraphy-tb:"+key+":"+k);return it}).sort((a,b)=>SH_ORD[a.t]-SH_ORD[b.t]||b.rar-a.rar||a.tb-b.tb)}
 const SH=document.createElement("div");SH.id="shop";document.body.append(SH);let SHT=0,SHN=null;
 const shopOwned=it=>it.t==="cd"?owned(it.id):it.t==="bk"?BKO.includes(it.id):it.t==="ic"?ICO.includes(it.id):it.t==="ti"?TTO.includes(it.id):false;
 const shopHave=it=>it.t==="cd"?+owned(it.id):it.t==="fx"?INV[it.id]||0:it.t==="fr"?FRI[it.id]||0:+shopOwned(it);
@@ -161,22 +161,21 @@ const shopStars=r=>`<span class="np-st" role="img" aria-label="レア度${r}（$
 const shopDeck=it=>it.t==="cd"?String(byN(it.id).t||"").replace(/<[^>]*>/g,""):shopInfo(it).d,shopCap=it=>it.t==="cd"?shopInfo(it).d:SH_CAP[it.t];
 const shopPrice=(it,s)=>`<span class="np-pr${s.sold?" is-sold":s.poor?" is-poor":""}"><span class="np-pv"><i>B</i>${it.price}</span>${s.sold?`<em>${s.own?"所持済み":"売り切れ"}</em>`:s.poor?"<em>不足</em>":""}</span>`;
 /* 1品：枠の大きさ（tier）で文字の量が変わる。L＝主役、M＝説明文あり、S/X＝絵・名前・レア度・値段だけ */
-function shopItemHTML(it,i,tier){const d=shopInfo(it),s=shopSt(it),big=tier==="L"||tier==="M",deck=big?shopDeck(it):"",cap=big?shopCap(it):"";
-  const lab=`${d.n}、${SHT_N[it.t]}、レア度${it.rar}、${it.price}ボタコイン${s.sold?(s.own?"、所持済み":"、売り切れ"):s.poor?"、コイン不足":""}`;
-  return`<button type="button" class="np-it s${i} t${tier} k-${it.t}${SH_PALE.has(it.k)?" pale":""}${s.sold?" sold":""}${s.own?" own":""}${s.poor?" poor":""}${it.k===SHN?" got":""}" data-s="open" data-k="${esc(it.k)}" aria-label="${esc(lab)}"><span class="np-in">${shopVisHTML(it)}<span class="np-tx">${big?`<span class="np-kk"><b>${tier==="L"?"TOP STORY":SHT_E[it.t]}</b>${tier==="L"?"本日の一面　"+SHT_N[it.t]:SHT_N[it.t]}</span>`:""}<b class="np-h">${esc(d.n)}</b>${deck?`<span class="np-dk">${esc(deck)}</span>`:""}${cap?`<span class="np-cp">${esc(cap)}</span>`:""}<span class="np-mt">${shopStars(it.rar)}${shopPrice(it,s)}</span></span></span></button>`}
+function shopItemHTML(it,i,tier){const d=shopInfo(it),s=shopSt(it),big=tier==="L"||tier==="M",deck=big||(tier!=="X"&&(it.t==="cd"||it.t==="fx"))?shopDeck(it):"",cap=big?shopCap(it):"";
+  const lab=`${d.n}、${SHT_E[it.t]}、レア度${it.rar}、${it.price}ボタコイン${s.sold?(s.own?"、所持済み":"、売り切れ"):s.poor?"、コイン不足":""}`;
+  return`<button type="button" class="np-it s${i} t${tier} k-${it.t}${SH_PALE.has(it.k)?" pale":""}${s.sold?" sold":""}${s.own?" own":""}${s.poor?" poor":""}${it.k===SHN?" got":""}" data-s="open" data-k="${esc(it.k)}" aria-label="${esc(lab)}"><span class="np-in">${shopVisHTML(it)}<span class="np-tx"><span class="np-kk"><b>${SHT_E[it.t]}</b></span><b class="np-h">${esc(d.n)}</b>${deck?`<span class="np-dk">${esc(deck)}</span>`:""}${cap?`<span class="np-cp">${esc(cap)}</span>`:""}<span class="np-mt">${shopStars(it.rar)}${shopPrice(it,s)}</span></span></span></button>`}
 /* 店番ホルトのひとこと（購入・更新で変わり、数秒で元に戻る）。表情は購入のときだけ happy */
 const SHS_L=["いらっしゃいませ。今日の入荷品です。","朝摘みの品が届いていますよ。ゆっくりご覧ください。","気になる品は、タップで詳しく見られます。","温室の奥から、とっておきを出しました。"];
 let SHS={t:"",h:0},SHSTM=0;
 const shopIdle=()=>SHS_L[hash32(shopSync())%SHS_L.length],HOLT_IMG=h=>h?"img/tutorial-holt-happy.webp":"img/tutorial-holt.webp";
 function shopSay(t,h){SHS={t,h:h?1:0};const e=SH.querySelector(".np-say"),im=SH.querySelector(".np-holt img");if(e)e.textContent=t;if(im)im.src=HOLT_IMG(h);
   clearTimeout(SHSTM);SHSTM=setTimeout(()=>{SHS={t:"",h:0};const e=SH.querySelector(".np-say"),im=SH.querySelector(".np-holt img");if(e)e.textContent=shopIdle();if(im)im.src=HOLT_IMG(0)},5000)}
-/* 題字：今日の日付が看板。号数は元日からの通し日数 */
+/* 題字：右側に縦書き。今日の日付が看板。号数は元日からの通し日数（スマホでは上に横書き） */
 function shopMast(){const n=new Date(),w="日月火水木金土"[n.getDay()],no=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(n.getFullYear(),0,0))/864e5);
-  return`<header class="np-mast"><div class="np-tt"><small>THE DAILY BOTANICAL</small><h2>ボタグラフィ日報</h2></div><time class="np-dt" datetime="${dayKey()}"><b>${n.getDate()}</b><span><em>${n.getFullYear()}年${n.getMonth()+1}月</em><em>${w}曜日</em></span></time></header>
-  <p class="np-strip"><span>第${no}号</span><span>本日の入荷 ${SHOP_N}品</span><span>毎日0時に入れ替わります</span></p>`}
+  return`<aside class="np-mast"><time class="np-dt" datetime="${dayKey()}"><b>${n.getDate()}</b><span><em>${n.getFullYear()}年${n.getMonth()+1}月</em><em>${w}曜日</em></span></time><h2 class="np-tt">ボタグラフィ日報</h2><p class="np-strip"><span>第${no}号</span><span>本日の入荷<i class="tcy">${SHOP_N}</i>品</span><span>毎日<i class="tcy">0</i>時に入れ替わります</span></p></aside>`}
 function shopRender(){const key=shopSync(),L=shopLineup(),T=SH_TPL[shopTplIx(key)],tiers=shopTiers(T),ga=T.map(r=>`'${[...r].join(" ")}'`).join(" ");
-  SH.innerHTML=`<div class="np-pg"><nav class="np-bar"><button class="np-bt" data-s="back" type="button">← 戻る</button><button class="np-bt tst" data-s="refresh" type="button">商品更新（テスト）</button><span class="sp"></span><span class="cbadge np-coin"><small>所持ボタコイン</small><b><i>B</i><span class="cb-n">${COIN}</span></b></span></nav>${shopMast()}
-  <div class="np-grid" style="--ga:${ga};--rows:${T.length}">${L.map((it,i)=>shopItemHTML(it,i,tiers[i])).join("")}</div>
+  SH.innerHTML=`<div class="np-pg"><nav class="np-bar"><button class="np-bt" data-s="back" type="button">← 戻る</button><button class="np-bt tst" data-s="refresh" type="button">商品更新（テスト）</button><span class="sp"></span><span class="cbadge np-coin"><small>所持ボタコイン</small><b><i>B</i><span class="cb-n">${COIN}</span></b></span></nav>
+  <div class="np-main"><div class="np-grid" style="--ga:${ga};--rows:${T.length}">${L.map((it,i)=>shopItemHTML(it,i,tiers[i])).join("")}</div>${shopMast()}</div>
   <footer class="np-ft"><span class="np-holt"><img src="${HOLT_IMG(SHS.h)}" alt="" draggable="false"></span><p class="np-say"><b>店番 ホルト</b>${esc(SHS.t||shopIdle())}</p></footer></div>`;SHN=null}
 function shopTimer(){clearTimeout(SHT);const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0,200);SHT=setTimeout(()=>{if(SH.classList.contains("on")){shopDetailClose(1);shopRender();shopTimer()}},Math.max(1000,m-n))}
 function shopOpen(){SHS={t:"",h:0};shopRender();SH.scrollTop=0;SH.classList.add("on");shopTimer();/* ショップが不透明になるまでホームを残す（背面のバトル画面が一瞬見えるのを防ぐ） */setTimeout(()=>{if(SH.classList.contains("on"))$("home").classList.remove("on")},300)}
@@ -190,26 +189,33 @@ SH.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const
 /* 詳細ウインドウ（#shdt）：名前・種類・レア度・説明・所持数・価格・購入ボタン。エフェクトと枠は、持っているカードにランダムに着けた姿を色つき・動く状態で見せる。
    ここは常にカラー・動きあり（紙面の白黒・静止は一覧だけ。「動きを減らす」の設定では動かさない） */
 const SD=document.createElement("div");SD.id="shdt";document.body.append(SD);
-function shopDetail(k){const it=shopLineup().find(x=>x.k===k);if(!it)return;const d=shopInfo(it),s=shopSt(it),have=shopHave(it),lack=Math.max(0,it.price-COIN),dk=shopDeck(it),live=it.t==="fx"||it.t==="fr";
-  const stt=s.own?["own","すでに持っています。"]:s.sold?["sold","この品は売り切れです。"]:s.poor?["poor",`ボタコインが足りません。あと B ${lack}。`]:["ok","購入できます。"],lab=s.own?"所持済み":s.sold?"売り切れ":s.poor?"コイン不足":"購入する";
+function shopDetail(k){const it=shopLineup().find(x=>x.k===k);if(!it)return;const d=shopInfo(it),s=shopSt(it),have=shopHave(it),lack=Math.max(0,it.price-COIN),dk=shopDeck(it),live=it.t==="fx"||it.t==="fr",smp=shopSample(it);
+  const st=s.own?["own","所持済み"]:s.sold?["sold","売り切れ"]:s.poor?["poor",`コイン不足（あと B ${lack}）`]:["ok","スライドして購入"],off=st[0]!=="ok";
   SD.dataset.k=k;SD.className="on";
   SD.innerHTML=`<div class="np-dw" role="dialog" aria-modal="true" aria-label="${esc(d.n)}"><button class="np-x" data-s="close" type="button">閉じる　✕</button>
-  <div class="np-dv k-${it.t}">${it.t==="ti"?`<div class="np-dty"><i>“</i>${esc(d.n)}</div>`:shopVisHTML(it)}</div>
-  <div class="np-dx"><p class="np-kk"><b>${SHT_E[it.t]}</b>${SHT_N[it.t]}</p><h3 class="np-dh">${esc(d.n)}</h3><p class="np-ds">${shopStars(it.rar)}<span>${RAR_N[it.rar]}</span></p>
+  <div class="np-dv k-${it.t}">${it.t==="ti"?`<div class="np-dty">${esc(d.n)}</div>`:shopVisHTML(it)}</div>
+  <div class="np-dx"><p class="np-kk"><b>${SHT_E[it.t]}</b></p><h3 class="np-dh">${esc(d.n)}</h3><p class="np-ds">${shopStars(it.rar)}</p>
    ${dk?`<p class="np-dd">${esc(dk)}</p>`:""}${it.t==="cd"?`<p class="np-dd sub">${esc(d.d)}</p>`:""}<p class="np-dd sub">${esc(SH_USE[it.t])}</p>
-   <dl class="np-dl"><div><dt>所持数</dt><dd>${have}</dd></div><div class="pr"><dt>価格</dt><dd><i>B</i>${it.price}</dd></div></dl>
-   <p class="np-state ${stt[0]}" role="status">${stt[1]}</p>
-   <button class="np-buy" data-s="buy" data-k="${esc(it.k)}" type="button"${s.sold||s.poor?" disabled":""}><span>${lab}</span><b><i>B</i>${it.price}</b></button></div></div>`;
-  if(live){const host=SD.querySelector(".np-dv"),keep=host.innerHTML;if(!pvwMount(host,it.t,it.id)){host.innerHTML=keep+'<small class="np-note">着けられる所持カードがないため、見本を表示しています。</small>'}}
-  const x=SD.querySelector(".np-x");if(x)x.focus({preventScroll:true})}
-function shopDetailClose(quiet){if(!SD.classList.contains("on"))return;const k=SD.dataset.k;SD.className="";SD.innerHTML="";if(!quiet){const b=[...SH.querySelectorAll(".np-it")].find(e=>e.dataset.k===k);if(b)b.focus({preventScroll:true})}fxScan()}
-addEventListener("keydown",e=>{if(e.key==="Escape"&&SD.classList.contains("on"))shopDetailClose()});
-SD.onclick=e=>{const b=e.target.closest("[data-s]");if(!b){if(e.target===SD)shopDetailClose();return}
-  if(b.dataset.s==="close"){shopDetailClose();return}if(b.dataset.s!=="buy"||b.disabled)return;pop(b);
-  const k=b.dataset.k,it=shopLineup().find(x=>x.k===k);if(!it||SHOP.sold.includes(k)||COIN<it.price||shopOwned(it)){shopDetailClose(1);shopRender();return}
+   ${live?`<dl class="np-dl"><div><dt>所持数</dt><dd>${have}</dd></div></dl>`:""}
+   <div class="np-sl ${st[0]}" data-k="${esc(it.k)}"><span class="np-sl-lab">${st[1]}</span><b class="np-sl-pr"><i>B</i>${it.price}</b><button class="np-sl-th" type="button" role="slider" aria-label="右へスライドして購入（${it.price}ボタコイン）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"${off?' disabled aria-disabled="true"':""}><span aria-hidden="true">▶▶</span></button></div></div></div>`;
+  if(live){const host=SD.querySelector(".np-dv"),keep=host.innerHTML;if(!pvwMount(host,it.t,it.id,smp&&smp.n)){host.innerHTML=keep+'<small class="np-note">着けられる所持カードがないため、見本を表示しています。</small>'}}
+  shopSlider(SD.querySelector(".np-sl"));const x=SD.querySelector(".np-x");if(x)x.focus({preventScroll:true})}
+/* 購入バー：つまみを右端までスライドで購入。途中で離す・キャンセルされると元に戻る。マウス・タッチ・キーボード（→で少しずつ／Enterで確定）に対応 */
+function shopSlider(bar){const th=bar&&bar.querySelector(".np-sl-th");if(!th||th.disabled)return;let x0=0,sx=0,drag=0,pid=-1;
+  const max=()=>Math.max(1,bar.clientWidth-th.offsetWidth-8),set=v=>{v=Math.max(0,Math.min(max(),v));bar.style.setProperty("--x",v+"px");bar.style.setProperty("--p",(v/max()).toFixed(3));th.setAttribute("aria-valuenow",Math.round(v/max()*100));return v};
+  const done=()=>{bar.classList.add("go");set(max());setTimeout(()=>shopBuy(bar.dataset.k),160)},back=()=>{bar.classList.remove("drag");set(0)};
+  th.onpointerdown=e=>{if(drag||bar.classList.contains("go"))return;drag=1;pid=e.pointerId;x0=e.clientX;sx=0;bar.classList.add("drag");try{th.setPointerCapture(pid)}catch{}e.preventDefault()};
+  th.onpointermove=e=>{if(!drag||e.pointerId!==pid)return;sx=set(e.clientX-x0)};
+  const end=ok=>e=>{if(!drag||e.pointerId!==pid)return;drag=0;bar.classList.remove("drag");try{th.releasePointerCapture(pid)}catch{}if(ok&&sx>=max()*.92)done();else back()};
+  th.onpointerup=end(true);th.onpointercancel=end(false);th.onlostpointercapture=e=>{if(drag){drag=0;back()}};
+  th.onkeydown=e=>{const cur=parseFloat(bar.style.getPropertyValue("--x"))||0;if(e.key==="ArrowRight"){sx=set(cur+max()*.25);if(sx>=max()*.99)done();e.preventDefault()}else if(e.key==="ArrowLeft"){sx=set(cur-max()*.25);e.preventDefault()}else if(e.key==="Enter"||e.key===" "||e.key==="End"){done();e.preventDefault()}else if(e.key==="Home"){back();e.preventDefault()}}}
+function shopBuy(k){const it=shopLineup().find(x=>x.k===k);if(!it||SHOP.sold.includes(k)||COIN<it.price||shopOwned(it)){shopDetailClose(1);shopRender();return}
   COIN-=it.price;coinSave();
   if(it.t==="cd")ownAdd([it.id]);else if(it.t==="fx"){INV[it.id]=(INV[it.id]||0)+1;invSave()}else if(it.t==="fr"){FRI[it.id]=(FRI[it.id]||0)+1;friSave()}else if(it.t==="bk"){BKO.push(it.id);bkoSave()}else if(it.t==="ic"){ICO.push(it.id);icoSave()}else{TTO.push(it.id);ttoSave()}
-  SHOP.sold.push(k);shopSave();SHN=k;shopDetailClose(1);shopRender();shopSay("お買い上げ、ありがとうございます！",1);shopGet(it)};
+  SHOP.sold.push(k);shopSave();SHN=k;shopDetailClose(1);shopRender();shopSay("お買い上げ、ありがとうございます！",1);shopGet(it)}
+function shopDetailClose(quiet){if(!SD.classList.contains("on"))return;const k=SD.dataset.k;SD.className="";SD.innerHTML="";if(!quiet){const b=[...SH.querySelectorAll(".np-it")].find(e=>e.dataset.k===k);if(b)b.focus({preventScroll:true})}fxScan()}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&SD.classList.contains("on"))shopDetailClose()});
+SD.onclick=e=>{const b=e.target.closest("[data-s]");if(!b){if(e.target===SD)shopDetailClose();return}if(b.dataset.s==="close")shopDetailClose()};
 /* 「○○ GET!」を約2秒（ソロの報酬でも使う） */
 const SHC=document.createElement("div");SHC.id="shcf";document.body.append(SHC);let SHCT=0;
 const shcPv=it=>it.t==="ti"?"":`<div class="shcpv">${shopPv(it)}</div>`;

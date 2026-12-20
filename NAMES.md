@@ -9,7 +9,7 @@
 
 ## 現在の一覧
 
-v0.50 の全20ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言674件、ファイル間の重複なし。
+v0.51 の全20ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言677件、ファイル間の重複なし。
 
 ### 00-custom.js
 FRD BKD FR_EX BK_EX FRI_K BKO_K FRI BKO friSave bkoSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K ICO_K TTO ICO ttoSave icoSave RAR_N RAR rarOf priceOf
@@ -33,7 +33,7 @@ NMK PID HOLT_TT PROF_K EPI ICON_E ART_N CHR CHR_DEF chOk chPl chImg chName chLoa
 NET mul prnd absO relO OPN PH hashStr netOut netFlush netSend netPush netWait netPlans netSum netCheck netRecv netState netStartGame initOnline netForfeitWin netLeave netReconnect NE endShow netEndUpdate netBack netToLobby nbTxt netBanner NB NT
 
 ### 07-growth-data.js
-GK GNEED FX_CAT FX_MAX FXG FX_UNI FXCFG FX_OLD fxMap fxEid FX_COLORFUL PURPLE FX_PCOL fxEnt fxUni FX_BAN fxOk FX_UQ fxGen FX_W fxPick fxEquip fxNorm GR gsave gst INV_K invSave invTotal toast SHOP_K dayKey hash32 rng32 RAR_W SHOP_N SHT_N SHT_E SH_USE SH_CAP SH_PALE SH_AR SH_TPL shopTiers shopTplIx shopItem shopSplit shopExists shopPool shopDraw SHOP shopSave shopSync shopLineup SH shopOwned shopHave shopSt shopInfo shopPv shopSample shopCard shopPlate shopVisHTML shopStars shopDeck shopCap shopPrice shopItemHTML SHS_L SHS SHSTM shopIdle HOLT_IMG shopSay shopMast shopRender shopTimer shopOpen SD shopDetail shopDetailClose SHC shcPv shopGet fxR fxLite fxHTML fxName eqOf
+GK GNEED FX_CAT FX_MAX FXG FX_UNI FXCFG FX_OLD fxMap fxEid FX_COLORFUL PURPLE FX_PCOL fxEnt fxUni FX_BAN fxOk FX_UQ fxGen FX_W fxPick fxEquip fxNorm GR gsave gst INV_K invSave invTotal toast SHOP_K dayKey hash32 rng32 RAR_W SHOP_N SHT_N SHT_E SH_ORD SH_USE SH_CAP SH_PALE SH_AR SH_TPL shopTiers shopTplIx shopItem shopSplit shopExists shopPool shopDraw SHOP shopSave shopSync shopLineup SH shopOwned shopHave shopSt shopInfo shopPv shopSample shopCard shopPlate shopVisHTML shopStars shopDeck shopCap shopPrice shopItemHTML SHS_L SHS SHSTM shopIdle HOLT_IMG shopSay shopMast shopRender shopTimer shopOpen SD shopDetail shopSlider shopBuy shopDetailClose SHC shcPv shopGet fxR fxLite fxHTML fxName eqOf
 
 ### 08-fx-engine.js
 FXSPR LIO FXE fxSet frSet frScan fxScan
