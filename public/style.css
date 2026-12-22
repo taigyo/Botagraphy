@@ -2455,18 +2455,17 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
  .np-sl-lab{font-size:15px;letter-spacing:.06em;padding-right:84px}.np-sl-pr{font-size:22px}
 }
 
-/* ===== v0.51 バトル：ストック欄（盤面の下 #sk0）。手札から選んだカードはここへ移る（手札ではない）。構造は 02 sk0h／skh ===== */
-#sk0{bottom:-74px;align-items:center;gap:10px}
-#sk0 .skc{align-self:center;padding:2px 10px;border:1px solid #fffc;border-radius:8px;background:#2b3a31b8;color:#fff;font-size:15px;font-weight:700;letter-spacing:.14em;text-shadow:0 1px 2px #0006;pointer-events:none;white-space:nowrap}
-#sk0 .g{position:relative;align-items:center}
-#sk0 .g::before{content:"配置予定";position:absolute;top:-14px;left:2px;font-size:12px;letter-spacing:.08em;background:#2f8f63;color:#fff;padding:0 6px;border-radius:6px;font-weight:700;line-height:15px;white-space:nowrap;pointer-events:none}
-#sk0 .ac::before{content:"使用予定";top:-14px;left:2px;font-size:12px;background:#c779a8}
-#sk0 .g.sel::before{content:"選択中";background:#e0932b;top:-15px;left:10px;font-size:13px;line-height:17px;padding:0 8px;animation:skpulse 1.6s ease-in-out infinite}
+/* ===== v0.53 バトル：ストック欄＝花壇（盤面の下 #sk0）。置いたカードが土に植わる。構造は 02 sk0h。手札のドラッグ中は元のカードをグレーアウト ===== */
+#sk0{bottom:-70px;align-items:center}
+#sk0 .bed{position:relative;padding:6px 9px 8px;border-radius:14px;border:2px solid #4b3319;background:linear-gradient(#d2ab72,#a67b45 58%,#7d5a30);box-shadow:0 6px 14px #0007,inset 0 2px 0 #fff0c0aa,inset 0 -3px 0 #5a3d1c}
+#sk0 .bed::before{content:"";position:absolute;left:10px;right:10px;top:-10px;height:12px;pointer-events:none;background:radial-gradient(ellipse 5px 10px at 6px 100%,#4aa85b 96%,#0000) 0 0/17px 100% repeat-x,radial-gradient(ellipse 4px 8px at 14px 100%,#2f8a45 96%,#0000) 0 0/23px 100% repeat-x}
+#sk0 .bed::after{content:"";position:absolute;left:5px;right:5px;top:2px;height:3px;border-radius:2px;background:#ffffff40;pointer-events:none}
+#sk0 .soil{display:flex;align-items:flex-end;justify-content:center;gap:7px;min-width:300px;height:56px;box-sizing:border-box;padding:4px 12px 5px;border-radius:9px;background:radial-gradient(circle at 12% 34%,#ffffff1c 0 1.5px,#0000 2.5px) 0 0/26px 22px,radial-gradient(circle at 62% 70%,#00000040 0 1.5px,#0000 2.5px) 0 0/31px 19px,linear-gradient(#5f3f26,#3b2515);box-shadow:inset 0 6px 9px #000a,inset 0 -2px 0 #ffffff14}
+#sk0 .soil s{flex:none;width:42px;height:13px;align-self:flex-end;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#25150a 0 52%,#0000 74%);opacity:.75}
+#sk0 .soil i{flex:none;box-shadow:0 5px 7px #000a,0 0 0 1.5px #fffa}
+#sk0 .soil i[data-nw]{animation:skland .4s cubic-bezier(.2,.9,.3,1.25)}
+#sk0 .soil i[data-act]{box-shadow:0 5px 7px #000a,0 0 0 2px #ffd86b,0 0 10px #ffd86b99}
+#sk0 .soil i[data-act]::before{content:"✦";position:absolute;right:2px;top:0;font-size:13px;line-height:1.2;color:#ffd86b;text-shadow:0 1px 2px #000a;z-index:2}
 #sk0 i u{position:absolute;left:2px;top:2px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;display:grid;place-items:center;border-radius:9px;background:#2d6a4f;color:#fff;font-size:12px;font-weight:700;text-decoration:none;line-height:1;box-shadow:0 1px 3px #0005}
-#sk0 .g.sel{gap:10px;padding:5px 12px 5px 6px;background:#fffffff2;border:2px solid #e0932b;border-radius:12px;box-shadow:0 0 0 4px #e0932b40,0 8px 18px #0005}
-#sk0 .g.sel>i{width:52px;height:58px;border-radius:8px;cursor:default}#sk0 .g.sel>i u{width:21px;height:21px;font-size:14px;border-radius:11px}
-#sk0 .g.sel.fresh{animation:skland .32s cubic-bezier(.2,.9,.3,1.25)}
-#sk0 .skt{display:flex;flex-direction:column;gap:1px;text-align:left;color:#26352c;pointer-events:none}#sk0 .skt b{font-size:17px;line-height:1.2;font-weight:700}#sk0 .skt em{font-style:normal;font-size:15px;line-height:1.3;color:#4a5a50}
-#sk0 .skt em.sub{font-size:15px;color:#7a6a4a}
-@keyframes skpulse{50%{box-shadow:0 0 0 4px #e0932b59}}
-@keyframes skland{from{transform:translateY(-34px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes skland{from{transform:translateY(-38px) scale(.7);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+#hand .card.dg{filter:grayscale(1) brightness(.82);opacity:.5;transition:filter .15s,opacity .15s}
