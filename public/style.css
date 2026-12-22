@@ -2454,3 +2454,19 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
  .np-grid{margin-top:8px}.np-sl{position:relative}.np-dx .np-sl{position:sticky;bottom:6px}
  .np-sl-lab{font-size:15px;letter-spacing:.06em;padding-right:84px}.np-sl-pr{font-size:22px}
 }
+
+/* ===== v0.51 バトル：ストック欄（盤面の下 #sk0）。手札から選んだカードはここへ移る（手札ではない）。構造は 02 sk0h／skh ===== */
+#sk0{bottom:-74px;align-items:center;gap:10px}
+#sk0 .skc{align-self:center;padding:2px 10px;border:1px solid #fffc;border-radius:8px;background:#2b3a31b8;color:#fff;font-size:15px;font-weight:700;letter-spacing:.14em;text-shadow:0 1px 2px #0006;pointer-events:none;white-space:nowrap}
+#sk0 .g{position:relative;align-items:center}
+#sk0 .g::before{content:"配置予定";position:absolute;top:-14px;left:2px;font-size:12px;letter-spacing:.08em;background:#2f8f63;color:#fff;padding:0 6px;border-radius:6px;font-weight:700;line-height:15px;white-space:nowrap;pointer-events:none}
+#sk0 .ac::before{content:"使用予定";top:-14px;left:2px;font-size:12px;background:#c779a8}
+#sk0 .g.sel::before{content:"選択中";background:#e0932b;top:-15px;left:10px;font-size:13px;line-height:17px;padding:0 8px;animation:skpulse 1.6s ease-in-out infinite}
+#sk0 i u{position:absolute;left:2px;top:2px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;display:grid;place-items:center;border-radius:9px;background:#2d6a4f;color:#fff;font-size:12px;font-weight:700;text-decoration:none;line-height:1;box-shadow:0 1px 3px #0005}
+#sk0 .g.sel{gap:10px;padding:5px 12px 5px 6px;background:#fffffff2;border:2px solid #e0932b;border-radius:12px;box-shadow:0 0 0 4px #e0932b40,0 8px 18px #0005}
+#sk0 .g.sel>i{width:52px;height:58px;border-radius:8px;cursor:default}#sk0 .g.sel>i u{width:21px;height:21px;font-size:14px;border-radius:11px}
+#sk0 .g.sel.fresh{animation:skland .32s cubic-bezier(.2,.9,.3,1.25)}
+#sk0 .skt{display:flex;flex-direction:column;gap:1px;text-align:left;color:#26352c;pointer-events:none}#sk0 .skt b{font-size:17px;line-height:1.2;font-weight:700}#sk0 .skt em{font-style:normal;font-size:15px;line-height:1.3;color:#4a5a50}
+#sk0 .skt em.sub{font-size:15px;color:#7a6a4a}
+@keyframes skpulse{50%{box-shadow:0 0 0 4px #e0932b59}}
+@keyframes skland{from{transform:translateY(-34px) scale(.7);opacity:0}to{transform:none;opacity:1}}
