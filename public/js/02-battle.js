@@ -61,9 +61,9 @@ const skh=(L,o)=>{const f=s=>o?`<i data-n="${L.indexOf(s)}"></i>`:`<i ${S.stk?""
 /* ストック欄＝花壇。ストックがあるときだけ出て、枚数で幅が変わる。置いたカード（アクションが先）が土に植わる。公開前は S.st、解決中は S.stk[0]。相手（#sk1）も同じ花壇で、伏せたまま並ぶ */
 const bedH=t=>t?`<div class="bed"><div class="soil">${t}</div></div>`:"";
 const sk0h=()=>{const L=S.stk?S.stk[0]:S.st,P=S.skN||0,A=[...L.filter(s=>s.cell<0),...L.filter(s=>s.cell>=0)];S.skN=S.stk?0:L.length;
-  const f=s=>`<i ${S.stk?"":`data-k="${S.st.indexOf(s)}" `}${s.cell<0?'data-act ':""}${!S.stk&&S.st.indexOf(s)>=P?'data-nw ':""}${ART[s.card.n]?`class="ic ic-${ART[s.card.n]}"`:""} title="${esc(s.card.n)}${S.stk?"":"（クリックで手札へ戻す）"}">${ART[s.card.n]?"":s.card.e}<u>${s.card.c}</u></i>`;
+  const f=s=>`<i data-u="${keyOf(s.card)}" ${S.stk?"":`data-k="${S.st.indexOf(s)}" `}${s.cell<0?'data-act ':""}${!S.stk&&S.st.indexOf(s)>=P?'data-nw ':""}${ART[s.card.n]?`class="ic ic-${ART[s.card.n]}"`:""} title="${esc(s.card.n)}${S.stk?"":"（クリックで手札へ戻す）"}">${ART[s.card.n]?"":s.card.e}<u>${s.card.c}</u></i>`;
   return bedH(A.map(f).join(""))};
-const sk1h=()=>{const L=S.stk?S.stk[1]:[];return bedH([...L.filter(s=>s.cell<0),...L.filter(s=>s.cell>=0)].map(s=>`<i data-n="${L.indexOf(s)}"${s.cell<0?" data-act":""}></i>`).join(""))};
+const sk1h=()=>{const L=S.stk?S.stk[1]:[];return bedH([...L.filter(s=>s.cell<0),...L.filter(s=>s.cell>=0)].map(s=>`<i data-u="${keyOf(s.card)}" data-n="${L.indexOf(s)}"${s.cell<0?" data-act":""}></i>`).join(""))};
 /* ゲーム開始時のメイン効果。tk が自分自身のカード（カボチャ）は、山札の1枚を手札へ（マリガン後に手札にあれば何もしない）。戻り値 {c:カード,d:山札からなら1} */
 const mainGive=(o,m)=>{if(m&&m.tk===m.n){if(S.hand[o].some(c=>c.n===m.n&&c.m===1))return null;const k=S.deck[o].findIndex(c=>c.n===m.n&&c.m===1);return k<0?null:{c:S.deck[o].splice(k,1)[0],d:1}}return{c:{...CARDS.find(c=>c.n===(m&&m.tk||"牡丹のはなびら"))},d:0}};
 async function mulligan(){
@@ -257,49 +257,54 @@ function setOMana(m){const e=document.querySelector("#pl1 .om");if(!e)return;con
   const d=document.createElement("u");d.textContent=(m>old?"+":"")+(m-old);d.className=m>old?"up":"dn";e.append(d);
   d.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none",offset:.2},{opacity:1,offset:.7},{opacity:0,transform:"translateY(-6px)"}],{duration:1500,fill:"forwards"}).onfinish=()=>d.remove()}
 ["contextmenu","dragstart","selectstart"].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest("input,select"))e.preventDefault()}));
-document.addEventListener("mouseover",e=>{
-  if(PIN||DR||e.target.closest("#finfo,.md"))return;
-  const h=e.target.closest("[data-h]"),b=e.target.closest("#board [data-i]");let c=null,p=0;
+function hoverInfo(t){
+  const h=t.closest("[data-h]"),b=t.closest("#board [data-i]");let c=null,p=0;
   if(h){c=S.hand[0][+h.dataset.h];if(c)p=c.p}
   else if(b){const i=+b.dataset.i,x=S.board[i];if(x&&!S.hide.has(i)){c=x.card;p=pw(x,i)}else{const s=S.st.find(s=>s.cell===i);if(s){c=s.card;p=c.p}else if(S.fx&&S.fx.cs&&S.fx.cell===i)[c,p]=S.fx.cs[1]}}
   if(c)showCard(c,p);
   else info.classList.remove("on");
-});
+}
+document.addEventListener("mouseover",e=>{if(!PIN&&!DR&&!e.target.closest("#finfo,.md"))hoverInfo(e.target)});
 const HPOS=new WeakMap();/* 手札の前回位置（増減時に滑らかに動かすため） */
 const HNUM=new WeakMap();/* 手札の数字の前回値（ポップ用） */
 function render(){rcs();hcSync();
   $("turn").textContent=`ターン ${S.turn} / ${S.max}`;$("ffb").disabled=!!S.over;
-  $("gl").innerHTML=gauge(0,S.pop===0);$("gr").innerHTML=gauge(1,S.pop===1);S.pop=null;
+  paint($("gl"),gauge(0,S.pop===0));paint($("gr"),gauge(1,S.pop===1));S.pop=null;
   setMana(left());setOMana(S.mana[1]);
-  $("board").innerHTML=S.board.map((b,i)=>{
+  paint($("board"),S.board.map((b,i)=>{
     const hid=S.hide.has(i),x=b&&!hid?b.card:null,st=S.st.find(s=>s.cell===i)||(S.stk&&hid?S.stk[0].find(s=>s.cell===i):null),f=S.fx&&S.fx.cell===i?S.fx:null,r=Math.floor(i/6),c=i%6;
     let inner="";
-    if(f&&f.k==="clash")inner=`<span class="cd">${f.txt}</span>`;
+    if(f&&f.k==="clash")inner=`<span class="cd" data-u="${keyOf(f)}">${f.txt}</span>`;
     else if(x){/* 常在効果で数値が変わったら、数字を少しポップ（再描画をまたいでも続きから。ラベルで隠れていた間の変化は見えた時に） */
       const sv=pwSt(b,i),now=Date.now();if(sv!==(b.sv||0)){b.sv=sv;b.spt=now}const age=now-(b.spt||0);
-      inner=`<span class="cd${f?" drop":""}"><u class="ej${ART[x.n]?" ic ic-"+ART[x.n]:""}">${ART[x.n]?"":x.e}</u><small${age<550?` class="spop" style="animation-delay:-${age}ms"`:""}>${pw(b,i)}</small></span>`}
-    else if(st)inner=`<span class="cd${S.land===i?" land":""}">${ART[st.card.n]?`<u class="ej ic ic-${ART[st.card.n]}"></u>`:st.card.e}<small>${st.card.p}</small></span>`;
-    if(f&&f.gone)inner+=`<i class="gone">${f.gone}</i>`;
+      inner=`<span class="cd${f?" drop":""}" data-u="${keyOf(x)}"><u class="ej${ART[x.n]?" ic ic-"+ART[x.n]:""}">${ART[x.n]?"":x.e}</u><small data-u="s${b.spt||0}"${age<550?` class="spop" style="animation-delay:-${age}ms"`:""}>${pw(b,i)}</small></span>`}
+    else if(st)inner=`<span class="cd${S.land===i?" land":""}" data-u="${keyOf(st.card)}">${ART[st.card.n]?`<u class="ej ic ic-${ART[st.card.n]}"></u>`:st.card.e}<small>${st.card.p}</small></span>`;
+    if(f&&f.gone)inner+=`<i class="gone" data-u="g${keyOf(f)}">${f.gone}</i>`;
     const cl=`cell${r===2?" rb":""}${c===2?" cr":""}${x?" o"+b.o:""}${st?" st":""}${f?(f.k==="clash"?" clash"+(f.c?" fx-"+f.c:""):" fx"):""}${S.pk&&S.pk.cells&&S.pk.cells.includes(i)?(S.pk.soft?" tg tgs":" tg"):""}`;
-    return`<button class="${cl}" data-i="${i}">${inner}</button>`}).join("");
-  const s=sums();$("cn").innerHTML=s.map((v,i)=>{const w=v[0]>v[1]?" l0":v[1]>v[0]?" l1":"",pv=S.ps||[];return`<div class="cb${w}">${[0,1].map(o=>`<i class="${o?"cp":"me"}${pv[i]&&pv[i][o]!==v[o]?" bump":""}">${v[o]}</i>`).join("<u>:</u>")}</div>`}).join("");S.ps=s;
-  S.land=null;$("areas").innerHTML=s.map((v,i)=>`<span>${AN[i]}　<b class="me">${v[0]}</b> – <b class="cp">${v[1]}</b></span>`).join("");
-  $("ov").innerHTML=[0,1,2,3].map(i=>{const q=S.jq[i];if(!q)return"<div></div>";const h=`<div class="q w${q.w}${q.n?" pop":""}${q.out?" out":""}">${q.t}</div>`;q.n=false;return h}).join("");
+    return`<button class="${cl}" data-i="${i}">${inner}</button>`}).join(""));
+  /* 同じマスで次の演出が続くときは、マスの光だけ頭から（要素は作り直さない） */
+  [...$("board").children].forEach((el,i)=>{const f=S.fx&&S.fx.cell===i?S.fx:null;if(f&&el._fx&&el._fx!==f){el.classList.remove("fx");void el.offsetWidth;el.classList.add("fx")}el._fx=f});
+  const s=sums();paint($("cn"),s.map((v,i)=>{const w=v[0]>v[1]?" l0":v[1]>v[0]?" l1":"",pv=S.ps||[];return`<div class="cb${w}">${[0,1].map(o=>`<i data-u="${o}:${v[o]}" class="${o?"cp":"me"}${pv[i]&&pv[i][o]!==v[o]?" bump":""}">${v[o]}</i>`).join("<u>:</u>")}</div>`}).join(""));S.ps=s;
+  S.land=null;paint($("areas"),s.map((v,i)=>`<span>${AN[i]}　<b class="me">${v[0]}</b> – <b class="cp">${v[1]}</b></span>`).join(""));
+  paint($("ov"),[0,1,2,3].map(i=>{const q=S.jq[i];if(!q)return"<div></div>";const h=`<div class="q w${q.w}${q.n?" pop":""}${q.out?" out":""}">${q.t}</div>`;q.n=false;return h}).join(""));
   const dis=S.over||S.busy||!!S.pk;
   const hn=S.hand[0].length,stp=hn>1?Math.min([0,0,142,126,116,108,102,96][hn]||96,780/(hn-1)):0;
   const full=!S.board.some((x,j)=>!x&&!S.st.some(s=>s.cell===j));
   const D=c=>!planned(0,c)&&(c.c>left()||dis||(isAct(c)?!actT(0,c).length:full)),prevD=new Set(DIS);DIS.clear();S.hand[0].forEach(c=>{if(D(c))DIS.add(c)});
   /* コスト・パワーが前の描画から変わった数字は少しポップ（再描画をまたいでも続きから） */
   const hnow=Date.now(),hpop=c=>{let v=HNUM.get(c);if(!v)HNUM.set(c,v={c:c.c,p:c.p,ct:0,pt:0});if(v.c!==c.c){v.c=c.c;v.ct=hnow}if(v.p!==c.p){v.p=c.p;v.pt=hnow}
-    return[v.ct,v.pt].map(t=>hnow-t<550?` class="spop" style="animation-delay:-${hnow-t}ms"`:"")};
-  $("hand").innerHTML=S.hand[0].map((c,i)=>{const m=i-(hn-1)/2,hx=m*stp,hy=m*m*2.4,hr=m*4,pv=HPOS.get(c),mv=pv&&!(c.nw&&Date.now()-c.nw<1800)&&(Math.abs(pv.x-hx)>.5||Math.abs(pv.y-hy)>.5||Math.abs(pv.r-hr)>.3);HPOS.set(c,{x:hx,y:hy,r:hr});return`<button class="card${ART[c.n]?" ill ac-"+ART[c.n]:""}${mv?" mv":""}${S.dg===c?" dg":""}${S.pk&&S.pk.hand&&S.pk.hand.includes(i)?" pk":""}${c.nw&&Date.now()-c.nw<1800?" nw":""}" data-h="${i}" style="${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${(m*stp).toFixed(1)}px;--y:${(m*m*2.4).toFixed(1)}px;--r:${(m*4).toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(c.nw?(Date.now()-c.nw)/1000:0)).toFixed(2)}s;--ac:${c.d==="f"?"#f4a6c0":"#8ccf9c"}" ${DIS.has(c)?(prevD.has(c)?"data-dis":"data-dis data-fd"):""}${planned(0,c)?" data-plan":""}>${planned(0,c)?`<u class="pln">${isAct(c)?"使用":"配置"}予定</u>`:""}<b${hpop(c)[0]}>${c.c}</b><i class="em">${c.e}</i><em>${c.n}</em><span class="tx"><span>${c.t}</span></span><small${hpop(c)[1]}>${c.p==null?"✦":c.p}</small></button>`}).join("");
+    return[v.ct,v.pt].map(t=>` data-u="n${t}"`+(hnow-t<550?` class="spop" style="animation-delay:-${hnow-t}ms"`:""))};
+  paint($("hand"),S.hand[0].map((c,i)=>{const m=i-(hn-1)/2,hx=m*stp,hy=m*m*2.4,hr=m*4,pv=HPOS.get(c),mv=pv&&!(c.nw&&Date.now()-c.nw<1800)&&(Math.abs(pv.x-hx)>.5||Math.abs(pv.y-hy)>.5||Math.abs(pv.r-hr)>.3);HPOS.set(c,{x:hx,y:hy,r:hr});return`<button class="card${ART[c.n]?" ill ac-"+ART[c.n]:""}${mv?" mv":""}${S.dg===c?" dg":""}${S.pk&&S.pk.hand&&S.pk.hand.includes(i)?" pk":""}${c.nw&&Date.now()-c.nw<1800?" nw":""}" data-u="${keyOf(c)}" data-h="${i}" style="${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${(m*stp).toFixed(1)}px;--y:${(m*m*2.4).toFixed(1)}px;--r:${(m*4).toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(c.nw?(Date.now()-c.nw)/1000:0)).toFixed(2)}s;--ac:${c.d==="f"?"#f4a6c0":"#8ccf9c"}" ${DIS.has(c)?(prevD.has(c)?"data-dis":"data-dis data-fd"):""}${planned(0,c)?" data-plan":""}>${planned(0,c)?`<u class="pln">${isAct(c)?"使用":"配置"}予定</u>`:""}<b${hpop(c)[0]}>${c.c}</b><i class="em">${c.e}</i><em>${c.n}</em><span class="tx"><span>${c.t}</span></span><small${hpop(c)[1]}>${c.p==null?"✦":c.p}</small></button>`}).join(""));
   {const OBK=typeof oppBk==="function"?oppBk():"std",n=S.turn>0?S.hand[1].length+(S.ohx||0):0,pc=S.ohc||0,T=S.ohT||(S.ohT=[]),P=S.ohP||(S.ohP=[]),stp=n>1?Math.min(104,640/(n-1)):0,now=Date.now();
     for(let i=pc;i<n;i++)T[i]=now;T.length=n;S.ohc=n;
-    $("oh").innerHTML=Array.from({length:n},(_,i)=>{const m=i-(n-1)/2,x=m*stp,y=-m*m*4.8,r=-m*4,pv=P[i],nf=T[i]&&now-T[i]<1800,mv=pv&&!nf&&(Math.abs(pv.x-x)>.5||Math.abs(pv.y-y)>.5||Math.abs(pv.r-r)>.3);P[i]={x,y,r};
-      return bkHTML(OBK,"oc flip"+(nf?" nw":"")+(mv?" mv":""),`${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--r:${r.toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(nf?(now-T[i])/1000:0)).toFixed(2)}s`)}).join("");P.length=n}
+    paint($("oh"),Array.from({length:n},(_,i)=>{const m=i-(n-1)/2,x=m*stp,y=-m*m*4.8,r=-m*4,pv=P[i],nf=T[i]&&now-T[i]<1800,mv=pv&&!nf&&(Math.abs(pv.x-x)>.5||Math.abs(pv.y-y)>.5||Math.abs(pv.r-r)>.3);P[i]={x,y,r};
+      return bkHTML(OBK,"oc flip"+(nf?" nw":"")+(mv?" mv":""),`${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--r:${r.toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(nf?(now-T[i])/1000:0)).toFixed(2)}s`)}).join(""));P.length=n}
   if(S.fx&&!S.fx.fd){S.fx.fd=1;if(S.fx.k==="drop")windAt(S.fx.cell);else if(S.fx.k==="clash"&&/⚔/.test(S.fx.txt))clashAt(S.fx.cell)}
   $("end").textContent="";
-  $("sk0").innerHTML=sk0h();$("sk1").innerHTML=sk1h();
+  paint($("sk0"),sk0h());paint($("sk1"),sk1h());
+  if(typeof fxScan==="function")try{fxScan()}catch{}/* 使い回すマスの装着エフェクトを合わせる */
+  /* マウスを置いたままの詳細は、数字の変化だけ追いかける */
+  if(!PIN&&!DR&&info.classList.contains("on")){const h=document.querySelector("#hand [data-h]:hover,#board [data-i]:hover");if(h)hoverInfo(h)}
   $("go").disabled=dis;$("cc").disabled=dis||!S.st.length;
   if(S.over&&!S.paid){S.paid=1;coinAdd(10)}
   const R=$("res"),k=S.over?(S.res==="あなたの勝ち"?"win":S.res==="CPUの勝ち"?"lose":"draw"):"";if(R.dataset.k!==k){R.dataset.k=k;R.className=k?"on "+k:"";R.textContent=k.toUpperCase();if(typeof plEnd==="function")plEnd();if(k&&!NET.on){const s0=S;setTimeout(()=>{if(S===s0&&S.over&&!NET.on)$("sres").classList.add("on")},2800)}}
@@ -364,7 +369,7 @@ addEventListener("pointerup",ev=>{
   if(d.cell)d.cell.classList.remove("hv");/* 置けなければ手札のまま（グレーアウトが戻る） */
   render();
 });
-addEventListener("pointercancel",()=>{if(DR&&DR.on){DR.g.remove();clearTimeout(DR.gt);cancelAnimationFrame(DR.raf)}S.dg=null;DR=null;render()});
+addEventListener("pointercancel",()=>{if(DR&&DR.cell)DR.cell.classList.remove("hv");if(DR&&DR.on){DR.g.remove();clearTimeout(DR.gt);cancelAnimationFrame(DR.raf)}S.dg=null;DR=null;render()});
 function openBd(c,p){const bd=$("bdt");bd.innerHTML=detailHTML(c,p,"");bd.classList.add("on");info.classList.remove("on");fitPF(bd);introOn(bd);tiltKick()}
 document.addEventListener("click",e=>{
   if(e.target.closest("#bdt")){if(!e.target.closest(".dkw"))$("bdt").classList.remove("on");return}
@@ -377,5 +382,5 @@ document.addEventListener("click",e=>{
 addEventListener("keydown",e=>{if(e.key==="Escape")$("bdt").classList.remove("on")});
 document.addEventListener("click",e=>{const b=e.target.closest("#hmd button[data-hm]");if(!b)return;$("hand").classList.toggle("im",b.dataset.hm==="i");document.querySelectorAll("#hmd button").forEach(x=>x.classList.toggle("on",x===b))});
 /* 盤面アイコンのライト: 一度マウスオーバーしたら、外しても最後まで流れる */
-document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest("#board .cell");if(!c)return;const j=c.querySelector(".ej.ic");if(!j||j.classList.contains("ics"))return;j.classList.add("ics");if(!j._sh){j._sh=1;j.addEventListener("animationend",ev=>{if(ev.animationName==="icsh")j.classList.remove("ics")})}});
+document.addEventListener("mouseover",e=>{const c=e.target.closest&&e.target.closest("#board .cell");if(!c||c.contains(e.relatedTarget))return;/* マスに入った時だけ */const j=c.querySelector(".ej.ic");if(!j||j.classList.contains("ics"))return;j.classList.add("ics");if(!j._sh){j._sh=1;j.addEventListener("animationend",ev=>{if(ev.animationName==="icsh")j.classList.remove("ics")})}});
 setInterval(()=>{const c=$("cn");c.classList.add("sw");setTimeout(()=>c.classList.remove("sw"),3200)},30000);

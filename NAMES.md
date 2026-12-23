@@ -9,7 +9,7 @@
 
 ## 現在の一覧
 
-v0.54 の全20ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言685件、ファイル間の重複なし。
+v0.55 の全21ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言688件、ファイル間の重複なし。
 
 ### 00-custom.js
 FRD BKD FR_EX BK_EX FRI_K BKO_K FRI BKO friSave bkoSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K ICO_K TTO ICO ttoSave icoSave RAR_N RAR rarOf priceOf
@@ -17,8 +17,11 @@ FRD BKD FR_EX BK_EX FRI_K BKO_K FRI BKO friSave bkoSave friTotal frClock frHTML 
 ### 01-cards.js
 adj fl SEL B D TODO TX mk adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCard addHand addDeck SPAWN_HINT grassToHand emAdj spawnAt prolif bonusAt trCells deckFx dkL prolifRsv prolifGo isFr gFire FIN addPt hcSync isVg lnR sameX cnC cnO noDn pwTa ppkR ppkSd ppkSg ppkM ppkS ppkN ppkWho ppkK ppkAll ppkPick ppkFx ppkRm ppkLn PPK_S PPK_E ppkPickW ppkRoll CARDS mkDeck pwSt pw AN
 
+### 01-paint.js
+keyOf paint
+
 ### 02-battle.js
-$ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned stockPut stockBack planClear leaveHand planCancel PIN actT skh bedH sk0h sk1h mainGive mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana HPOS HNUM render gauge arrow ease drawArrow DR JD openBd
+$ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned stockPut stockBack planClear leaveHand planCancel PIN actT skh bedH sk0h sk1h mainGive mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana hoverInfo HPOS HNUM render gauge arrow ease drawArrow DR JD openBd
 
 ### 03-art-detail.js
 ART ARTL ARTV stkV BGI drawBG MODE PX tiltRaf stk mdBtns mnTx ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick tiltTick
