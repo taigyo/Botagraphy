@@ -58,10 +58,12 @@ function planCancel(o,card){const s=S.all&&S.all.find(x=>x.o===o&&x.card===card&
 let PIN=null;
 const actT=(o,c)=>{const f=c.f.find(x=>x.w==="a");return f?f.cells(o):[]};
 const skh=(L,o)=>{const f=s=>o?`<i data-n="${L.indexOf(s)}"></i>`:`<i ${S.stk?"":"data-k=\""+S.st.indexOf(s)+"\""}${ART[s.card.n]?" class=\"ic ic-"+ART[s.card.n]+"\"":""} title="${esc(s.card.n)}（クリックで手札へ戻す）">${ART[s.card.n]?"":s.card.e}<u>${s.card.c}</u></i>`,a=L.filter(s=>s.cell<0),c=L.filter(s=>s.cell>=0);return(a.length?`<b class="g ac">${a.map(f).join("")}</b>`:"")+(c.length?`<b class="g">${c.map(f).join("")}</b>`:"")};
-/* ストック欄＝花壇。置いたカード（アクションが先）が土に植わる。空きは土の盛り。公開前は S.st、解決中は S.stk[0] */
+/* ストック欄＝花壇。ストックがあるときだけ出て、枚数で幅が変わる。置いたカード（アクションが先）が土に植わる。公開前は S.st、解決中は S.stk[0]。相手（#sk1）も同じ花壇で、伏せたまま並ぶ */
+const bedH=t=>t?`<div class="bed"><div class="soil">${t}</div></div>`:"";
 const sk0h=()=>{const L=S.stk?S.stk[0]:S.st,P=S.skN||0,A=[...L.filter(s=>s.cell<0),...L.filter(s=>s.cell>=0)];S.skN=S.stk?0:L.length;
-  const f=(s,i)=>`<i ${S.stk?"":`data-k="${S.st.indexOf(s)}" `}${s.cell<0?'data-act ':""}${!S.stk&&S.st.indexOf(s)>=P?'data-nw ':""}${ART[s.card.n]?`class="ic ic-${ART[s.card.n]}"`:""} title="${esc(s.card.n)}${S.stk?"":"（クリックで手札へ戻す）"}">${ART[s.card.n]?"":s.card.e}<u>${s.card.c}</u></i>`;
-  return`<div class="bed"><div class="soil">${A.map(f).join("")}${Array.from({length:Math.max(0,5-A.length)},()=>"<s></s>").join("")}</div></div>`};
+  const f=s=>`<i ${S.stk?"":`data-k="${S.st.indexOf(s)}" `}${s.cell<0?'data-act ':""}${!S.stk&&S.st.indexOf(s)>=P?'data-nw ':""}${ART[s.card.n]?`class="ic ic-${ART[s.card.n]}"`:""} title="${esc(s.card.n)}${S.stk?"":"（クリックで手札へ戻す）"}">${ART[s.card.n]?"":s.card.e}<u>${s.card.c}</u></i>`;
+  return bedH(A.map(f).join(""))};
+const sk1h=()=>{const L=S.stk?S.stk[1]:[];return bedH([...L.filter(s=>s.cell<0),...L.filter(s=>s.cell>=0)].map(s=>`<i data-n="${L.indexOf(s)}"${s.cell<0?" data-act":""}></i>`).join(""))};
 /* ゲーム開始時のメイン効果。tk が自分自身のカード（カボチャ）は、山札の1枚を手札へ（マリガン後に手札にあれば何もしない）。戻り値 {c:カード,d:山札からなら1} */
 const mainGive=(o,m)=>{if(m&&m.tk===m.n){if(S.hand[o].some(c=>c.n===m.n&&c.m===1))return null;const k=S.deck[o].findIndex(c=>c.n===m.n&&c.m===1);return k<0?null:{c:S.deck[o].splice(k,1)[0],d:1}}return{c:{...CARDS.find(c=>c.n===(m&&m.tk||"牡丹のはなびら"))},d:0}};
 async function mulligan(){
@@ -297,7 +299,7 @@ function render(){rcs();hcSync();
       return bkHTML(OBK,"oc flip"+(nf?" nw":"")+(mv?" mv":""),`${mv?`--x0:${pv.x.toFixed(1)}px;--y0:${pv.y.toFixed(1)}px;--r0:${pv.r.toFixed(1)}deg;`:""}--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--r:${r.toFixed(1)}deg;z-index:${i};animation-delay:${(i*.09-(nf?(now-T[i])/1000:0)).toFixed(2)}s`)}).join("");P.length=n}
   if(S.fx&&!S.fx.fd){S.fx.fd=1;if(S.fx.k==="drop")windAt(S.fx.cell);else if(S.fx.k==="clash"&&/⚔/.test(S.fx.txt))clashAt(S.fx.cell)}
   $("end").textContent="";
-  $("sk0").innerHTML=sk0h();$("sk1").innerHTML=skh(S.stk?S.stk[1]:[],1);
+  $("sk0").innerHTML=sk0h();$("sk1").innerHTML=sk1h();
   $("go").disabled=dis;$("cc").disabled=dis||!S.st.length;
   if(S.over&&!S.paid){S.paid=1;coinAdd(10)}
   const R=$("res"),k=S.over?(S.res==="あなたの勝ち"?"win":S.res==="CPUの勝ち"?"lose":"draw"):"";if(R.dataset.k!==k){R.dataset.k=k;R.className=k?"on "+k:"";R.textContent=k.toUpperCase();if(typeof plEnd==="function")plEnd();if(k&&!NET.on){const s0=S;setTimeout(()=>{if(S===s0&&S.over&&!NET.on)$("sres").classList.add("on")},2800)}}
@@ -318,7 +320,7 @@ function gauge(o,pop){const N=S.win,R=46,r=R*Math.cos(Math.PI/5),V=k=>{const a=(
     P.push(E(a1));sl+=`<polygon points="${P.map(f).join(" ")}" class="sl${k<S.pts[o]||(S.lose&&S.lose.o===o&&k===S.lose.k)?" on":""}${pop&&k===S.pts[o]-1?" new":""}${S.lose&&S.lose.o===o&&k===S.lose.k?" lose":""}"/>`}
   return`<svg viewBox="-52 -52 104 104">${sl}<defs><linearGradient id="gp${o}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(${o?"--cp":"--me"}) 30%,#fff)"/><stop offset="1" style="stop-color:var(${o?"--cp":"--me"})"/></linearGradient></defs><polygon class="pg" style="stroke:url(#gp${o})" points="${[0,1,2,3,4].map(k=>f(V(k))).join(" ")}"/></svg>`}
 function arrow(d,x,y){
-  const P0=[d.ox,d.oy],dx=x-P0[0],dy=y-P0[1],L=Math.hypot(dx,dy)||1,sg=Math.max(-1,Math.min(1,(innerWidth/2-x)/(innerWidth*.14))),C=[(P0[0]+x)/2+dy*.2*sg,(P0[1]+y)/2-dx*.2*sg];
+  const P0=[d.ox,d.oy],dx=x-P0[0],dy=y-P0[1],L=Math.hypot(dx,dy)||1,sg=d.sg!==undefined?d.sg:Math.max(-1,Math.min(1,(innerWidth/2-x)/(innerWidth*.14))),bd=d.bd||.2,C=[(P0[0]+x)/2+dy*bd*sg,(P0[1]+y)/2-dx*bd*sg];
   const B=t=>[(1-t)*(1-t)*P0[0]+2*(1-t)*t*C[0]+t*t*x,(1-t)*(1-t)*P0[1]+2*(1-t)*t*C[1]+t*t*y];
   const N=t=>{const tx=2*(1-t)*(C[0]-P0[0])+2*t*(x-C[0]),ty=2*(1-t)*(C[1]-P0[1])+2*t*(y-C[1]),m=Math.hypot(tx,ty)||1;return[-ty/m,tx/m]};
   const hl=Math.min(48,L*.5),tb=Math.max(.05,1-hl/(L*1.05)),n=20,Ls=[],Rs=[];
@@ -327,6 +329,12 @@ function arrow(d,x,y){
   const pts=[...Ls,[bp[0]+bn[0]*hw,bp[1]+bn[1]*hw],[x,y],[bp[0]-bn[0]*hw,bp[1]-bn[1]*hw],...Rs.reverse()];
   d.g.firstChild.setAttribute("d","M"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z");
 }
+/* 矢印は出てから約0.25秒かけて伸びる。アクションカードはどこに出しても同じなので、ストック欄の近くへ向けた曲線の矢印に固定する */
+const ease=t=>1-Math.pow(1-t,3);
+function drawArrow(d,inF){if(!d||!d.g)return;const k=ease(Math.min(1,(performance.now()-d.t0)/250));let x,y;
+  if(isAct(d.c)){const sr=$("sk0").getBoundingClientRect(),br=$("board").getBoundingClientRect();x=sr.left+sr.width/2;y=Math.min(sr.top+sr.height/2,br.bottom+30);d.sg=d.ox<innerWidth/2?-1:1;d.bd=.55;d.g.style.display=""}
+  else{x=d.mx;y=d.my;d.sg=undefined;d.bd=undefined;d.g.style.display=inF?"":"none"}
+  arrow(d,d.ox+(x-d.ox)*k,d.oy+(y-d.oy)*k);if(k<1)d.raf=requestAnimationFrame(()=>drawArrow(DR===d?d:null,inF))}
 let DR=null,JD=false;
 $("hand").onpointerdown=e=>{
   const b=e.target.closest("[data-h]");if(!b||b.hasAttribute("data-dis")||b.hasAttribute("data-plan")||S.busy||S.over)return;
@@ -335,10 +343,11 @@ $("hand").onpointerdown=e=>{
 addEventListener("pointermove",e=>{
   if(!DR)return;
   if(!DR.on){if(Math.hypot(e.clientX-DR.x,e.clientY-DR.y)<8)return;
-    DR.on=true;const r0=DR.b.getBoundingClientRect();S.dg=DR.c;DR.b.classList.add("dg");/* ドラッグ中の手札はグレーアウト。置いた時にストックへ */if(PIN){const c=DR.c;unpin();setTimeout(()=>{if(DR&&DR.on&&c)showCard(c,c.p)},240)}
+    DR.on=true;const r0=DR.b.getBoundingClientRect();DR.t0=performance.now();const dd=DR;dd.gt=setTimeout(()=>{if(DR===dd&&dd.on){S.dg=dd.c;dd.b.classList.add("dg")}},300);/* 矢印が伸びきってから、ドラッグ中の手札をグレーアウト（拡大したまま）。置いた時にストックへ入る */if(PIN){const c=DR.c;unpin();setTimeout(()=>{if(DR&&DR.on&&c)showCard(c,c.p)},240)}
     DR.ox=r0.left+r0.width/2;DR.oy=r0.top+6;
     const g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.id="arrow";g.innerHTML="<path/>";document.body.appendChild(g);DR.g=g}
-  const fr=$("field").getBoundingClientRect(),inF=e.clientY>=fr.top&&e.clientY<=fr.bottom&&e.clientX>=fr.left&&e.clientX<=fr.right;if(isAct(DR.c)){/* アクションはどこに出しても同じなので、矢印は盤面の中央に固定 */DR.g.style.display="";arrow(DR,fr.left+fr.width/2,fr.top+fr.height/2)}else{DR.g.style.display=inF?"":"none";if(inF)arrow(DR,e.clientX,e.clientY)}
+  DR.mx=e.clientX;DR.my=e.clientY;
+  const fr=$("field").getBoundingClientRect(),inF=e.clientY>=fr.top&&e.clientY<=fr.bottom&&e.clientX>=fr.left&&e.clientX<=fr.right;drawArrow(DR,inF);
   const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest?el.closest("[data-i]"):null;
   const i=!isAct(DR.c)&&c&&!S.board[+c.dataset.i]&&!S.st.some(s=>s.cell===+c.dataset.i)?c:null;
   if(DR.cell!==i){if(DR.cell)DR.cell.classList.remove("hv");if(i)i.classList.add("hv");DR.cell=i}
@@ -349,13 +358,13 @@ addEventListener("pointerup",ev=>{
   if(!d.on)return;
   JD=true;setTimeout(()=>JD=false,0);
   d.g.remove();if(!PIN)info.classList.remove("on");
-  const fr=$("field").getBoundingClientRect(),ac=d.c;S.dg=null;
+  const fr=$("field").getBoundingClientRect(),ac=d.c;clearTimeout(d.gt);cancelAnimationFrame(d.raf);d.b.classList.remove("dg");S.dg=null;
   if(isAct(ac)){if(ev.clientY>=fr.top&&ev.clientY<=fr.bottom&&ev.clientX>=fr.left&&ev.clientX<=fr.right&&ac.c<=left())stockPut(ac,-1)}
   else if(d.cell){const i=+d.cell.dataset.i;if(ac.c<=left()&&stockPut(ac,i))S.land=i}
   if(d.cell)d.cell.classList.remove("hv");/* 置けなければ手札のまま（グレーアウトが戻る） */
   render();
 });
-addEventListener("pointercancel",()=>{if(DR&&DR.on)DR.g.remove();S.dg=null;DR=null;render()});
+addEventListener("pointercancel",()=>{if(DR&&DR.on){DR.g.remove();clearTimeout(DR.gt);cancelAnimationFrame(DR.raf)}S.dg=null;DR=null;render()});
 function openBd(c,p){const bd=$("bdt");bd.innerHTML=detailHTML(c,p,"");bd.classList.add("on");info.classList.remove("on");fitPF(bd);introOn(bd);tiltKick()}
 document.addEventListener("click",e=>{
   if(e.target.closest("#bdt")){if(!e.target.closest(".dkw"))$("bdt").classList.remove("on");return}
