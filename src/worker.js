@@ -18,6 +18,10 @@ const send = (ws, o) => { try { ws.send(JSON.stringify(o)); } catch {} };
 const clean = (s, n = 24) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, "").slice(0, n);
 const cleanCh = (s) => (/^[a-z]{2}$/.test(String(s ?? "")) ? String(s) : "");
 const cleanIcon = (s) => (/^(c:[a-z0-9]{2}|e:[^\u0000-\u001f<>]{1,8})$/u.test(String(s ?? "")) ? String(s) : "");
+const cleanList = (a, ok, n) => (Array.isArray(a) ? a.filter((s) => typeof s === "string" && ok.test(s)).slice(0, n) : []);
+const cleanLoot = (a) => cleanList(a, /^[^\u0000-\u001f<>"&]{1,16}$/, 3); // 勝者に渡すカード名（デッキから3枚だけ）
+const cleanBgs = (a) => cleanList(a, /^[a-z]{2}$/, 8);
+const oneOf = (a) => (a && a.length ? a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length] : "");
 const isWs = (req) => req.headers.get("Upgrade") === "websocket";
 
 async function newRoom(env) {
@@ -176,27 +180,32 @@ export class Room extends DurableObject {
       await this.touch();
       await this.broadcast();
       if (phase === "playing") {
-        send(ws, { t: "start", seed: await st.get("seed"), first: await st.get("first"), you: idx });
+        send(ws, { t: "start", seed: await st.get("seed"), first: await st.get("first"), bg: (await st.get("bg")) || "", you: idx });
         // 取りこぼしたメッセージを再送（クライアントが最後に受けた番号 ack より後ろ）
         const ack = Number.isInteger(m.ack) ? m.ack : 0;
         const log = ((await st.get("log")) || [[], []])[idx];
         for (const x of log) if (x.q > ack) send(ws, x);
       }
+      if (phase === "over" && seats[1 - idx]) send(ws, { t: "loot", cards: seats[1 - idx].loot || [] });
       return;
     }
     if (a.side < 0) return;
     const me = a.side, op = 1 - me;
     if (m.t === "ready" && phase === "lobby") {
       seats[me].ready = !!m.v;
+      seats[me].loot = cleanLoot(m.loot);
+      seats[me].bg = cleanBgs(m.bg);
       await st.put("seats", seats);
       if (seats[0] && seats[1] && seats[0].ready && seats[1].ready) {
         const seed = crypto.getRandomValues(new Uint32Array(1))[0];
         const first = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
-        await st.put({ phase: "playing", seed, first, log: [[], []], seq: [0, 0], cseq: [0, 0], plans: {} });
+        // 背景：各自の候補から1つずつ出し、そこから1つ。どちらも標準のときだけ標準
+        const bg = oneOf([oneOf(seats[0].bg), oneOf(seats[1].bg)].filter(Boolean));
+        await st.put({ phase: "playing", seed, first, bg, log: [[], []], seq: [0, 0], cseq: [0, 0], plans: {} });
         await this.broadcast();
         for (const w of this.ctx.getWebSockets()) {
           const x = w.deserializeAttachment() || {};
-          if (x.side >= 0) send(w, { t: "start", seed, first, you: x.side });
+          if (x.side >= 0) send(w, { t: "start", seed, first, bg, you: x.side });
         }
       } else await this.broadcast();
       await this.touch();
@@ -233,6 +242,8 @@ export class Room extends DurableObject {
     } else if (m.t === "done" && phase === "playing") {
       seats.forEach((p) => p && (p.rm = false));
       await st.put({ phase: "over", seats, log: [[], []], plans: {} });
+      // 決着後に、相手の3枚を開示する（使うのは勝った側だけ）
+      for (const side of [0, 1]) if (seats[1 - side]) await this.push(side, { t: "loot", cards: seats[1 - side].loot || [] });
       await this.broadcast();
     } else if (m.t === "rematch" && phase === "over") {
       // 再戦：両者が希望したら、同じ部屋の対戦設定（lobby）に戻す
@@ -259,7 +270,7 @@ export class Room extends DurableObject {
       seats.forEach((p) => p && (p.ready = false));
       await st.put("seats", seats);
     } else if (explicit && phase === "playing") {
-      await this.push(1 - a.side, { t: "opp_left", forfeit: true });
+      await this.push(1 - a.side, { t: "opp_left", forfeit: true, loot: (seats[a.side] && seats[a.side].loot) || [] });
     } else if (explicit && phase === "over") {
       // 終了後に「戻る」：席を空け、相手には退室を知らせる（再戦はできなくなる）
       seats[a.side] = null;

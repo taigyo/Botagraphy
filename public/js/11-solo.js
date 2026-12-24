@@ -2,7 +2,7 @@
    ステージ＝キャラクター1人（STAGES）。難易度は共通の4段階（TIERS：弱い・ふつう・強い・試練）。
    ・各難易度の初クリアで ボタコイン +30。
    ・「弱い」初クリアでそのキャラのカード枠×STAGE_FR_N、「ふつう」クリアでそのキャラのカード裏面（どちらもショップに並ばない専用品）。
-   ・クリアするたび（何度でも）、相手デッキから3枚を出して1枚獲得（pickDraw/pickShow）。「試練」は3枚のうち1枚がメインカード。所持済みを選ぶと成長レベル+1（09 の lvUp）。
+   ・クリアするたび（何度でも）、相手デッキから3枚を出して1枚獲得（pickDraw/pickShow。オンライン勝利も同じ画面）。「試練」は3枚のうち1枚がメインカード。所持済みを選ぶと成長レベル+1（09 の lvUp）。
    ・「強い」クリアで盤面の背景を解放（18-scene.js。クリア記録から判定）。
    ・「試練」クリアで、そのキャラクターが設定画面で使えるようになる（05 の choAdd）。
    ・「試練」＝「強い」と同じ強さ＋ステージ固有の特殊ルール（STAGES[].trial → S.rule。仕組みは 02-battle.js の rcOne/rcs/rcGive と 01-cards.js の gm）。
@@ -93,18 +93,36 @@ function stageEnd(r){const st=BM.st;if(!st)return;
 
 /* クリア報酬のカード選択。候補は選び終わるまで保存し、再読み込みしても残る */
 const PICK_K="bota_pick_v1",SPK=document.createElement("div");SPK.id="spick";document.body.append(SPK);let PICKT=0;
-const pickLoad=()=>{try{const a=JSON.parse(localStorage.getItem(PICK_K)||"[]");return Array.isArray(a)?a.filter(p=>Array.isArray(p)&&p.length&&p.every(n=>byN(n))):[]}catch(e){return[]}};
+const pickLoad=()=>{try{const a=JSON.parse(localStorage.getItem(PICK_K)||"[]");return Array.isArray(a)?a.map(p=>Array.isArray(p)?{n:p}:p)/* 旧形式は名前の配列 */.filter(p=>p&&Array.isArray(p.n)&&p.n.length&&p.n.every(n=>byN(n))):[]}catch(e){return[]}};
 const pickSave=a=>{try{localStorage.setItem(PICK_K,JSON.stringify(a))}catch(e){}};
 function pickDraw(st,k){const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-  const nm=k==="t"?mix([st.deck.main,...mix(st.deck.k).slice(0,2)]):mix(st.deck.k).slice(0,3);pickSave([...pickLoad(),nm])}
+  const nm=k==="t"?mix([st.deck.main,...mix(st.deck.k).slice(0,2)]):mix(st.deck.k).slice(0,3);pickAdd(nm,st.back)}
+function pickAdd(n,bk){pickSave([...pickLoad(),{n,bk}])}
 /* チュートリアル中と成長演出中は出さず、終わってから出す */
 function pickShow(){clearTimeout(PICKT);const q=pickLoad()[0];if(!q||SPK.classList.contains("on"))return;
   if(GRES.classList.contains("on")||typeof TUT!=="undefined"&&TUT.on){PICKT=setTimeout(pickShow,800);return}
-  SPK.innerHTML=`<div class="spkw"><h3>カードを1枚選んでください</h3><p>持っているカードを選ぶと、成長レベルが1上がります</p><div class="spkr">${q.map(n=>{const have=owned(n),lv=gst(n).lv;return `<button class="spkc" data-n="${esc(n)}">${cardEl(byN(n)).outerHTML}<b class="${have?"up":"new"}">${have?`Lv.${lv} → ${lv+1}`:"NEW"}</b></button>`}).join("")}</div></div>`;
-  SPK.classList.add("on");fxScan()}
-function pickTake(b){const a=pickLoad(),n=b.dataset.n;if(!a[0]||!a[0].includes(n)||SPK.dataset.busy)return;SPK.dataset.busy="1";b.classList.add("sel");
-  setTimeout(()=>{delete SPK.dataset.busy;SPK.classList.remove("on");SPK.innerHTML="";a.shift();pickSave(a);
+  SPK.innerHTML=`<div class="spkw"><h3>カードを1枚選んでください</h3><p>持っているカードを選ぶと、成長レベルが1上がります</p><div class="spkr">${q.n.map(n=>{const c=byN(n),have=owned(n),lv=gst(n).lv;return `<div class="spkc hide${isMn(c)?" mn":""}" data-n="${esc(n)}" role="button" tabindex="0"><span class="spkf"><span class="spkfr">${ibHTML(c,c.p,false)}</span>${bkHTML(q.bk||"std","spkbk")}</span><b class="${have?"up":"new"}">${have?`Lv.${lv} → ${lv+1}`:"NEW"}</b></div>`}).join("")}</div></div>`;
+  SPK.classList.remove("ready");SPK.classList.add("on");pickFit();fxScan();pickReveal()}
+/* カードはマリガンと同じ大きさ。画面に収まらないときだけ縮める */
+function pickFit(){SPK.style.setProperty("--pz",Math.max(.3,Math.min(1.15,(innerWidth-40)/(232*3+180),(innerHeight-200)/400)).toFixed(3))}
+addEventListener("resize",pickFit);
+/* 伏せて配り、1枚ずつ表に返す。メインカードは最後に、ためてから光と一緒に */
+async function pickReveal(){/* 共通の sleep は対戦を打ち切ると戻らないので使わない */
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)),L=[...SPK.querySelectorAll(".spkc")],calm=matchMedia("(prefers-reduced-motion: reduce)").matches,
+  run=(e,k,ms,o)=>{const a=e.animate(k,{duration:ms,easing:"cubic-bezier(.3,.7,.3,1)",...o});return a.finished.then(()=>a,()=>a)};
+  if(!calm){await Promise.all(L.map((e,i)=>run(e,[{opacity:0,translate:"0 60px"},{opacity:1,translate:"0 0"}],420,{delay:i*130,fill:"backwards"})));await wait(350)}
+  for(const e of[...L.filter(e=>!e.classList.contains("mn")),...L.filter(e=>e.classList.contains("mn"))]){
+    const mn=e.classList.contains("mn"),f=e.querySelector(".spkf");let half;
+    if(!calm){if(mn){e.classList.add("chg");await wait(1100);e.classList.remove("chg")}
+      half=await run(f,[{transform:"rotateY(0)"},{transform:"rotateY(90deg) scale(1.06)"}],mn?280:190,{easing:"ease-in",fill:"forwards"})}
+    e.classList.remove("hide");e.classList.add("shown");
+    if(mn&&!calm){e.insertAdjacentHTML("beforeend",Array.from({length:22},(_,i)=>`<i class="pksp" style="--a:${i*360/22|0}deg;--d:${150+Math.random()*130|0}px;--t:${(Math.random()*.18).toFixed(2)}s"></i>`).join(""));SPK.classList.add("flash")}
+    if(!calm){half.cancel();/* 表の後光（CSSアニメ）は残す */await run(f,[{transform:"rotateY(-90deg) scale(1.06)"},{transform:`rotateY(0) scale(${mn?1.1:1.03})`,offset:.7},{transform:"rotateY(0) scale(1)"}],mn?620:330);await wait(mn?500:120)}}
+  SPK.classList.add("ready")}
+function pickTake(b){const a=pickLoad(),n=b.dataset.n;if(!SPK.classList.contains("ready")||!a[0]||!a[0].n.includes(n)||SPK.dataset.busy)return;SPK.dataset.busy="1";b.classList.add("sel");
+  setTimeout(()=>{delete SPK.dataset.busy;SPK.classList.remove("on","ready","flash");SPK.innerHTML="";a.shift();pickSave(a);
     if(owned(n))lvUp(byN(n));else{ownAdd([n]);shopGet({t:"cd",id:n})}
     if(a.length)PICKT=setTimeout(pickShow,2400)},450)}
 SPK.onclick=e=>{const b=e.target.closest(".spkc");if(b)pickTake(b)};
+SPK.onkeydown=e=>{const b=e.target.closest(".spkc");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickTake(b)}};
 addEventListener("load",()=>setTimeout(pickShow,900));

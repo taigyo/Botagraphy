@@ -23,6 +23,12 @@ async function netPlans(){
   /* 予定（ストック）のカードは手札ではない：相手の伏せ手札からも抜いたままにする */
   return out;
 }
+/* 準備OK。勝者に渡すカード3枚（使うデッキから種類を抽選）と、背景の候補を添える */
+function netReady(v){const a=[...new Set(myDeck(ON.dk).map(c=>c.n))],loot=[];while(loot.length<3&&a.length)loot.push(a.splice(Math.random()*a.length|0,1)[0]);
+  wsSend({t:"ready",v,loot,bg:scnMine()})}
+/* 勝って決着し、相手の3枚が届いたら獲得画面へ（1戦に1回） */
+function netLoot(){if(NET.looted||!NET.loot||!S.over||S.res!=="あなたの勝ち")return;const n=NET.loot.filter(x=>byN(x)).slice(0,3);if(!n.length)return;
+  NET.looted=1;pickAdd(n,NET.obk);setTimeout(pickShow,1400)}
 function netSum(over){
   const st={b:S.board.map((b,i)=>b?[absO(b.o),b.card.n,pw(b,i)]:0),m:[0,1].map(a=>S.mana[relO(a)]),p:[0,1].map(a=>S.pts[relO(a)]),h:[0,1].map(a=>S.hand[relO(a)].length),d:[0,1].map(a=>S.deck[relO(a)].length)};
   const h=hashStr(JSON.stringify(st));NET.mine[S.turn]=[h,st];netSend({k:"sum",t:S.turn,h});netCheck(S.turn);if(over)netOut({t:"done"});
@@ -31,7 +37,8 @@ function netCheck(t){const m=NET.mine[t],o=NET.sums[t];if(!m||o===undefined)retu
 function netRecv(m){
   if(m.q&&m.q<=NET.ack)return;if(m.q)NET.ack=m.q;
   if(m.t==="plans")netPush("plans:"+m.turn,m.p);
-  else if(m.t==="opp_left"){if(NET.on){if(S&&S.over){NET.oppGone=1;netEndUpdate()}else netForfeitWin("相手が退室しました")}}
+  else if(m.t==="loot")NET.loot=m.cards;
+  else if(m.t==="opp_left"){if(m.loot)NET.loot=m.loot;if(NET.on){if(S&&S.over){NET.oppGone=1;netEndUpdate()}else netForfeitWin("相手が退室しました")}}
   else{const d=m.d||{};if(d.k==="ch")netPush("choice",d.v);else if(d.k==="out")netPush("out",d.v);else if(d.k==="mull")netPush("mull",d.g==null?1:d.g);else if(d.k==="ff"){if(NET.on&&S&&!S.over){LG("end",1,"降参しました");forceEnd("あなたの勝ち",OPN()+"が降参しました");netOut({t:"done"})}}else if(d.k==="sum"){NET.sums[d.t]=d.h;netCheck(d.t)}}
 }
 function netState(m){const op=m.players[1-m.you];NET.opp=op?op.name:NET.opp;if(S&&S.who&&NET.on&&typeof bui==="function")bui(1);NET.off=op&&op.online===false?(NET.off||Date.now()):0;netEndUpdate()}
@@ -39,7 +46,7 @@ function netStartGame(g){ON.go=g;onl.classList.remove("on");initOnline(g)}
 function initOnline(g){
   $("pp").classList.remove("on");const og=$("mg");if(og)og.remove();
   Object.assign(NET,{on:true,you:g.you,seed:g.seed,q:{},w:{},sums:{},mine:{},sent:[],nw:0,os:0,dead:false,off:0,desync:0,t0:0,endAt:0,oppGone:0});NE.style.display="none";NE.dataset.on="";
-  const o=(ON.st&&ON.st.players[1-g.you]);NET.opp=o?o.name:"相手";
+  const o=(ON.st&&ON.st.players[1-g.you]);Object.assign(NET,{loot:null,looted:0,bg:g.bg,obk:(o&&o.bk)||""});NET.opp=o?o.name:"相手";
   NET.pr=mul(g.seed);
   $("bset").classList.remove("on");$("bmat").classList.remove("on");$("home").classList.remove("on");started=true;document.body.classList.add("net");
   const mine=myDeck(ON.dk);
@@ -79,7 +86,7 @@ setInterval(()=>{
     if(r<=0){const p=S.pk,L=p.cells||p.hand;NET.pkr=null;S.pk=null;$("pp").classList.remove("on");render();p.res(L[Math.floor(Math.random()*L.length)])}}
   else if(!S.busy&&!S.over&&S.turn>=1&&NET.t0){const r=Math.ceil(NET.tsec-(now-NET.t0)/1000);NT.style.display="block";NT.textContent="⏱ "+Math.max(0,r);NT.classList.toggle("low",r<=15);
     if(r<=0){NET.t0=0;if(S.pk){const f=S.pk.res;S.pk=null;$("pp").classList.remove("on");f(-1)}commit()}}else NT.style.display="none";
-  if(S.over){if(!NET.endAt)NET.endAt=now;if(now-NET.endAt>1800&&!NE.dataset.on)endShow()}
+  if(S.over){netLoot();if(!NET.endAt)NET.endAt=now;if(now-NET.endAt>1800&&!NE.dataset.on)endShow()}
   if(NET.rc||NET.desync)return;
   if(NET.off&&!S.over){const s=Math.floor((now-NET.off)/1000);netBanner(s<60?"相手の接続が切れています…（再接続を待っています "+s+"秒）":"相手の接続が戻りません。")}
   else if(NET.nw>0&&now-NET.nwt>400&&!S.over)netBanner(NET.wk&&NET.wk.startsWith("plans")?"相手の確定を待っています…":NET.wk==="choice"?"相手が選択中です…（最大"+NET.psec+"秒）":"相手の操作を待っています…");

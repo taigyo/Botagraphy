@@ -9,7 +9,7 @@ const CHR=[{k:"kp",n:"クプ"},{k:"br",n:"バロク"},{k:"fl",n:"フルーリ"},
  chPl=k=>CHR.some(c=>c.k===k&&!c.npc),   // プレイヤーが持てるキャラ（npc はCPU専用）
   chImg=(k,ex)=>"img/ch-"+(chOk(k)?k:CHR_DEF)+(ex==="win"||ex==="lose"?"-"+ex:"")+".webp",chName=k=>(CHR.find(c=>c.k===k)||CHR[0]).n,
  chLoad=k=>["","win","lose"].forEach(x=>{const i=new Image();i.src=chImg(k,x)});
-/* 所持キャラ（v0.19）：クプ・ムージュは最初から。フルーリ・ヘデラ・バロクは、ソロステージの「試練」クリアで増える。localStorage bota_chr_v1 */
+/* 所持キャラ（v0.19）：最初はクプのみ。各キャラは、そのステージの「試練」クリアで増える。localStorage bota_chr_v1 */
 const CHO_K="bota_chr_v1",CHO_DEF=["kp"],CHO=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(CHO_K)||"null");if(Array.isArray(j))return[...CHO_DEF,...j.filter(chPl)]}catch{}return CHO_DEF})()),
  chHas=k=>CHO.has(k),choAdd=k=>{if(!chPl(k)||CHO.has(k))return false;CHO.add(k);try{localStorage.setItem(CHO_K,JSON.stringify([...CHO]))}catch{}return true};
 let PROF=(()=>{let j={};try{j=JSON.parse(localStorage.getItem(PROF_K)||"{}")||{}}catch{}const old=(localStorage.getItem(NMK)||"").slice(0,12),ok=/^(c:(\w\w)|e:.+)$/.exec(j.icon||"");
@@ -150,7 +150,7 @@ function onRoomMsg(m){
   if(m.t==="state"){ON.st=m;if(NET.on)netState(m);else if(!ON.go)lobbyView()}
   else if(m.t==="start"){if(!NET.on&&!ON.go){ON.go=m;netStartGame(m)}}
   else if(m.t==="lobby")netToLobby();
-  else if(m.t==="relay"||m.t==="plans"||m.t==="opp_left")netRecv(m);
+  else if(m.t==="relay"||m.t==="plans"||m.t==="loot"||m.t==="opp_left")netRecv(m);
   else if(m.t==="err"){ON.bye=1;ON.onfail?ON.onfail(m.msg):errView(m.msg)}
 }
 function connectRoom(code,via,onfail){
@@ -162,7 +162,7 @@ const slot=(p,me)=>`<div class="osl${p?" on":""}${me?" me":""}"><b>${me?"あな�
 /* ランダムマッチ：対戦設定は出さない。使うデッキは★の使用中デッキ。見つかったら自動で準備OKにして、そのまま対戦へ */
 function onlRandomDirect(){BM.mode="random";BM.my=(DKS.find(d=>d.id===ACT&&bmFull(d))||DKS.find(bmFull)||{}).id||null;if(BM.my){ACT=BM.my;dkSave()}ON.dk=BM.my;onlRandom()}
 function lobbyView(){const s=ON.st;if(!s)return;const me=s.players[s.you],op=s.players[1-s.you],both=!!(me&&op),room=ON.via!=="random";
-  if(!room){if(me&&me.deck!==deckLabel())wsSend({t:"deck",deck:deckLabel(),bk:deckBk(ON.dk)});else if(both&&me&&!me.ready)wsSend({t:"ready",v:true});
+  if(!room){if(me&&me.deck!==deckLabel())wsSend({t:"deck",deck:deckLabel(),bk:deckBk(ON.dk)});else if(both&&me&&!me.ready)netReady(true);
     onlShow(`<h3>対戦相手が見つかりました</h3><div class="osp"><i></i><i></i><i></i></div><p class="os">${esc(op?op.name:"")}</p><div class="orow"><button class="obtn sub" data-a="leave">キャンセル</button></div>`);return}
   const ds=DKS.filter(dkFull),cur=ON.dk&&ds.some(d=>d.id===ON.dk)?ON.dk:(ds.some(d=>d.id===ACT)?ACT:(ds[0]?ds[0].id:""));ON.dk=cur;
   const sel=ds.length?`<select id="odsel">${ds.map(d=>`<option value="${esc(d.id)}"${d.id===cur?" selected":""}>${esc(d.name)}</option>`).join("")}</select>`:`<span class="os">初期デッキ</span>`;
@@ -177,7 +177,7 @@ const OA={
   leave:()=>{wsSend({t:"leave"});onlClose()},
   create:async()=>{try{const r=await fetch(SRV+"/api/room/new",{method:"POST"});const j=await r.json();if(!j.code)throw 0;connectRoom(j.code,"room")}catch{menuView("ルームを作れませんでした。")}},
   join:()=>{const c=(($("ocode")||{}).value||"").toUpperCase();if(c.length!==4){menuView("合言葉は4文字です。");return}onlShow(`<h3>入室中…</h3><div class="osp"><i></i><i></i><i></i></div>`);connectRoom(c,"room",m=>{onlClose();ON.bye=0;menuView(m)})},
-  ready:()=>{const s=ON.st;if(!s)return;const me=s.players[s.you];wsSend({t:"ready",v:!(me&&me.ready)})},
+  ready:()=>{const s=ON.st;if(!s)return;const me=s.players[s.you];netReady(!(me&&me.ready))},
   copy:()=>{navigator.clipboard&&navigator.clipboard.writeText(ON.room).catch(()=>{})},
   link:()=>{navigator.clipboard&&navigator.clipboard.writeText(location.origin+location.pathname+"?room="+ON.room).catch(()=>{})},
   hi:()=>{wsSend({t:"relay",d:{hi:PNAME}});ON.log.push("あなた：👋 送信");startView()},

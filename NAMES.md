@@ -9,7 +9,7 @@
 
 ## 現在の一覧
 
-v0.55 の全21ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言688件、ファイル間の重複なし。
+v0.57 の全21ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言693件、ファイル間の重複なし。
 
 ### 00-custom.js
 FRD BKD FR_EX BK_EX FRI_K BKO_K FRI BKO friSave bkoSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K ICO_K TTO ICO ttoSave icoSave RAR_N RAR rarOf priceOf
@@ -33,7 +33,7 @@ DK_KEY isMn POOL TOKS MAINS NORM byN DEF_MAIN DEF_K OWN_K OWN_DEF HAVE owned own
 NMK PID HOLT_TT PROF_K EPI ICON_E ART_N CHR CHR_DEF chOk chPl chImg chName chLoad CHO_K CHO_DEF CHO PROF profSave avStyle avTxt profShow setName COIN_K coinShow coinSave coinToast coinAdd PNAME SRV wsUrl esc deckLabel ON bsFl pop bsFlip bsetOpen bsetClose PS icOwned ttOwned chOwned PSP chLayers psOpen psSync psClk psClose psList psName soloStart BMT BMI bmFull bmatOpen bmatRender bmatBack bmatGo bmatEdit onl obox onlShow onlClose noSrv wsOpen wsSend errView menuView onlRoomMenu onlRandom onRoomMsg connectRoom slot onlRandomDirect lobbyView startView OA
 
 ### 06-online.js
-NET mul prnd absO relO OPN PH hashStr netOut netFlush netSend netPush netWait netPlans netSum netCheck netRecv netState netStartGame initOnline netForfeitWin netLeave netReconnect NE endShow netEndUpdate netBack netToLobby nbTxt netBanner NB NT
+NET mul prnd absO relO OPN PH hashStr netOut netFlush netSend netPush netWait netPlans netReady netLoot netSum netCheck netRecv netState netStartGame initOnline netForfeitWin netLeave netReconnect NE endShow netEndUpdate netBack netToLobby nbTxt netBanner NB NT
 
 ### 07-growth-data.js
 GK GNEED FX_CAT FX_MAX FXG FX_UNI FXCFG FX_OLD fxMap fxEid FX_COLORFUL PURPLE FX_PCOL fxEnt fxUni FX_BAN fxOk FX_UQ fxGen FX_W fxPick fxEquip fxNorm GR gsave gst INV_K invSave invTotal toast SHOP_K dayKey hash32 rng32 RAR_W SHOP_N SHT_N SHT_E SH_ORD SH_USE SH_CAP SH_PALE SH_AR SH_TPL shopTiers shopTplIx shopItem shopSplit shopExists shopPool shopDraw SHOP shopSave shopSync shopLineup SH shopOwned shopHave shopSt shopInfo shopPv shopSample shopCard shopPlate shopVisHTML shopStars shopDeck shopCap shopPrice shopItemHTML SHS_L SHS SHSTM shopIdle HOLT_IMG shopSay shopMast shopRender shopTimer shopOpen SD shopDetail shopSlider shopBuy shopDetailClose SHC shcPv shopGet fxR fxLite fxHTML fxName eqOf
@@ -48,7 +48,7 @@ FXSEL GCUR CTAB CNEW CPOP CTOP GSEL RGPEND GRES CUST growCard lvUp gup gClose cu
 CPULV cpuClamp cpuLvName cpuP cpu AI_V AI_PT AI_S aiOwn aiTop CPU_FX aiGather aiEff aiT1 aiTrig AI_BAD AI_USE aiUse aiPlace aiDep aiPotCells aiPot aiSynD AI_SYN aiAct aiSample aiGauss aiScore aiPlan cpuPick
 
 ### 11-solo.js
-STAGE_KEY STAGE_COIN STAGE_FR_N TIER_LOCK TIERS STAGES stageLvOf stageEnc stageNames stageDeck stageProg tierDone tierOpen stageCnt tierDefault stageInit stageStart stageCol stageLv stageRw stageDetail stageOpen stageClose tierPick stageFight soloTab bmTabs stageUi stageEnd PICK_K SPK pickLoad pickSave pickDraw pickShow pickTake
+STAGE_KEY STAGE_COIN STAGE_FR_N TIER_LOCK TIERS STAGES stageLvOf stageEnc stageNames stageDeck stageProg tierDone tierOpen stageCnt tierDefault stageInit stageStart stageCol stageLv stageRw stageDetail stageOpen stageClose tierPick stageFight soloTab bmTabs stageUi stageEnd PICK_K SPK pickLoad pickSave pickDraw pickAdd pickShow pickFit pickReveal pickTake
 
 ### 12-battle-ui.js
 CPU_WHO okIc whoMe nameCh whoCpu whoOpp chEx chHTML plHTML plShow plEnd cpuDk oppBk bui ruleShow vsScreen LGW LGI LGN lgNames lgLink LGD lgdHide lgHTML lgRender lgLive lgOpen lgClose FFW ffShut surrender

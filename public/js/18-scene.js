@@ -1,8 +1,9 @@
 /* ===== 盤面・手札エリアの背景（v0.38） =====
    キャラクターごとに1セット（盤面 stage／手札エリア hand／手札の装飾 deco＋一覧用 thumb）。キーは CHR と同じ。
    ・ステージ戦は、そのステージのキャラの背景。
-   ・フリー対戦・オンラインは、設定画面で選んだ背景（PROF.bg。""＝標準）。自分の画面だけの見た目で、相手には送らない。
-   ・所持は保存しない：そのキャラの「試練」クリア記録（11 の tierDone）がそのまま所持になる。
+   ・フリー対戦は、設定画面で選んだ背景（PROF.bg。""＝標準）。
+   ・オンラインは、2人の設定からサーバーが1つ抽選して両者に出す（NET.bg。所持していない側にも出る）。
+   ・所持は保存しない：そのキャラの「強い」クリア記録（11 の tierDone）がそのまま所持になる。
    背景を足すときは SCN に1件（キー＝そのステージの chr）。粒子の見た目は style.css の .scp-名前。 */
 const SCN={
  fl:{stage:"img/sc-fl-stage-e30eb7.webp",hand:"img/sc-fl-hand-cf6317.webp",deco:"img/sc-fl-deco-0164cd.webp",thumb:"img/sc-fl-thumb-5af6a0.webp",up:"1.2vw",fx:[["petal",18],["gold",16]],sun:{rgb:"255,224,130",at:[[-6,2,30,.72],[1,34,24,.64],[10,14,18,.56],[72,0,30,.72],[80,30,24,.64],[68,16,18,.56],[36,6,28,.36],[44,30,22,.3]]}},
@@ -18,7 +19,8 @@ const scnStage=k=>STAGES.find(s=>s.chr===k),
  scnName=k=>k===SCN_RND?"ランダム":SCN[k]&&scnStage(k)?scnStage(k).name:"標準",
  scnThumb=k=>SCN[k]?SCN[k].thumb:SCN_STD,
  scnPick=()=>PROF.bg===SCN_RND&&scnOwned().length?SCN_RND:scnHas(PROF.bg)?PROF.bg:"",  // 設定の選択（未所持・不正な値は標準）
- scnCur=()=>BM.st&&!NET.on?(SCN[BM.st.chr]?BM.st.chr:""):scnPick()===SCN_RND?scnDrawn:scnPick();  // いまの対戦で使う背景
+ scnMine=()=>scnPick()===SCN_RND?scnOwned():scnPick()?[scnPick()]:[],  // オンラインの抽選に出す候補（標準は出さない）
+ scnCur=()=>NET.on&&typeof NET.bg==="string"?(SCN[NET.bg]?NET.bg:""):BM.st&&!NET.on?(SCN[BM.st.chr]?BM.st.chr:""):scnPick()===SCN_RND?scnDrawn:scnPick();  // いまの対戦で使う背景
 /* ランダム：対戦を始めるたびに「標準＋所持ぶん」から引く。直前と同じものは続けない */
 let scnDrawn="";
 function scnDraw(){const l=["",...scnOwned()].filter(k=>k!==scnDrawn);scnDrawn=l[Math.random()*l.length|0]||""}
