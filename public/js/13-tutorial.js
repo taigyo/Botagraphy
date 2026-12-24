@@ -263,6 +263,7 @@ const BH={
   async point(d){if(TUT.seen.point)return;TUT.seen.point=1;await say(d.who===0?"1点ゲットです！ポイントは、この五角形のゲージにたまっていきます。":"相手に1点入りました。ポイントは、この五角形のゲージにたまっていきます。",{tg:d.who===0?"#gl":"#gr",ex:d.who===0?"happy":"normal"});freeMode()},
   async end(d){await tsleep(2200);const r=d.r;
     await say(r==="あなたの勝ち"?["勝利です！おめでとうございます！","これで「Floral Garden」の「弱い」はクリアです！"]:r==="CPUの勝ち"?["負けてしまいましたが、大丈夫です！"]:["引き分けでしたね！"],{dim:false,ex:r==="あなたの勝ち"?"happy":"normal"});
+    await say(["ステージやオンラインの対戦に勝つと、カードがもらえます。","相手のデッキからランダムに3枚が出るので、その中から1枚を選んでください。","すでに持っているカードを選ぶと、そのカードのレベルが上がりますよ！",...(r==="あなたの勝ち"?["今回の3枚は、このお話のあとに選べます。"]:[])],{dim:false,ex:"happy"});
     if(TUT.fin){const f=TUT.fin;TUT.fin=null;f()}}};
 /* ターン1：盤面・得点・手札・マナの説明 → カードを置いて Confirm */
 async function tutT1(){

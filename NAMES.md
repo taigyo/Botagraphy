@@ -9,7 +9,7 @@
 
 ## 現在の一覧
 
-v0.57 の全21ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言693件、ファイル間の重複なし。
+v0.58 の全21ファイル（00〜19）から `tools/map.py` で生成。トップレベル宣言693件、ファイル間の重複なし。
 
 ### 00-custom.js
 FRD BKD FR_EX BK_EX FRI_K BKO_K FRI BKO friSave bkoSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K ICO_K TTO ICO ttoSave icoSave RAR_N RAR rarOf priceOf
@@ -42,13 +42,13 @@ GK GNEED FX_CAT FX_MAX FXG FX_UNI FXCFG FX_OLD fxMap fxEid FX_COLORFUL PURPLE FX
 FXSPR LIO FXE fxSet frSet frScan fxScan
 
 ### 09-growth-ui.js
-FXSEL GCUR CTAB CNEW CPOP CTOP GSEL RGPEND GRES CUST growCard lvUp gup gClose custCats leftHTML frTh genHTML frListHTML listHTML eqHTML custRender custList lookOf gPreview PVC pvwMount custOpen
+FXSEL GCUR CTAB CNEW CPOP CTOP GSEL RGPEND GRES CUST growCard lvUp guBurst cardGet gup gClose custCats leftHTML frTh genHTML frListHTML listHTML eqHTML custRender custList lookOf gPreview PVC pvwMount custOpen
 
 ### 10-cpu.js
 CPULV cpuClamp cpuLvName cpuP cpu AI_V AI_PT AI_S aiOwn aiTop CPU_FX aiGather aiEff aiT1 aiTrig AI_BAD AI_USE aiUse aiPlace aiDep aiPotCells aiPot aiSynD AI_SYN aiAct aiSample aiGauss aiScore aiPlan cpuPick
 
 ### 11-solo.js
-STAGE_KEY STAGE_COIN STAGE_FR_N TIER_LOCK TIERS STAGES stageLvOf stageEnc stageNames stageDeck stageProg tierDone tierOpen stageCnt tierDefault stageInit stageStart stageCol stageLv stageRw stageDetail stageOpen stageClose tierPick stageFight soloTab bmTabs stageUi stageEnd PICK_K SPK pickLoad pickSave pickDraw pickAdd pickShow pickFit pickReveal pickTake
+STAGE_KEY STAGE_COIN STAGE_FR_N TIER_LOCK TIERS STAGES stageLvOf stageEnc stageNames stageDeck stageProg tierDone tierOpen stageCnt tierDefault stageInit stageStart stageCol stageLv stageRw stageDetail stageOpen stageClose tierPick stageFight soloTab bmTabs stageUi stageEnd SPK pickDraw pickAdd pickDrop pickShow pickFit pickReveal pickTake
 
 ### 12-battle-ui.js
 CPU_WHO okIc whoMe nameCh whoCpu whoOpp chEx chHTML plHTML plShow plEnd cpuDk oppBk bui ruleShow vsScreen LGW LGI LGN lgNames lgLink LGD lgdHide lgHTML lgRender lgLive lgOpen lgClose FFW ffShut surrender

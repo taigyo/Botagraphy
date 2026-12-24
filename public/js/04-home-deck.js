@@ -1,11 +1,11 @@
 /* ===== ホーム・デッキ構築 ===== */
 const DK_KEY="botagraphy.decks2",isMn=c=>c.a.includes("メイン");
 const POOL=CARDS.filter(c=>(c.d==="f"||c.d==="t")&&!c.tok),TOKS=CARDS.filter(c=>c.tok),MAINS=POOL.filter(isMn),NORM=POOL.filter(c=>!isMn(c)),byN=n=>POOL.find(c=>c.n===n)||TOKS.find(c=>c.n===n);
-/* ---- 所持カード（v0.19）：既定は花デッキだけ。ソロステージの「強い」クリアで、その相手のデッキが増える。
+/* ---- 所持カード（v0.19）：既定は初期デッキだけ。ソロステージのクリア報酬とショップで増える。
    未所持のカードはデッキ構築の一覧に出さない。トークンは持ち主のメインを持っていれば所持扱い。localStorage bota_own_v1（既定以外の名前の配列） ---- */
-/* 初期デッキ（プレイヤーの既定）。メイン＋通常12枚。所持の既定は、これと従来の花デッキ（d:"f"）の和集合 */
+/* 初期デッキ（プレイヤーの既定）。メイン＋通常12枚。所持の既定はこの13枚だけ（花デッキは持っていない。CPUは使う） */
 const DEF_MAIN="ひまわり",DEF_K=["バナナ","ポピー","桜","レモン","ツゲ","たんぽぽ","ブドウ","フジ","モクセイ","スイートピー","クレマチス","イチョウ"];
-const OWN_K="bota_own_v1",OWN_DEF=[...new Set([...POOL.filter(c=>c.d==="f").map(c=>c.n),DEF_MAIN,...DEF_K])];
+const OWN_K="bota_own_v1",OWN_DEF=[DEF_MAIN,...DEF_K];
 const HAVE=new Set((()=>{try{const j=JSON.parse(localStorage.getItem(OWN_K)||"null");if(Array.isArray(j))return[...OWN_DEF,...j.filter(n=>byN(n)&&!byN(n).tok)]}catch(e){}return OWN_DEF})());
 const owned=n=>{const c=byN(n);return!!c&&(c.tok?CARDS.some(m=>m.tk===n&&HAVE.has(m.n)):HAVE.has(n))};
 const ownSave=()=>{try{localStorage.setItem(OWN_K,JSON.stringify([...HAVE].filter(n=>!OWN_DEF.includes(n))))}catch(e){}};

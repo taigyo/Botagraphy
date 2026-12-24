@@ -88,21 +88,22 @@ function stageEnd(r){const st=BM.st;if(!st)return;
   /* テスト用：ステージの進行・所持カード・所持キャラを「全部開ける」「最初に戻す」（押すとページを読み込み直す） */
   const H=$("home"),mk=(id,t,f)=>{const b=document.createElement("button");b.id=id;b.className="gdbg";b.textContent=t;b.onclick=()=>{f();location.reload()};H.append(b)};
   mk("tstA","ステージ全解放（テスト）",()=>{try{const c={};STAGES.forEach(s=>TIERS.forEach(t=>c[s.id+":"+t.k]=1));localStorage.setItem(STAGE_KEY,JSON.stringify({cleared:c}));localStorage.setItem(OWN_K,JSON.stringify(POOL.map(c=>c.n)));localStorage.setItem(CHO_K,JSON.stringify(CHR.map(c=>c.k)));localStorage.setItem(BKO_K,JSON.stringify([...BKO,...STAGES.map(s=>s.back)]));const f={...FRI};STAGES.forEach(s=>f[s.fr]=Math.max(f[s.fr]||0,STAGE_FR_N));localStorage.setItem(FRI_K,JSON.stringify(f))}catch(e){}});
-  mk("tstR","ステージ進行リセット（テスト）",()=>{try{[STAGE_KEY,OWN_K,CHO_K,PICK_K].forEach(k=>localStorage.removeItem(k));/* ショップで買った枠・裏面はそのまま、キャラ専用品と獲得したデッキだけ戻す */localStorage.setItem(BKO_K,JSON.stringify(BKO.filter(k=>k!=="std"&&!BK_EX.has(k))));const f={...FRI};FR_EX.forEach(k=>delete f[k]);localStorage.setItem(FRI_K,JSON.stringify(f));const k=DKS.filter(d=>!d.stg);if(k.length!==DKS.length){DKS=k.length?k:[dkNew("初期デッキ")];if(!DKS.some(d=>d.id===ACT))ACT=DKS[0].id;dkSave()}}catch(e){}});
+  mk("tstR","ステージ進行リセット（テスト）",()=>{try{[STAGE_KEY,OWN_K,CHO_K].forEach(k=>localStorage.removeItem(k));/* ショップで買った枠・裏面はそのまま、キャラ専用品と獲得したデッキだけ戻す */localStorage.setItem(BKO_K,JSON.stringify(BKO.filter(k=>k!=="std"&&!BK_EX.has(k))));const f={...FRI};FR_EX.forEach(k=>delete f[k]);localStorage.setItem(FRI_K,JSON.stringify(f));const k=DKS.filter(d=>!d.stg);if(k.length!==DKS.length){DKS=k.length?k:[dkNew("初期デッキ")];if(!DKS.some(d=>d.id===ACT))ACT=DKS[0].id;dkSave()}}catch(e){}});
 })();
 
-/* クリア報酬のカード選択。候補は選び終わるまで保存し、再読み込みしても残る */
-const PICK_K="bota_pick_v1",SPK=document.createElement("div");SPK.id="spick";document.body.append(SPK);let PICKT=0;
-const pickLoad=()=>{try{const a=JSON.parse(localStorage.getItem(PICK_K)||"[]");return Array.isArray(a)?a.map(p=>Array.isArray(p)?{n:p}:p)/* 旧形式は名前の配列 */.filter(p=>p&&Array.isArray(p.n)&&p.n.length&&p.n.every(n=>byN(n))):[]}catch(e){return[]}};
-const pickSave=a=>{try{localStorage.setItem(PICK_K,JSON.stringify(a))}catch(e){}};
+/* クリア報酬のカード選択。候補は画面内だけで持つ：選ぶ前にページを離れたら獲得しない */
+const SPK=document.createElement("div");SPK.id="spick";document.body.append(SPK);let PICKT=0,PICKQ=[];
+try{localStorage.removeItem("bota_pick_v1")}catch(e){}/* v0.57まで保存していた未選択分は捨てる */
 function pickDraw(st,k){const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
   const nm=k==="t"?mix([st.deck.main,...mix(st.deck.k).slice(0,2)]):mix(st.deck.k).slice(0,3);pickAdd(nm,st.back)}
-function pickAdd(n,bk){pickSave([...pickLoad(),{n,bk}])}
+function pickAdd(n,bk){PICKQ.push({n,bk})}
+function pickDrop(){clearTimeout(PICKT);PICKQ=[];delete SPK.dataset.busy;SPK.classList.remove("on","ready","flash");SPK.innerHTML=""}
+addEventListener("pagehide",pickDrop);/* 「戻る」で画面がそのまま復元される場合にも残さない */
 /* チュートリアル中と成長演出中は出さず、終わってから出す */
-function pickShow(){clearTimeout(PICKT);const q=pickLoad()[0];if(!q||SPK.classList.contains("on"))return;
+function pickShow(){clearTimeout(PICKT);const q=PICKQ[0];if(!q||SPK.classList.contains("on"))return;
   if(GRES.classList.contains("on")||typeof TUT!=="undefined"&&TUT.on){PICKT=setTimeout(pickShow,800);return}
   SPK.innerHTML=`<div class="spkw"><h3>カードを1枚選んでください</h3><p>持っているカードを選ぶと、成長レベルが1上がります</p><div class="spkr">${q.n.map(n=>{const c=byN(n),have=owned(n),lv=gst(n).lv;return `<div class="spkc hide${isMn(c)?" mn":""}" data-n="${esc(n)}" role="button" tabindex="0"><span class="spkf"><span class="spkfr">${ibHTML(c,c.p,false)}</span>${bkHTML(q.bk||"std","spkbk")}</span><b class="${have?"up":"new"}">${have?`Lv.${lv} → ${lv+1}`:"NEW"}</b></div>`}).join("")}</div></div>`;
-  SPK.classList.remove("ready");SPK.classList.add("on");pickFit();fxScan();pickReveal()}
+  SPK.classList.remove("ready");SPK.classList.add("on");pickFit();fxScan();tiltKick();pickReveal()}
 /* カードはマリガンと同じ大きさ。画面に収まらないときだけ縮める */
 function pickFit(){SPK.style.setProperty("--pz",Math.max(.3,Math.min(1.15,(innerWidth-40)/(232*3+180),(innerHeight-200)/400)).toFixed(3))}
 addEventListener("resize",pickFit);
@@ -119,10 +120,9 @@ async function pickReveal(){/* 共通の sleep は対戦を打ち切ると戻ら
     if(mn&&!calm){e.insertAdjacentHTML("beforeend",Array.from({length:22},(_,i)=>`<i class="pksp" style="--a:${i*360/22|0}deg;--d:${150+Math.random()*130|0}px;--t:${(Math.random()*.18).toFixed(2)}s"></i>`).join(""));SPK.classList.add("flash")}
     if(!calm){half.cancel();/* 表の後光（CSSアニメ）は残す */await run(f,[{transform:"rotateY(-90deg) scale(1.06)"},{transform:`rotateY(0) scale(${mn?1.1:1.03})`,offset:.7},{transform:"rotateY(0) scale(1)"}],mn?620:330);await wait(mn?500:120)}}
   SPK.classList.add("ready")}
-function pickTake(b){const a=pickLoad(),n=b.dataset.n;if(!SPK.classList.contains("ready")||!a[0]||!a[0].n.includes(n)||SPK.dataset.busy)return;SPK.dataset.busy="1";b.classList.add("sel");
-  setTimeout(()=>{delete SPK.dataset.busy;SPK.classList.remove("on","ready","flash");SPK.innerHTML="";a.shift();pickSave(a);
-    if(owned(n))lvUp(byN(n));else{ownAdd([n]);shopGet({t:"cd",id:n})}
+function pickTake(b){const a=PICKQ,n=b.dataset.n;if(!SPK.classList.contains("ready")||!a[0]||!a[0].n.includes(n)||SPK.dataset.busy)return;SPK.dataset.busy="1";b.classList.add("sel");
+  setTimeout(()=>{delete SPK.dataset.busy;SPK.classList.remove("on","ready","flash");SPK.innerHTML="";a.shift();
+    if(owned(n))lvUp(byN(n));else{ownAdd([n]);cardGet(byN(n))}
     if(a.length)PICKT=setTimeout(pickShow,2400)},450)}
 SPK.onclick=e=>{const b=e.target.closest(".spkc");if(b)pickTake(b)};
 SPK.onkeydown=e=>{const b=e.target.closest(".spkc");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickTake(b)}};
-addEventListener("load",()=>setTimeout(pickShow,900));

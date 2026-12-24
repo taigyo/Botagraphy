@@ -12,9 +12,15 @@ function lvUp(c){const g=gst(c.n),l0=g.lv;g.lv++;
   if(g.lv%10===0){const u=fxUni(c.n).filter(id=>!g.own.includes(id));if(u.length)give(fxPick(u))}
   if(!got){const pool=fxGen(c.n).filter(id=>!g.own.includes(id));if(pool.length)give(fxPick(pool))}
   gsave();gup(c,l0,g.lv,got);if(CUST.classList.contains("on")){custLeft();custList()}}
+/* 紙吹雪：放射状に飛ぶ34片（成長演出とカード獲得で共通） */
+function guBurst(cols){let b="";for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,r=140+Math.random()*190;b+=`<i style="--tx:${(Math.cos(a)*r).toFixed(0)}px;--ty:${(Math.sin(a)*r-40).toFixed(0)}px;--c:${cols[i%cols.length]};--dl:${(Math.random()*.25).toFixed(2)}s;--rt:${(Math.random()*720-360).toFixed(0)}deg;--w:${6+(Math.random()*7|0)}px"></i>`}return b}
+/* 新しいカードの獲得：成長演出の仲間。若葉色の光と花びら、カードが回りながら現れる */
+function cardGet(c){const b=guBurst(["#ff9fc0","#ffd1e0","#a8e6a1","#d8f7b0","#ffe9a0","#ffffff"]);
+ GRES.innerHTML=`<div class="gup get${isMn(c)?" mn":""}"><div class="gu-rays"></div><div class="gu-ring"></div><div class="gu-ring r2"></div><div class="gu-burst">${b}</div><div class="gu-box"><div class="gu-title">${isMn(c)?"MAIN CARD GET!":"NEW CARD!"}</div><div class="gu-card">${ibHTML(c,c.p,false)}</div><p class="gu-nm">「${esc(c.n)}」を手に入れました</p><button class="obtn gu-ok" data-r="ok" disabled>OK</button></div></div>`;
+ GRES.style.setProperty("--gz",Math.max(.4,Math.min(1,(innerHeight-250)/339)).toFixed(3));
+ GRES.dataset.rdy="";GRES.classList.add("on");fxScan();tiltKick();const ok=GRES.querySelector(".gu-ok");ok.addEventListener("animationend",()=>{ok.disabled=false;GRES.dataset.rdy="1"},{once:true})}
 /* 成長演出：光の放射・リング・紙吹雪 → LEVEL UP → 新しいエフェクトのお披露目 */
-function gup(c,l0,l1,got){const cols=["#ffd36e","#ff8fb8","#8fd3ff","#a8e6a1","#c9a8ff","#ffffff"];let b="";
- for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,r=140+Math.random()*190;b+=`<i style="--tx:${(Math.cos(a)*r).toFixed(0)}px;--ty:${(Math.sin(a)*r-40).toFixed(0)}px;--c:${cols[i%cols.length]};--dl:${(Math.random()*.25).toFixed(2)}s;--rt:${(Math.random()*720-360).toFixed(0)}deg;--w:${6+(Math.random()*7|0)}px"></i>`}
+function gup(c,l0,l1,got){const b=guBurst(["#ffd36e","#ff8fb8","#8fd3ff","#a8e6a1","#c9a8ff","#ffffff"]);
  GRES.innerHTML=`<div class="gup"><div class="gu-rays"></div><div class="gu-ring"></div><div class="gu-ring r2"></div><div class="gu-burst">${b}</div><div class="gu-box"><div class="gu-title">LEVEL UP!</div><div class="gu-lv"><span>Lv.${l0}</span><em>→</em><b>Lv.${l1}</b></div><p class="gu-nm">${esc(c.n)}</p>${got?`<div class="gu-got"><div class="gu-ef">${fxHTML([got.id],c.n)}<u>NEW</u></div>${got.cat==="unique"?'<b class="gu-uq">固有</b>':""}<p class="gnm">${esc(got.name)}</p><p class="os">${esc(FX_CAT[got.cat][0])}　${esc(got.desc)}</p></div>`:'<p class="os gu-got">獲得できるエフェクトはもうありません</p>'}<button class="obtn gu-ok" data-r="ok" disabled>OK</button></div></div>`;
  GRES.dataset.rdy="";GRES.classList.add("on");const ok=GRES.querySelector(".gu-ok");ok.addEventListener("animationend",()=>{ok.disabled=false;GRES.dataset.rdy="1"},{once:true})}
 /* OKが押せるようになるまでは何も受け付けない。押せるようになったら、OKでも外側でも閉じる。閉じてもカードは作り直さない */

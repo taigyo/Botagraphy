@@ -106,7 +106,7 @@ function bmatOpen(mode){if(mode)BM.mode=mode;if(BM.mode==="stage")stageInit();$(
 function bmatRender(){const m=BMI[BM.mode],solo=BM.mode==="solo";
   const ico=d=>{const c=d&&d.main&&byN(d.main),k=c&&ART[c.n];return k?`<i class="bmi ic ic-${k}"></i>`:`<i class="bmi e">${c?c.e:"🌸"}</i>`};
   const tile=(d,s,on)=>`<button class="bmd${on?" on":""}" data-s="${s}" data-id="${esc(d.id)}"${bmFull(d)?"":" disabled"}>${ico(d)}<span class="bmt"><b>${esc(d.name)}</b><em>${bmFull(d)?"メイン："+esc(d.main):"未完成（"+dkCnt(d)+"/25）"}</em></span></button>`;
-  const pre=`<button class="bmd${BM.cpu==="preset"?" on":""}" data-s="cpu" data-id="preset"><i class="bmi e">🌸</i><span class="bmt"><b>花デッキ（初期構成）</b><em>CPUの標準デッキ</em></span></button>`;
+  const pre=`<button class="bmd${BM.cpu==="preset"?" on":""}" data-s="cpu" data-id="preset"><i class="bmi e">🌸</i><span class="bmt"><b>花デッキ</b><em>CPUの標準デッキ</em></span></button>`;
   BMT.innerHTML=`<div class="waves"><i></i><i></i><i></i><i></i><i></i></div><header><button id="bmbk" class="bsb">← 戻る</button><h2>対戦設定</h2><span></span></header>
   <div class="bmb"><div class="bmmode"><b>${m[0]}</b><span>${m[1]}</span></div>${bmTabs()}
   <div class="bmcols"><section class="bmc"><h3>あなたのデッキ</h3><div class="bml">${DKS.filter(bmFull).map(d=>tile(d,"my",d.id===BM.my)).join("")}</div><button class="obtn sub bmed" data-a="edit">デッキ編集画面へ</button></section>
