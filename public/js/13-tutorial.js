@@ -58,7 +58,8 @@ function place(){const E=TUT.el,b=E.box;if(!b)return;const at=TUT.at;b.classList
 /* ---- 1ステップの設定 ---- */
 /* 押してよい場所：文字列＝セレクタ／関数＝要素を返す（その要素の中を許可）／要素。allow に boolean を返す関数を渡したいときは { pred } で包む */
 const allowOf=a=>[].concat(a||[]).map(x=>typeof x==="function"&&!x.pred?(t=>{const e=q1(x());return!!(e&&e.contains&&e.contains(t))}):x);
-function setStep(o){const E=TUT.el;TUT.mode=o.mode;TUT.tg=o.tg||null;TUT.at=o.at;TUT.allow=allowOf(o.allow||o.tg);TUT.done=allowOf(o.done||o.allow||o.tg);TUT.pad=o.pad==null?8:o.pad;TUT.swallow=!!o.swallow;TUT.zone=o.zone||null;TUT.fgp=o.fg||null;TUT.hint=!!o.hint;
+function setStep(o){const E=TUT.el;TUT.mode=o.mode;TUT.tg=o.tg||null;TUT.at=o.at;TUT.allow=allowOf(o.allow||o.tg);TUT.done=allowOf(o.done||o.allow||o.tg);TUT.pad=o.pad==null?8:o.pad;TUT.swallow=!!o.swallow;TUT.zone=o.zone||null;TUT.fgp=o.fg||null;TUT.hint=!!o.hint;TUT.noclick=!!o.noclick;
+  if(o.mode!=="free")$("bdt").classList.remove("on");/* 自由操作中に開いた詳細が残っていると、閉じられず進行が止まる */
   E.root.dataset.mode=o.mode;E.root.classList.toggle("nd",o.dim===false);
   if(o.text!=null){setText(o.text,o.ex);if(o.mode==="click")E.root.classList.remove("rdy")}else if(o.hide!==false&&!o.keep)hideBox();
   if(o.text!=null||o.hide)requestAnimationFrame(()=>place())}
@@ -82,13 +83,13 @@ async function click(tg,text,o){o=o||{};
 async function drag(name,text){const k=()=>S.hand[0].findIndex(c=>c.n===name&&!S.st.some(s=>s.card===c)),card=S.hand[0][k()];
   const ss=sents(text),last=ss.pop(),cs=()=>q1(`#hand [data-h="${k()}"]`),dn=()=>typeof DR!=="undefined"&&DR&&DR.on;if(ss.length)await say(ss,{tg:cs,pad:12});
   const f=t=>!!t.closest(`#hand [data-h="${k()}"]`);f.pred=1;
-  setStep({mode:"click",tg:()=>dn()?q1("#board"):cs(),allow:f,text:last,fg:{a:cs,b:()=>q1(isAct(card)?"#board":cellQ([14,13,8,7,15,20].find(i=>!S.board[i]&&!S.st.some(s=>s.cell===i)))),idle:()=>!dn()}});
+  setStep({mode:"click",tg:()=>dn()?q1("#board"):cs(),allow:f,noclick:true,text:last,fg:{a:cs,b:()=>q1(isAct(card)?"#board":cellQ([14,13,8,7,15,20].find(i=>!S.board[i]&&!S.st.some(s=>s.cell===i)))),idle:()=>!dn()}});
   await until(()=>S.st.some(s=>s.card===card));setStep({mode:"lock",dim:false,hide:true});return S.st.find(s=>s.card===card).cell}
 /* ---- 入力ゲート：穴以外のクリック・押下を握りつぶす（pointerup/move は通す＝ドラッグの後始末のため） ---- */
 const GATE=["click","dblclick","mousedown","pointerdown","touchstart","contextmenu","auxclick"];
 function gate(e){if(!TUT.on)return;const t=e.target&&e.target.closest?e.target:document.body;if(t.closest(".tt-skip,.tt-cf"))return;if(TUT.paused){e.stopImmediatePropagation();e.preventDefault();return}
   const m=TUT.mode;if(m==="free")return;
-  if(m==="click"&&hit(TUT.allow,t)){if(e.type==="click"&&TUT.onDone&&hit(TUT.done,t)){const f=TUT.onDone;TUT.onDone=null;setTimeout(f,0);if(TUT.swallow){e.stopImmediatePropagation();e.preventDefault()}}return}
+  if(m==="click"&&hit(TUT.allow,t)){if(e.type==="click"&&TUT.onDone&&hit(TUT.done,t)){const f=TUT.onDone;TUT.onDone=null;setTimeout(f,0);if(TUT.swallow){e.stopImmediatePropagation();e.preventDefault()}}/* ドラッグの手順では、クリックだけ止める（カードの詳細が開くと進めなくなる） */if(TUT.noclick&&e.type==="click"){e.stopImmediatePropagation();e.preventDefault();nudge()}return}
   e.stopImmediatePropagation();e.preventDefault();
   /* 斜めに傾いたタイルなど：光っている範囲内のクリックは、その場所を押したことにする */
   if(m==="click"&&TUT.zone&&e.type==="click"){const c=TUT.cur;if(e.clientX>=c.x&&e.clientX<=c.x+c.w&&e.clientY>=c.y&&e.clientY<=c.y+c.h){const z=q1(TUT.zone);if(z)z.click();return}}
@@ -148,13 +149,14 @@ async function sHome(){
   await tsleep(500);
   await say(["ピピッ。はじめまして！案内役のホルトです。","ボタグラフィは、植物のカードを育てて、カードバトルで遊ぶゲームです","これから、遊び方をいっしょに体験していきましょう！"],{ex:"happy"});
   await say("ここが「ホーム」です。",{dim:false});
-  await say("右上の数字は、あなたが持っている「ボタコイン」。ショップや、カードを育てるときに使います。",{tg:"#hcoin"});
   await click("#hbD","まずは「Cards」を押して、持っているカードを見に行きましょう！",{pad:6,zone:"#hbD"})}
 /* ② カード一覧 */
 async function sCards(){
   await until(()=>$("dkb").classList.contains("on"));const sr=$("dksearch");if(sr&&sr.value){sr.value="";dkRender()}await tsleep(600);
   await say("ここが「カード一覧」です。あなたが持っている植物のカードが並んでいます。",{tg:"#dkg"});
-  await say("左側は、あなたのデッキです。12種類のカードを2枚ずつと、メインカード1枚の、合わせて25枚でデッキになります。メインカードとは、切り札となる強力なカードです。メイン以外も、素敵なカードがいっぱい！",{tg:"#dkl"});
+  await say("左側は、あなたのデッキです。12種類のカードを2枚ずつと、メインカード1枚の、合わせて25枚でデッキになります。",{tg:"#dkl"});
+  await say("メインカードとは、切り札となる強力なカードです。",{tg:"#dkl .dkmain .dkc"});
+  await say("メイン以外も、素敵なカードがいっぱい！",{tg:"#dkg"});
   const card=()=>document.querySelector('#dkg .dkc[data-n="たんぽぽ"]');const c0=card();if(c0)c0.scrollIntoView({block:"center",behavior:"instant"});await tsleep(250);
   await click(card,"試しに、「たんぽぽ」をクリックして、くわしく見てみましょう！");
   await until(()=>$("dkdt").classList.contains("on"));await tsleep(900);
@@ -164,7 +166,8 @@ async function sCards(){
 /* ③ 成長（コイン100枚 → たんぽぽLv10 → 固有エフェクト装着） */
 async function sGrow(){
   await until(()=>CUST.classList.contains("on"));await tsleep(1100);const c=byN("たんぽぽ"),grow='#cust .rg-btn[data-c="grow"]';
-  await say("ここが「成長」画面です。ボタコインを使って、カードのレベルを上げられます。",{tg:"#cust .rg-mid"});
+  await say("ここが「成長」画面です。",{tg:["#cust .rg-li","#cust .rg-mid","#cust .rg-pi"]});
+  await say("ボタコインを使って、カードのレベルを上げられます。",{tg:"#cust .rg-pi"});
   await say("レベルが上がるたびに、カードを飾る「エフェクト」がひとつ手に入ります。",{tg:"#cust .rg-li"});
   await say("でも、いまはボタコインが0枚ですね…。ピピッ！今回は特別に、ボタコインを"+TUTC.gift+"枚プレゼントします！",{tg:"#cust .rg-coin",ex:"happy"});
   COIN+=TUTC.gift;coinSave();coinToast(TUTC.gift);custLeft();await tsleep(500);
@@ -192,25 +195,30 @@ async function tutLevelPop(text,uniq){await until(()=>GRES.classList.contains("o
   await until(()=>GRES.dataset.rdy==="1");await click("#gres .gu-ok","「OK」を押して閉じてください！");await until(()=>!GRES.classList.contains("on"));await tsleep(400)}
 /* ④ ホームへ戻る */
 async function sBack(){
-  await until(()=>!CUST.classList.contains("on"));$("dkdt").classList.remove("on");await tsleep(300);
+  await until(()=>!CUST.classList.contains("on"));$("dkdt").classList.remove("on");await tsleep(1100)/* 画面の切り替えが終わってから指示する */;
   await click("#dkbk","「戻る」を押して、ホームに戻りましょう！");await until(()=>$("home").classList.contains("on"));try{homeRender()}catch(e){}await tsleep(500)}
 /* ⑤ バトル（ホーム → バトル設定 → 対戦） */
 async function sBattle(){
   await say("ピピッ！次は、いよいよバトルです、準備はいいですか？",{});
   await click("#hbB","「Battle」を押してみましょう！",{pad:6,zone:"#hbB"});
   await until(()=>$("bset").classList.contains("on"));await tsleep(700);
-  await say("ここで対戦のしかたを選びます。「ソロ」はCPUとの対戦です。「オンライン」では、ほかのプレイヤーと対戦できます。",{tg:"#bset .bscs"});
+  await say("ここで対戦のしかたを選びます。",{tg:"#bset .bscs"});
+  await say("「ソロ」はCPUとの対戦です。",{tg:"#bsc1"});
+  await say("「オンライン」では、ほかのプレイヤーと対戦できます。",{tg:"#bsc2"});
   await click("#bsc1","ここでは「ソロ」を選びましょう！");
   await until(()=>$("bmat").classList.contains("on"));await tsleep(700);
-  await say("ここが、ソロの対戦設定画面です。「ステージ」と「フリー対戦」が選べます。「フリー対戦」では、わたしがお相手しますよ！",{tg:"#bmat .bmb"});
+  await say("ここが、ソロの対戦設定画面です。",{tg:"#bmat .bmb"});
+  await say("「ステージ」と「フリー対戦」が選べます。",{tg:"#bmat .bmtabs"});
+  await say("「フリー対戦」では、わたしがお相手しますよ！",{tg:'#bmat .bmtab[data-id="solo"]'});
   await say("左側は、バトルに使うデッキです。すでに１つ持っているみたいなので、そのデッキを使いましょう。",{tg:"#bmat .bmcols>section:nth-child(1)"});
   await say("右側は「ステージ」の一覧です。手強いキャラクターたちが待ち構えていますよ。クリアすると、様々な報酬がもらえます。",{tg:"#bmat .bmcols>section:nth-child(2)"});
   await click('#bmat [data-s="stage"][data-id="0"]',"今回はフルーリさん自慢の花畑、「Floral Garden」に挑戦します。ステージを押してください！",{});
   await until(()=>$("stdt"));tierPick(0);await tsleep(600);
-  await say("ピピッ！ここがステージの詳細です。左にいるのが、対戦相手のフルーリさんです。",{tg:"#stdt .stdi"});
+  await say("ピピッ！ここがステージの詳細です。",{tg:"#stdt .stdc"});
+  await say("左にいるのが、対戦相手のフルーリさんです。",{tg:"#stdt .stdi"});
   await say("難易度は、弱い・ふつう・強い・試練の4つ。いまは、いちばんやさしい「弱い」が選ばれています。",{tg:"#stdt .bmlvs"});
   await say("その下には、クリアしたときにもらえる報酬が表示されています。",{tg:"#stdt .stgrw"});
-  await say("ここで貰える「カード枠」は、さっきの「成長」画面で、好きなカードの枠のデザインを変更することができます！",{});
+  await say("ここで貰える「カード枠」は、さっきの「成長」画面で、好きなカードの枠のデザインを変更することができます！",{tg:"#stdt .stgrw li:nth-child(2)"});
   await click('#stdt [data-a="fight"]',"さっそく、「挑む」を押してください！",{swallow:true});
   tutBattleStart();
   /* ここからは 02-battle.js からの通知（tutEv）で進む。マリガン → ターン1…（下の BH） */
@@ -220,7 +228,9 @@ async function sBattle(){
 /* ⑥ おわかれ */
 async function sBye(){
   homeOpen();await tsleep(900);
-  await say(["おつかれさまでした！これでゲームの基本はバッチリです。","カードを育てて、デッキを作って、いろんな相手とバトルしてみてください。","どこかで、またお会いしましょう。いってらっしゃい♪"],{ex:"happy"});
+  await say("おつかれさまでした！これでゲームの基本はバッチリです。",{ex:"happy"});
+  await say("バトルが終わると、勝っても負けても、ボタコインがもらえます。コインで、好きなカードをどんどん育てましょう！",{tg:"#hcoin",ex:"happy"});
+  await say(["カードを育てて、デッキを作って、いろんな相手とバトルしてみてください。","どこかで、またお会いしましょう。いってらっしゃい♪"],{ex:"happy"});
   setStep({mode:"lock",dim:false,hide:true})}
 
 /* ---- バトル開始の準備（初期デッキ・手札・相手の手） ---- */
@@ -253,14 +263,15 @@ const BH={
   async point(d){if(TUT.seen.point)return;TUT.seen.point=1;await say(d.who===0?"1点ゲットです！ポイントは、この五角形のゲージにたまっていきます。":"相手に1点入りました。ポイントは、この五角形のゲージにたまっていきます。",{tg:d.who===0?"#gl":"#gr",ex:d.who===0?"happy":"normal"});freeMode()},
   async end(d){await tsleep(2200);const r=d.r;
     await say(r==="あなたの勝ち"?["勝利です！おめでとうございます！","これで「Floral Garden」の「弱い」はクリアです！"]:r==="CPUの勝ち"?["負けてしまいましたが、大丈夫です！"]:["引き分けでしたね！"],{dim:false,ex:r==="あなたの勝ち"?"happy":"normal"});
-    await say("バトルが終わると、勝っても負けても、ボタコインがもらえます。コインで、好きなカードをどんどん育てましょう！",{dim:false,tg:"#hcoin",ex:"happy"});
     if(TUT.fin){const f=TUT.fin;TUT.fin=null;f()}}};
 /* ターン1：盤面・得点・手札・マナの説明 → カードを置いて Confirm */
 async function tutT1(){
   await say("バトル開始です！まずは、ルールを順番に説明します。",{});
   await say("ピピッ！ここが盤面です。6×6のマスが、4つの「エリア」に分かれています。",{tg:"#board"});
-  await say("各エリアの角にある数字は、そのエリアにあるカードのパワーの合計です。左があなた、右が相手です。",{tg:"#cn .cb"});
-  await say("エリアを多く取ったターンは、1点もらえます。この五角形がポイントで、"+TUTC.win+"点を先に集めた方の勝ちです！",{tg:"#gl"});
+  await say("各エリアの角にある数字は、そのエリアにあるカードのパワーの合計です。",{tg:()=>[...document.querySelectorAll("#cn .cb")]});
+  await say("左があなた、右が相手です。",{tg:"#cn .cb"});
+  await say("エリアを多く取ったターンは、1点もらえます。",{tg:"#board"});
+  await say("この五角形がポイントで、"+TUTC.win+"点を先に集めた方の勝ちです！",{tg:"#gl"});
   await say("下にあるのが手札です。左上の数字が「コスト」、下の数字が「パワー」です。コストが高いカードは、今は出せません。",{tg:()=>[...document.querySelectorAll("#hand [data-h]")],pad:18});
   await say("右下のしずくは「マナ」です。カードを置くには、コスト分のマナを使います。マナは毎ターン増えていきます。",{tg:"#drop"});
   await say("相手のマナは、名前の下で確認できます。",{tg:"#pl1 .om"});
@@ -275,7 +286,8 @@ async function tutT2(){
   await click("#go","「Confirm」で決定です！",{after:"free"});
   await until(()=>S.pk||S.over||S.turn!==2);if(!S.pk)return;
   const L=S.pk.cells.map(cellQ);
-  await say("アクションカードの効果が先に動きます。いま置いた「ポピー」は、まだ盤面に出ていませんね。",{tg:L});
+  await say("アクションカードの効果が先に動きます。",{tg:L});
+  await say("いま置いた「ポピー」は、まだ盤面に出ていませんね。",{tg:"#sk0"});
   await click(L,"「たんぽぽ」のパワーを上げたいので、クリックして選んでみてください！",{after:"free"})}
 /* ターン3：ここからは自由に */
 async function tutT3(){await say(["ここからは、自由にプレイしてみましょう！","手札を盤面にドラッグして、「Confirm」で決定します。",TUTC.win+"点とったら勝ちです！"],{ex:"happy",dim:false});
