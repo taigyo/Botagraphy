@@ -2510,11 +2510,13 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 #summon.cp{--c:#f08ad0}
 #summon.mn{--c:#ffd45e}
 .sm-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,#0b1c1455 10%,#050d09c4 75%);animation:smdim 1.3s cubic-bezier(.4,0,.6,1) both}
-.sm-rays{position:absolute;left:50%;top:48%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 34%,transparent) 0 4deg,#0000 4deg 17deg);mask:radial-gradient(closest-side,#000 12%,#0000 62%);animation:smrays 1.3s cubic-bezier(.3,0,.2,1) both}
 .sm-fly{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);opacity:0}
 .sm-ghost{border-radius:22px;background:linear-gradient(160deg,var(--c),#ffffff55 45%,var(--c));filter:blur(9px)}
 .sm-card{position:relative;width:100%;height:100%;border-radius:22px;box-shadow:0 0 0 3px #ffffffd9,0 0 46px 14px color-mix(in srgb,var(--c) 75%,transparent),0 34px 60px #0009;color:#2b3a30;text-align:center}
 .sm-card .ib{width:232px}
+#summon .ib .tx,#summon .ib .mn,#summon .ib .at{visibility:hidden} /* 効果文は出さない（絵の無いカードも） */
+@property --smx{syntax:"<number>";inherits:false;initial-value:0}
+@property --smy{syntax:"<number>";inherits:false;initial-value:0}
 .sm-glare{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#0000 38%,#ffffffb8 49%,#fff4 54%,#0000 64%) 0 0/300% 100% no-repeat;mix-blend-mode:soft-light;animation:smglare .75s cubic-bezier(.6,0,.3,1) .28s both}
 .sm-white{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#fff,var(--c));opacity:0;animation:smwhite .4s ease-in .92s forwards}
 .sm-hit{position:absolute;left:calc(50% + var(--tx));top:calc(50% + var(--ty))}
@@ -2523,7 +2525,6 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 .act .sm-hit b{border-radius:50%}
 .sm-hit i{position:absolute;left:0;top:0;width:18px;height:4px;margin:-2px 0 0 -9px;border-radius:2px;background:#fff;box-shadow:0 0 8px 2px var(--c);opacity:0;animation:smbit .5s ease-out 1.18s forwards}
 @keyframes smdim{0%,100%{opacity:0}28%,68%{opacity:1}}
-@keyframes smrays{0%{opacity:0;transform:scale(.4) rotate(0)}36%{opacity:1}68%{opacity:.85}100%{opacity:0;transform:scale(1.15) rotate(34deg)}}
 @keyframes smglare{from{background-position:110% 0}to{background-position:-10% 0}}
 @keyframes smwhite{to{opacity:.85}}
 @keyframes smring{0%{opacity:1;scale:.45}100%{opacity:0;scale:2.1}}

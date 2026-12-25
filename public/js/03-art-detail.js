@@ -69,17 +69,19 @@ document.addEventListener("click",e=>{const b=e.target.closest(".md button[data-
 /* 傾き: カードに近づいたときだけ反応し、補間してなめらかに動かす */
 const introOn=host=>{const ib=host.querySelector(".ib.ill");if(ib)INTRO.set(ib,performance.now())};
 const tiltKick=()=>{if(!tiltRaf)tiltRaf=requestAnimationFrame(tiltTick)};
+/* 傾き s（-1〜1）に合わせて、背景と絵の層を視差でずらす。ホバーと登場演出で共通 */
+function tiltLayers(ib,V,s,rx,ry){if(V)drawBG(ib,V,s);ib.querySelectorAll(".ly").forEach(l=>{if(l.dataset.sx!==undefined){const cv=ib.querySelector(".cv")||ib;l.style.transform=`translate3d(${(+l.dataset.sx/100*cv.clientWidth*s.x).toFixed(2)}px,${(+l.dataset.sy/100*cv.clientHeight*s.y).toFixed(2)}px,0) ${l.dataset.b||""}`;return}const p=+l.dataset.p;l.style.transform=`translate3d(${(-ry*1.2*p).toFixed(1)}px,${(rx*1.2*p).toFixed(1)}px,0)${l.dataset.bg==="1"?" scale(1.12)":""}`})}
 function tiltTick(){tiltRaf=0;const g0=document.getElementById("gres");if(g0&&g0.classList.contains("on")&&!g0.querySelector(".ib"))return;/* 成長演出中は止める。カード獲得は描く */let busy=0;const cl=v=>Math.max(-1,Math.min(1,v));
-  document.querySelectorAll(".ib.ill").forEach(ib=>{const h=ib.closest("#info,#finfo,#dkdt,#hmdt,#bdt,#mg,#cust,#lgd,#shdt,#spick,#gres,#summon");if(!h||(h.id!=="mg"&&!h.classList.contains("on"))||!ib.offsetParent)return;
+  document.querySelectorAll(".ib.ill").forEach(ib=>{const h=ib.closest("#info,#finfo,#dkdt,#hmdt,#bdt,#mg,#cust,#lgd,#shdt,#spick,#gres");if(!h||(h.id!=="mg"&&!h.classList.contains("on"))||!ib.offsetParent)return;
     let s=TL.get(ib);if(!s)TL.set(ib,s={x:0,y:0});let tx=0,ty=0;
-    if(PX&&h.id!=="mg"&&h.id!=="summon"){const o=ib.offsetParent.getBoundingClientRect(),w=ib.offsetWidth,hh=ib.offsetHeight,cx=o.left+ib.offsetLeft+w/2,cy=o.top+ib.offsetTop+hh/2,M=h.id==="shdt"?260:28,
+    if(PX&&h.id!=="mg"){const o=ib.offsetParent.getBoundingClientRect(),w=ib.offsetWidth,hh=ib.offsetHeight,cx=o.left+ib.offsetLeft+w/2,cy=o.top+ib.offsetTop+hh/2,M=h.id==="shdt"?260:28,
       d=Math.hypot(Math.max(Math.abs(PX[0]-cx)-w/2,0),Math.max(Math.abs(PX[1]-cy)-hh/2,0)),f=d>=M?0:1-d/M;
       tx=cl((PX[0]-cx)/(w/2))*f;ty=cl((PX[1]-cy)/(hh/2))*f}
     const lk=.14/(tx===0&&ty===0?1.5:1);s.x+=(tx-s.x)*lk;s.y+=(ty-s.y)*lk;if(Math.abs(tx-s.x)<.002&&Math.abs(ty-s.y)<.002){s.x=tx;s.y=ty}else busy=1;
     let mult=1,sc=1;const t0=INTRO.get(ib);if(t0!==undefined){const t=performance.now()-t0;if(t>=1000)INTRO.delete(ib);else{const u=t/1000,e=1-Math.pow(1-u,3),a=1-e,ph=165*Math.PI/180;s.x=Math.cos(ph)*a;s.y=Math.sin(ph)*a;mult=1+3*a;sc=.78+.22*e;busy=1}}
     const V=ARTV[ib.dataset.k],T=V&&V.tilt||7,ry=s.x*T*mult,rx=-s.y*T*mult;
     ib.style.transformOrigin=V?"50% 50%":"";ib.style.transform=s.x||s.y?`perspective(${V?(V.persp*(ib.querySelector(".cv")||ib).offsetWidth*V.fw/V.pref).toFixed(0):900}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)${sc<1?" scale("+sc.toFixed(3)+")":""}`:"";
-    if(V)drawBG(ib,V,s);ib.querySelectorAll(".ly").forEach(l=>{if(l.dataset.sx!==undefined){const cv=ib.querySelector(".cv")||ib;l.style.transform=`translate3d(${(+l.dataset.sx/100*cv.clientWidth*s.x).toFixed(2)}px,${(+l.dataset.sy/100*cv.clientHeight*s.y).toFixed(2)}px,0) ${l.dataset.b||""}`;return}const p=+l.dataset.p;l.style.transform=`translate3d(${(-ry*1.2*p).toFixed(1)}px,${(rx*1.2*p).toFixed(1)}px,0)${l.dataset.bg==="1"?" scale(1.12)":""}`})});
+    tiltLayers(ib,V,s,rx,ry)});
   if(busy)tiltKick()}
 addEventListener("pointermove",e=>{PX=[e.clientX,e.clientY];tiltKick()},{passive:true});
 document.documentElement.addEventListener("mouseleave",()=>{PX=null;tiltKick()});

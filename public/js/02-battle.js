@@ -139,7 +139,7 @@ async function commitRun(){
   S.busy=true;S.mg=[0,0];S.ppl=[];stSay("confirm");render();
   const all=[...S.st.map(s=>({...s,o:0})),...(NET.on?await netPlans():cpu()).map(s=>({...s,o:1}))];
   S.ohx=0;all.filter(s=>s.o===1).forEach(s=>{const k=S.hand[1].indexOf(s.card);if(k>=0){S.hand[1].splice(k,1);S.ohx++}});/* 相手のストックも手札から抜く。見た目は公開に合わせて1枚ずつ減らす（S.ohx） */
-  S.st=[];S.all=all;if(NET.on)NET.pr=mul(NET.seed^Math.imul(S.turn+1,0x9E3779B1));all.forEach(s=>{S.mana[s.o]-=s.card.c;S.hide.add(s.cell)});S.ppl=all.filter(s=>s.cell>=0).map(s=>[s.cell,s.o]);
+  S.st=[];S.all=all;summonWarm(all.map(s=>s.card));if(NET.on)NET.pr=mul(NET.seed^Math.imul(S.turn+1,0x9E3779B1));all.forEach(s=>{S.mana[s.o]-=s.card.c;S.hide.add(s.cell)});S.ppl=all.filter(s=>s.cell>=0).map(s=>[s.cell,s.o]);
   S.stk=[all.filter(s=>s.o===0),[]];render();await battle();const th=all.filter(s=>s.o===1);for(let k=0;k<th.length;k++){S.stk=[S.stk[0],th.slice(0,k+1)];S.ohx=Math.max(0,S.ohx-1);render();const e=document.querySelector('#sk1 [data-n="'+k+'"]');if(e)e.animate(SKIN,{duration:620,easing:"cubic-bezier(.2,.85,.25,1)"});await sleep(380)}await sleep(450);S.ohx=0;await tutEv("reveal");
   const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){if(s.off)continue;const r=stkRect(s);S.stk=S.stk.map(L=>L.filter(x=>x!==s));leaveHand(s);render();await summon(s.card,s.o,r,null);await useAct(s)}
   const cs=[...new Set(all.filter(s=>s.cell>=0).map(s=>s.cell))].sort((a,b)=>a-b);S.pend=new Set(cs);S.q=[];S.pl={};all.forEach(s=>{if(s.cell>=0)(S.pl[s.cell]=S.pl[s.cell]||[]).push(s.o)});

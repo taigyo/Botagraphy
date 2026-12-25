@@ -9,7 +9,7 @@
 
 ## 現在の一覧
 
-v0.59 の全22ファイル（00〜20）から `tools/map.py` で生成。トップレベル宣言696件、ファイル間の重複なし。
+v0.60 の全22ファイル（00〜20）から `tools/map.py` で生成。トップレベル宣言698件、ファイル間の重複なし。
 
 ### 00-custom.js
 FRD BKD FR_EX BK_EX FRI_K BKO_K FRI BKO friSave bkoSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K ICO_K TTO ICO ttoSave icoSave RAR_N RAR rarOf priceOf
@@ -24,7 +24,7 @@ keyOf paint
 $ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned stockPut stockBack planClear leaveHand planCancel PIN actT skh bedH sk0h sk1h mainGive mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana hoverInfo HPOS HNUM render gauge arrow ease drawArrow DR JD openBd
 
 ### 03-art-detail.js
-ART ARTL ARTV stkV BGI drawBG MODE PX tiltRaf stk mdBtns mnTx ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick tiltTick
+ART ARTL ARTV stkV BGI drawBG MODE PX tiltRaf stk mdBtns mnTx ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick tiltLayers tiltTick
 
 ### 04-home-deck.js
 DK_KEY isMn POOL TOKS MAINS NORM byN DEF_MAIN DEF_K OWN_K OWN_DEF HAVE owned ownSave ownAdd dkNew BM DKS ACT SELD started DKL LP TOAST dkSave dkFull dkCnt myDeck homeOpen hmCard homeRender hmDetail HITS dkMatch cardEl emptyEl dkRender dkCards dkToggle dkDetail dkb lpEnd BKP bkpRender bkpOpen
@@ -75,4 +75,4 @@ SCN SCN_STD SCN_RND scnStage scnHas scnDrawn scnDraw SCN_Q scnLook scnSun scnDot
 SCR_MS SCR_EASE SCR_CALM scrIn scrSeq scrPt scrEdge scrXY scrArea scrBand scrRun scrGo
 
 ### 20-summon.js
-SUM stkRect summon
+SUM summonWarm stkRect summon
