@@ -227,7 +227,7 @@ function castAt(o){if(RM)return;const b=$("board").getBoundingClientRect(),col=o
   for(let k=0;k<7;k++)puff(mkI("wd",`left:${b.left-40}px;top:${b.top+b.height*(.08+.84*k/6)}px;width:${b.width*.55}px;height:3px;background:linear-gradient(90deg,#fff0,${col},#fff0)`),[{transform:"translateX(0) scaleX(.3)",opacity:0},{opacity:.9,offset:.3},{transform:`translateX(${b.width*.8}px) scaleX(1.2)`,opacity:0}],{duration:900,delay:k*70,easing:"cubic-bezier(.3,.7,.2,1)",fill:"backwards"});
   for(let k=0;k<14;k++){const y=b.top+Math.random()*b.height,s=Math.random()<.5?-1:1;puff(mkI(o?"pt":"lf",`left:${b.left}px;top:${y}px`),[{transform:"translate(0,0) rotate(0) scale(.5)",opacity:0},{opacity:1,offset:.15},{transform:`translate(${b.width*.55}px,${s*30}px) rotate(${s*260}deg) scale(1)`,offset:.6},{transform:`translate(${b.width*1.05}px,${-s*20+30}px) rotate(${s*520}deg) scale(.7)`,opacity:0}],{duration:1200+Math.random()*500,delay:Math.random()*500,easing:"ease-in-out",fill:"backwards"})}}
 function vanish2(c){if(RM)return;const h=$("hand").getBoundingClientRect(),m=3.5,sx=m*84,w=document.createElement("div");w.style.cssText=`position:fixed;left:${h.left}px;top:${h.top}px;width:${h.width}px;height:${h.height}px;pointer-events:none;z-index:40`;
-  w.innerHTML=`<button class="card nw${ART[c.n]?" ill ac-"+ART[c.n]:""}" style="--x:${sx}px;--y:${(m*m*2.4).toFixed(1)}px;--r:${m*4}deg;z-index:7;animation:wind .95s cubic-bezier(.16,1,.3,1) backwards,vcut .5s .42s ease-in forwards;--ac:${c.d==="f"?"#f4a6c0":"#8ccf9c"}"><b>${c.c}</b><i class="em">${c.e}</i><em>${c.n}</em><span class="tx"><span>${c.t}</span></span><small>${c.p==null?"✦":c.p}</small></button>`;
+  w.innerHTML=`<button class="card im nw${ART[c.n]?" ill ac-"+ART[c.n]:""}" style="--x:${sx}px;--y:${(m*m*2.4).toFixed(1)}px;--r:${m*4}deg;z-index:7;animation:wind .95s cubic-bezier(.16,1,.3,1) backwards,vcut .5s .42s ease-in forwards;--ac:${c.d==="f"?"#f4a6c0":"#8ccf9c"}"><b>${c.c}</b><i class="em">${c.e}</i><em>${c.n}</em><span class="tx"><span>${c.t}</span></span><small>${c.p==null?"✦":c.p}</small></button>`;
   document.body.appendChild(w);setTimeout(()=>w.remove(),1100);const x=h.left+h.width/2+sx,y=h.top+h.height*.5;
   vburst(x,y)}
 function vburst(x,y){
@@ -343,15 +343,16 @@ function arrow(d,x,y){
   const pts=[...Ls,[bp[0]+bn[0]*hw,bp[1]+bn[1]*hw],[x,y],[bp[0]-bn[0]*hw,bp[1]-bn[1]*hw],...Rs.reverse()];
   d.g.firstChild.setAttribute("d","M"+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z");
 }
-/* 矢印は出てから約0.25秒かけて伸びる。アクションカードはどこに出しても同じなので、ストック欄の近くへ向けた曲線の矢印に固定する */
+/* 矢印は出てから約0.25秒かけて伸びる。アクションカードはどこに出しても同じなので、盤面の中央寄りへ向けた曲線の矢印に固定する */
 const ease=t=>1-Math.pow(1-t,3);
 function drawArrow(d,inF){if(!d||!d.g)return;const k=ease(Math.min(1,(performance.now()-d.t0)/250));let x,y;
-  if(isAct(d.c)){const sr=$("sk0").getBoundingClientRect(),br=$("board").getBoundingClientRect();x=sr.left+sr.width/2;y=Math.min(sr.top+sr.height/2,br.bottom+30);d.sg=d.ox<innerWidth/2?-1:1;d.bd=.55;d.g.style.display=""}
+  if(isAct(d.c)){const sr=$("sk0").getBoundingClientRect(),br=$("board").getBoundingClientRect();x=br.left+br.width/2;y=br.top+br.height*.62;/* 盤面の中央の少し下 */d.sg=d.ox<innerWidth/2?-1:1;d.bd=.55;d.g.style.display=""}
   else{x=d.mx;y=d.my;d.sg=undefined;d.bd=undefined;d.g.style.display=inF?"":"none"}
   arrow(d,d.ox+(x-d.ox)*k,d.oy+(y-d.oy)*k);if(k<1)d.raf=requestAnimationFrame(()=>drawArrow(DR===d?d:null,inF))}
 let DR=null,JD=false;
 $("hand").onpointerdown=e=>{
   const b=e.target.closest("[data-h]");if(!b||b.hasAttribute("data-dis")||b.hasAttribute("data-plan")||S.busy||S.over)return;
+  b.classList.add("hold");/* 離すまで拡大したまま（矢印を引いてホバーが外れても縮まない） */
   DR={h:+b.dataset.h,c:S.hand[0][+b.dataset.h],b,x:e.clientX,y:e.clientY,on:false,g:null,cell:null};if(!PIN){const c=S.hand[0][DR.h];showCard(c,c.p)}$("board").style.setProperty("--pv",'"'+S.hand[0][DR.h].e+'"');$("board").style.setProperty("--pi",ART[S.hand[0][DR.h].n]?"var(--i-"+ART[S.hand[0][DR.h].n]+")":"none");
 };
 addEventListener("pointermove",e=>{
@@ -368,7 +369,7 @@ addEventListener("pointermove",e=>{
   DR.g.classList.toggle("ok",isAct(DR.c)?inF:!!DR.cell);
 });
 addEventListener("pointerup",ev=>{
-  if(!DR)return;const d=DR;DR=null;
+  if(!DR)return;const d=DR;DR=null;d.b.classList.remove("hold");
   if(!d.on)return;
   JD=true;setTimeout(()=>JD=false,0);
   d.g.remove();if(!PIN)info.classList.remove("on");
@@ -378,7 +379,7 @@ addEventListener("pointerup",ev=>{
   if(d.cell)d.cell.classList.remove("hv");/* 置けなければ手札のまま（グレーアウトが戻る） */
   render();
 });
-addEventListener("pointercancel",()=>{if(DR&&DR.cell)DR.cell.classList.remove("hv");if(DR&&DR.on){DR.g.remove();clearTimeout(DR.gt);cancelAnimationFrame(DR.raf)}S.dg=null;DR=null;render()});
+addEventListener("pointercancel",()=>{if(DR)DR.b.classList.remove("hold");if(DR&&DR.cell)DR.cell.classList.remove("hv");if(DR&&DR.on){DR.g.remove();clearTimeout(DR.gt);cancelAnimationFrame(DR.raf)}S.dg=null;DR=null;render()});
 function openBd(c,p){const bd=$("bdt");bd.innerHTML=detailHTML(c,p,"");bd.classList.add("on");info.classList.remove("on");fitPF(bd);introOn(bd);tiltKick()}
 document.addEventListener("click",e=>{
   if(e.target.closest("#bdt")){if(!e.target.closest(".dkw"))$("bdt").classList.remove("on");return}

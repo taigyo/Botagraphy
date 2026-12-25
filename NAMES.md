@@ -9,7 +9,7 @@
 
 ## 現在の一覧
 
-v0.61 の全22ファイル（00〜20）から `tools/map.py` で生成。トップレベル宣言709件、ファイル間の重複なし。
+v0.62 の全22ファイル（00〜20）から `tools/map.py` で生成。トップレベル宣言710件、ファイル間の重複なし。
 
 ### 00-custom.js
 FRD BKD FR_EX BK_EX FRI_K BKO_K FRI BKO friSave bkoSave friTotal frClock frHTML bkCls bkHTML frOf deckBk TTO_K ICO_K TTO ICO ttoSave icoSave RAR_N RAR rarOf priceOf
@@ -75,4 +75,4 @@ SCN SCN_STD SCN_RND scnStage scnHas scnDrawn scnDraw SCN_Q scnLook scnSun scnDot
 SCR_MS SCR_EASE SCR_CALM scrIn scrSeq scrPt scrEdge scrXY scrArea scrBand scrRun scrGo
 
 ### 20-summon.js
-SUM smCalm smIO smAt smKey smFace smBits smTilt smStage summonWarm stkRect summon CLS clash smShatter
+SUM smCalm smIO smH smAt smKey smFace smBits smTilt smStage summonWarm stkRect summon CLS clash smShatter

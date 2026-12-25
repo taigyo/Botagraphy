@@ -10,7 +10,7 @@ const BGI={};
 function drawBG(ib,V,s){const cv=ib.querySelector(".cv"),c=cv&&cv.querySelector(".bgc");if(!c)return;const k=ib.dataset.k;
   if(!BGI[k]){const e=document.createElement("div");e.className="al-"+k+"-bg";e.style.display="none";document.body.appendChild(e);const u=getComputedStyle(e).backgroundImage.slice(5,-2);e.remove();const im=new Image();im.onload=tiltKick;im.src=u;BGI[k]=im}
   const im=BGI[k];if(!im.complete||!im.naturalWidth)return;
-  const dpr=(devicePixelRatio||1)*Math.max(1,Math.round(cv.getBoundingClientRect().width/cv.offsetWidth*20)/20),W=cv.clientWidth,H=cv.clientHeight,pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+  const dpr=(devicePixelRatio||1)*Math.max(1,+ib.dataset.res||Math.round(cv.getBoundingClientRect().width/cv.offsetWidth*20)/20)/* res：拡大率が分かっている場合は固定 */,W=cv.clientWidth,H=cv.clientHeight,pw=Math.round(W*dpr),ph=Math.round(H*dpr);
   if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}
   const g=c.getContext("2d",{alpha:false}),st=Math.max(2,Math.round(dpr*1.5)),kx=im.naturalWidth/(W*(1+150/832)),ky=im.naturalHeight/(H*(1+98/1216)),ox=75/832*W*kx,oy=49/1216*H*ky,hz=V.hz;
   const row=(r,h,dx,dy)=>g.drawImage(im,ox-dx*kx,oy+(r/dpr-dy)*ky,W*kx,h/dpr*ky,0,r,pw,h),sky=Math.round(hz*ph);

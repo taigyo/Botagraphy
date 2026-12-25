@@ -833,8 +833,8 @@ main::before{filter:blur(1.5px);transform:scale(1.09)}
 #hmd button:active{transform:translateY(0) scale(.93);filter:brightness(.92);box-shadow:0 1px 4px #1a5a4055,inset 0 2px 5px #0a3a2a44}
 .card.ill::after{transition:opacity .3s}
 .card.ill .tx{transition:transform .45s cubic-bezier(.5,0,.2,1),opacity .25s .2s}
-#hand.im .card.ill::after{opacity:0}
-#hand.im .card.ill .tx{transform:translateY(26px);opacity:0}
+#hand.im .card.ill::after,.card.ill.im::after{opacity:0}
+#hand.im .card.ill .tx,.card.im .tx{transform:translateY(26px);opacity:0}
 
 /* ===== 調整7 ===== */
 /* 手札ホバー時に他のカードが離れる動きをやめる */
@@ -2464,7 +2464,9 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 #sk0 .soil i[data-act]::before,#sk1 .soil i[data-act]::before{content:"✦";position:absolute;right:2px;top:0;font-size:13px;line-height:1.2;color:#ffd86b;text-shadow:0 1px 2px #000a;z-index:2}
 #sk0 i u{position:absolute;left:2px;top:2px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;display:grid;place-items:center;border-radius:9px;background:#2d6a4f;color:#fff;font-size:12px;font-weight:700;text-decoration:none;line-height:1;box-shadow:0 1px 3px #0005}
 @keyframes skland{from{transform:translateY(-38px) scale(.7);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
-#hand .card.dg{--y:-52px;transform:translateX(calc(var(--x) + var(--dx,0px))) translateY(var(--y)) rotate(0deg) scale(1.22);z-index:50!important;filter:grayscale(1) brightness(.82);opacity:.5;transition:filter .3s,opacity .3s}
+#hand:has(.card.hold) .card:not(.hold){pointer-events:none}
+#hand .card.hold,#hand .card.dg{--y:-52px;transform:translateX(calc(var(--x) + var(--dx,0px))) translateY(var(--y)) rotate(0deg) scale(1.22);z-index:50!important}
+#hand .card.dg{filter:grayscale(1) brightness(.82);opacity:.5;transition:filter .3s,opacity .3s}
 #sk1 .soil i{width:44px;height:48px}
 /* 獲得カードの選択（大きさはマリガンと同じ 232px×1.15） */
 .spkr{zoom:var(--pz,1.15);gap:34px}
@@ -2515,8 +2517,8 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 .sm-card{position:relative;width:100%;height:100%;border-radius:22px;box-shadow:0 0 0 3px #ffffffd9,0 0 46px 14px color-mix(in srgb,var(--c) 75%,transparent),0 34px 60px #0009;color:#2b3a30;text-align:center}
 .sm-card .ib{width:232px}
 #summon .ib .tx,#summon .ib .mn,#summon .ib .at{visibility:hidden} /* 効果文は出さない（絵の無いカードも） */
-@property --smx{syntax:"<number>";inherits:false;initial-value:0}
-@property --smy{syntax:"<number>";inherits:false;initial-value:0}
+@property --yaw{syntax:"<number>";inherits:false;initial-value:0}
+@property --pit{syntax:"<number>";inherits:false;initial-value:0}
 .sm-glare{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#0000 38%,#ffffffb8 49%,#fff4 54%,#0000 64%) 0 0/300% 100% no-repeat;mix-blend-mode:soft-light;animation:smglare .75s cubic-bezier(.6,0,.3,1) .28s both}
 .sm-white{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#fff,var(--c));opacity:0;animation:smwhite .4s ease-in .92s forwards}
 .sm-hit{position:absolute;left:calc(50% + var(--tx));top:calc(50% + var(--ty))}
