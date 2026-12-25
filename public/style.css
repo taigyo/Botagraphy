@@ -2532,3 +2532,20 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 /* 登場演出から続く着地：吸い込まれた大きさから一度沈んで収まる */
 .cell.sm .cd.drop{animation:dropS .7s cubic-bezier(.2,.8,.3,1) both}
 @keyframes dropS{0%{transform:scale(1.3);filter:brightness(2.6)}30%{transform:scale(.84);filter:brightness(1.6)}62%{transform:scale(1.09)}100%{transform:scale(1);filter:none}}
+/* 衝突演出（20-summon.js の clash） */
+#summon .sm-fly.me{--c:#7ff0ae}
+#summon .sm-fly.cp{--c:#f08ad0}
+#summon .sm-fly.mn{--c:#ffd45e}
+.duel .sm-dim{animation:smduel 2.6s cubic-bezier(.4,0,.6,1) both}
+.duel .sm-hit b{animation-delay:2.48s}
+.duel .sm-hit b+b{animation-delay:2.58s}
+.duel .sm-hit i{animation-delay:2.48s}
+.sm-shard{position:absolute;margin:0;pointer-events:none}
+.sm-shard .sm-glare,.sm-shard .sm-white{display:none}
+.sm-boom{position:absolute;left:50%;top:48%;z-index:3}
+.sm-boom s{position:absolute;left:0;top:0;width:70vmin;height:70vmin;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#fff,#fff3c4 22%,#ffd36e55 48%,#0000);opacity:0;animation:smflash .34s ease-out 1.16s forwards}
+.sm-boom b{position:absolute;left:0;top:0;width:34vmin;height:34vmin;translate:-50% -50%;border-radius:50%;border:4px solid #fff;box-shadow:0 0 24px 6px #ffd36eaa;opacity:0;animation:smring .5s cubic-bezier(.15,.8,.3,1) 1.17s forwards}
+.sm-boom b+b{animation-delay:1.26s}
+.sm-boom i{position:absolute;left:0;top:0;width:34px;height:4px;margin:-2px 0 0 -17px;border-radius:2px;background:#fff;box-shadow:0 0 8px 2px #ffc84e;opacity:0;animation:smbit .55s cubic-bezier(.2,.7,.4,1) 1.17s forwards}
+@keyframes smduel{0%,100%{opacity:0}14%,82%{opacity:1}}
+@keyframes smflash{0%{opacity:0;scale:.3}18%{opacity:1}100%{opacity:0;scale:1.25}}

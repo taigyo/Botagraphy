@@ -144,19 +144,25 @@ async function commitRun(){
   const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){if(s.off)continue;const r=stkRect(s);S.stk=S.stk.map(L=>L.filter(x=>x!==s));leaveHand(s);render();await summon(s.card,s.o,r,null);await useAct(s)}
   const cs=[...new Set(all.filter(s=>s.cell>=0).map(s=>s.cell))].sort((a,b)=>a-b);S.pend=new Set(cs);S.q=[];S.pl={};all.forEach(s=>{if(s.cell>=0)(S.pl[s.cell]=S.pl[s.cell]||[]).push(s.o)});
   for(const cell of cs){const nw=all.filter(s=>s.cell===cell&&!s.off);if(!nw.length)continue;
-    /* 花壇から1枚ずつ登場（衝突は2枚）。専用の登場演出があるメインカードを単独で置くときは、そちらに任せる */
-    let sm=0;if(!(nw.length===1&&!S.board[cell]&&typeof entHas==="function"&&entHas(nw[0].card.n)))for(const s of nw){const r=stkRect(s);S.stk=S.stk.map(L=>L.filter(x=>x!==s));render();await summon(s.card,s.o,r,cell);sm=1}
+    /* 単独で置くときは花壇から登場。専用の登場演出があるメインカードは、そちらに任せる。2枚以上は下の衝突演出 */
+    const duel=nw.length+(S.board[cell]?1:0)>1;
+    let sm=0;if(!duel&&!(!S.board[cell]&&typeof entHas==="function"&&entHas(nw[0].card.n))){const s=nw[0],r=stkRect(s);S.stk=S.stk.map(L=>L.filter(x=>x!==s));render();await summon(s.card,s.o,r,cell);sm=1}
     S.pend.delete(cell);delete S.pl[cell];const oc=S.board[cell];S.board[cell]=null;const cp=s=>s.b?pw(s.b,cell):s.card.p;
     const l=[...(oc?[{o:oc.o,card:oc.card,b:oc,ex:1}]:[]),...nw];let win=l[0];if(l.length===1)LG("put",l[0].o,`${l[0].card.n} を ${cellN(cell)} に配置`);
+    /* 衝突の出発位置は、花壇と盤面から外す前に測る */
+    const from=new Map(duel?l.map(s=>[s,s.ex?$("board").children[cell].getBoundingClientRect():stkRect(s)]):[]);
     S.stk=S.stk.map(L=>L.filter(s=>!l.includes(s)));
     if(l.length>1){
       const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
-      l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});
-      const ta=`${a.card.e}${cp(a)}⚔${b.card.e}${cp(b)}`;S.eff=1;S.fx={cell,k:"clash",c:"clash",txt:ta,cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();showCard(a.card,cp(a),1);await sleep(1100);showCard(b.card,cp(b),1);await sleep(1100);S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち",cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();await sleep(1300);await tutEv("clash",{cell,win:win?win.o:-1})}
-    const gone=l.filter(s=>s!==win).map(s=>s.card.e).join("");
+      l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});S.eff=1;
+      if(smCalm()){/* 動きを減らす設定：演出の代わりに結果を文字で */S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち",cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();await sleep(1300)}
+      else{S.fx=null;render();const ent=win&&!win.ex&&typeof entHas==="function"&&entHas(win.card.n);
+        await clash([a,b].map(s=>({c:s.card,o:s.o,p:cp(s),from:from.get(s),win:s===win})),cell,!ent);sm=ent?0:1}}
+    const gone=duel&&!smCalm()?"":l.filter(s=>s!==win).map(s=>s.card.e).join("");/* 砕ける演出を見せた後は、マスに残像を出さない */
     if(win&&!win.ex&&typeof entHas==="function"&&entHas(win.card.n)){S.fx=null;S.eff=1;render();await entrance(cell,win.card,win.o)}/* メインカードの登場演出（15-entrance.js）。置く直前に約4秒 */
     nw.forEach(leaveHand);S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
-    S.fx={cell,k:"drop",gone,sm};render();await sleep(win?1500:1350);
+    S.fx={cell,k:"drop",gone,sm};render();await sleep(win?1500:duel?500:1350);
+    if(l.length>1)await tutEv("clash",{cell,win:win?win.o:-1});
     if(win&&!win.ex){if(win.card.m===1)stSay(win.o===1?"mainSelf":"mainFoe");await onPlace(cell)}}
   S.all=null;S.fx=null;S.hide.clear();S.stk=null;S.ohx=0;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();await sleep(300);
   const sm=sums(),w=wins();

@@ -1,24 +1,3 @@
-/*旧カードデータ・効果（停止中）  タイミング r=公開時 e=ターン終了時 s=継続
-const LBL={buff:v=>`同エリア味方+${v}`,debuff:v=>`同エリア敵-${v}`,self:v=>`自身+${v}`,grow:v=>`自身+${v}`,draw:v=>`${v}枚引く`,mana:v=>`マナ+${v}`,aura:v=>`同エリア味方+${v}`};
-const TM={r:"公開時:",e:"終了時:",s:"継続:"};
-const mk=([d,e,n,c,p,f=[],m])=>{const F=f.map(([w,a,v])=>({w,a,v}));return{d,e,n,c,p,f:F,m,t:F.map(x=>TM[x.w]+LBL[x.a](x.v)).join(" ")||"効果なし"}};
-const CARDS=[
-["f","🌱","つぼみ",0,1],["f","🌼","たんぽぽ",1,1,[["r","draw",1]]],["f","🍀","クローバー",1,2],["f","🪻","すみれ",2,2,[["r","buff",1]]],
-["f","🌷","チューリップ",2,3],["f","🌺","あさがお",2,1,[["e","grow",1]]],["f","💮","コスモス",3,3,[["r","debuff",1]]],["f","🌻","ひまわり",3,4],
-["f","💐","スイートピー",3,2,[["r","mana",1]]],["f","🌹","ばら",4,5],["f","🪷","はす",4,3,[["s","aura",1]]],["f","🌸","ゆり",5,5,[["r","self",1]]],
-["f","🏵️","ぼたん",6,7,[["r","buff",2]],1],
-["t","🌰","どんぐり",0,1],["t","🌿","わかば",1,2],["t","🍃","こけ",1,1,[["r","mana",1]]],["t","🎋","たけ",2,3],
-["t","🍄","きのこ",2,2,[["r","draw",1]]],["t","🍁","かえで",3,4],["t","🌴","やし",3,3,[["r","buff",1]]],["t","🌲","まつ",4,5],
-["t","🍂","ぶな",4,3,[["s","aura",1]]],["t","🪴","ぼんさい",4,4,[["e","grow",1]]],["t","🎄","もみ",5,6,[["r","debuff",1]]],["t","🪵","ひのき",6,6,[["e","grow",2]]],
-["t","🌳","ごしんぼく",7,10,[["r","buff",2]],1]
-].map(mk);
-const mkDeck=d=>CARDS.filter(c=>c.d===d).flatMap(c=>c.m?[{...c}]:[{...c},{...c}]).sort(()=>Math.random()-.5);
-const pw=(b,i)=>Math.max(0,b.card.p+(b.bonus||0)+S.board.reduce((a,x,j)=>a+(x&&j!==i&&x.o===b.o&&ar(j)===ar(i)?x.card.f.filter(f=>f.w==="s").reduce((s,f)=>s+f.v,0):0),0));
-const EF={buff:(b,i,v)=>S.board.forEach((x,j)=>{if(x&&x!==b&&x.o===b.o&&ar(j)===ar(i))x.bonus=(x.bonus||0)+v}),
- debuff:(b,i,v)=>S.board.forEach((x,j)=>{if(x&&x.o!==b.o&&ar(j)===ar(i))gb(j,-v)}),
- self:(b,i,v)=>{b.bonus=(b.bonus||0)+v},grow:(b,i,v)=>{b.bonus=(b.bonus||0)+v},
- draw:(b,i,v)=>{for(let k=0;k<v;k++)dr(b.o)},mana:(b,i,v)=>{S.mana[b.o]+=v},aura:()=>{}};
-*/
 // カード: [絵,名前,種類,コスト,力,属性[],効果[],メイン,デッキ] 効果 w: p=配置 l=自エリア敗北時 s=継続 t=他カード配置時の誘発
 const adj=i=>{const r=i/6|0,c=i%6,a=[];if(r)a.push(i-6);if(r<5)a.push(i+6);if(c)a.push(i-1);if(c<5)a.push(i+1);return a};
 const fl=x=>!!x&&x.card.a.includes("花");
