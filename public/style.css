@@ -2505,3 +2505,29 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 .gup.get.mn .gu-card{box-shadow:0 0 0 3px #ffe9a0,0 0 46px 16px #ffd45ebb}
 @keyframes gucard{from{opacity:0;transform:perspective(900px) translateY(60px) rotateY(540deg) scale(.3)}70%{transform:perspective(900px) rotateY(-8deg) scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.gu-card{animation-duration:.01s;animation-delay:0s}}
+/* カードの登場演出（20-summon.js）。--c は持ち主の色、メインカードは金 */
+#summon{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden;--c:#7ff0ae}
+#summon.cp{--c:#f08ad0}
+#summon.mn{--c:#ffd45e}
+.sm-dim{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,#0b1c1455 10%,#050d09c4 75%);animation:smdim 1.3s cubic-bezier(.4,0,.6,1) both}
+.sm-rays{position:absolute;left:50%;top:48%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 34%,transparent) 0 4deg,#0000 4deg 17deg);mask:radial-gradient(closest-side,#000 12%,#0000 62%);animation:smrays 1.3s cubic-bezier(.3,0,.2,1) both}
+.sm-fly{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);opacity:0}
+.sm-ghost{border-radius:22px;background:linear-gradient(160deg,var(--c),#ffffff55 45%,var(--c));filter:blur(9px)}
+.sm-card{position:relative;width:100%;height:100%;border-radius:22px;box-shadow:0 0 0 3px #ffffffd9,0 0 46px 14px color-mix(in srgb,var(--c) 75%,transparent),0 34px 60px #0009;color:#2b3a30;text-align:center}
+.sm-card .ib{width:232px}
+.sm-glare{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#0000 38%,#ffffffb8 49%,#fff4 54%,#0000 64%) 0 0/300% 100% no-repeat;mix-blend-mode:soft-light;animation:smglare .75s cubic-bezier(.6,0,.3,1) .28s both}
+.sm-white{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#fff,var(--c));opacity:0;animation:smwhite .4s ease-in .92s forwards}
+.sm-hit{position:absolute;left:calc(50% + var(--tx));top:calc(50% + var(--ty))}
+.sm-hit b{position:absolute;left:0;top:0;width:var(--tw);height:var(--tw);translate:-50% -50%;border-radius:18%;border:3px solid #fff;box-shadow:0 0 22px 6px var(--c),inset 0 0 18px var(--c);opacity:0;animation:smring .55s cubic-bezier(.15,.8,.3,1) 1.18s forwards}
+.sm-hit b+b{animation-delay:1.29s}
+.act .sm-hit b{border-radius:50%}
+.sm-hit i{position:absolute;left:0;top:0;width:18px;height:4px;margin:-2px 0 0 -9px;border-radius:2px;background:#fff;box-shadow:0 0 8px 2px var(--c);opacity:0;animation:smbit .5s ease-out 1.18s forwards}
+@keyframes smdim{0%,100%{opacity:0}28%,68%{opacity:1}}
+@keyframes smrays{0%{opacity:0;transform:scale(.4) rotate(0)}36%{opacity:1}68%{opacity:.85}100%{opacity:0;transform:scale(1.15) rotate(34deg)}}
+@keyframes smglare{from{background-position:110% 0}to{background-position:-10% 0}}
+@keyframes smwhite{to{opacity:.85}}
+@keyframes smring{0%{opacity:1;scale:.45}100%{opacity:0;scale:2.1}}
+@keyframes smbit{0%{opacity:1;transform:rotate(var(--a)) translateX(8px)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scaleX(.3)}}
+/* 登場演出から続く着地：吸い込まれた大きさから一度沈んで収まる */
+.cell.sm .cd.drop{animation:dropS .7s cubic-bezier(.2,.8,.3,1) both}
+@keyframes dropS{0%{transform:scale(1.3);filter:brightness(2.6)}30%{transform:scale(.84);filter:brightness(1.6)}62%{transform:scale(1.09)}100%{transform:scale(1);filter:none}}

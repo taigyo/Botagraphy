@@ -141,9 +141,12 @@ async function commitRun(){
   S.ohx=0;all.filter(s=>s.o===1).forEach(s=>{const k=S.hand[1].indexOf(s.card);if(k>=0){S.hand[1].splice(k,1);S.ohx++}});/* 相手のストックも手札から抜く。見た目は公開に合わせて1枚ずつ減らす（S.ohx） */
   S.st=[];S.all=all;if(NET.on)NET.pr=mul(NET.seed^Math.imul(S.turn+1,0x9E3779B1));all.forEach(s=>{S.mana[s.o]-=s.card.c;S.hide.add(s.cell)});S.ppl=all.filter(s=>s.cell>=0).map(s=>[s.cell,s.o]);
   S.stk=[all.filter(s=>s.o===0),[]];render();await battle();const th=all.filter(s=>s.o===1);for(let k=0;k<th.length;k++){S.stk=[S.stk[0],th.slice(0,k+1)];S.ohx=Math.max(0,S.ohx-1);render();const e=document.querySelector('#sk1 [data-n="'+k+'"]');if(e)e.animate(SKIN,{duration:620,easing:"cubic-bezier(.2,.85,.25,1)"});await sleep(380)}await sleep(450);S.ohx=0;await tutEv("reveal");
-  const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){if(s.off)continue;S.stk=S.stk.map(L=>L.filter(x=>x!==s));leaveHand(s);render();await useAct(s)}
+  const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){if(s.off)continue;const r=stkRect(s);S.stk=S.stk.map(L=>L.filter(x=>x!==s));leaveHand(s);render();await summon(s.card,s.o,r,null);await useAct(s)}
   const cs=[...new Set(all.filter(s=>s.cell>=0).map(s=>s.cell))].sort((a,b)=>a-b);S.pend=new Set(cs);S.q=[];S.pl={};all.forEach(s=>{if(s.cell>=0)(S.pl[s.cell]=S.pl[s.cell]||[]).push(s.o)});
-  for(const cell of cs){const nw=all.filter(s=>s.cell===cell&&!s.off);if(!nw.length)continue;S.pend.delete(cell);delete S.pl[cell];const oc=S.board[cell];S.board[cell]=null;const cp=s=>s.b?pw(s.b,cell):s.card.p;
+  for(const cell of cs){const nw=all.filter(s=>s.cell===cell&&!s.off);if(!nw.length)continue;
+    /* 花壇から1枚ずつ登場（衝突は2枚）。専用の登場演出があるメインカードを単独で置くときは、そちらに任せる */
+    let sm=0;if(!(nw.length===1&&!S.board[cell]&&typeof entHas==="function"&&entHas(nw[0].card.n)))for(const s of nw){const r=stkRect(s);S.stk=S.stk.map(L=>L.filter(x=>x!==s));render();await summon(s.card,s.o,r,cell);sm=1}
+    S.pend.delete(cell);delete S.pl[cell];const oc=S.board[cell];S.board[cell]=null;const cp=s=>s.b?pw(s.b,cell):s.card.p;
     const l=[...(oc?[{o:oc.o,card:oc.card,b:oc,ex:1}]:[]),...nw];let win=l[0];if(l.length===1)LG("put",l[0].o,`${l[0].card.n} を ${cellN(cell)} に配置`);
     S.stk=S.stk.map(L=>L.filter(s=>!l.includes(s)));
     if(l.length>1){
@@ -153,7 +156,7 @@ async function commitRun(){
     const gone=l.filter(s=>s!==win).map(s=>s.card.e).join("");
     if(win&&!win.ex&&typeof entHas==="function"&&entHas(win.card.n)){S.fx=null;S.eff=1;render();await entrance(cell,win.card,win.o)}/* メインカードの登場演出（15-entrance.js）。置く直前に約4秒 */
     nw.forEach(leaveHand);S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
-    S.fx={cell,k:"drop",gone};render();await sleep(win?1500:1350);
+    S.fx={cell,k:"drop",gone,sm};render();await sleep(win?1500:1350);
     if(win&&!win.ex){if(win.card.m===1)stSay(win.o===1?"mainSelf":"mainFoe");await onPlace(cell)}}
   S.all=null;S.fx=null;S.hide.clear();S.stk=null;S.ohx=0;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");render();await sleep(300);
   const sm=sums(),w=wins();
@@ -280,7 +283,7 @@ function render(){rcs();hcSync();
       inner=`<span class="cd${f?" drop":""}" data-u="${keyOf(x)}"><u class="ej${ART[x.n]?" ic ic-"+ART[x.n]:""}">${ART[x.n]?"":x.e}</u><small data-u="s${b.spt||0}"${age<550?` class="spop" style="animation-delay:-${age}ms"`:""}>${pw(b,i)}</small></span>`}
     else if(st)inner=`<span class="cd${S.land===i?" land":""}" data-u="${keyOf(st.card)}">${ART[st.card.n]?`<u class="ej ic ic-${ART[st.card.n]}"></u>`:st.card.e}<small>${st.card.p}</small></span>`;
     if(f&&f.gone)inner+=`<i class="gone" data-u="g${keyOf(f)}">${f.gone}</i>`;
-    const cl=`cell${r===2?" rb":""}${c===2?" cr":""}${x?" o"+b.o:""}${st?" st":""}${f?(f.k==="clash"?" clash"+(f.c?" fx-"+f.c:""):" fx"):""}${S.pk&&S.pk.cells&&S.pk.cells.includes(i)?(S.pk.soft?" tg tgs":" tg"):""}`;
+    const cl=`cell${f&&f.sm?" sm":""}${r===2?" rb":""}${c===2?" cr":""}${x?" o"+b.o:""}${st?" st":""}${f?(f.k==="clash"?" clash"+(f.c?" fx-"+f.c:""):" fx"):""}${S.pk&&S.pk.cells&&S.pk.cells.includes(i)?(S.pk.soft?" tg tgs":" tg"):""}`;
     return`<button class="${cl}" data-i="${i}">${inner}</button>`}).join(""));
   /* 同じマスで次の演出が続くときは、マスの光だけ頭から（要素は作り直さない） */
   [...$("board").children].forEach((el,i)=>{const f=S.fx&&S.fx.cell===i?S.fx:null;if(f&&el._fx&&el._fx!==f){el.classList.remove("fx");void el.offsetWidth;el.classList.add("fx")}el._fx=f});

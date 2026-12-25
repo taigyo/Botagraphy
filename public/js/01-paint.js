@@ -4,7 +4,7 @@
    ・一度きりの演出クラスは描画では外さず、アニメが終わった時に外す（途中で切れず、後から頭出しもされない）。 */
 const keyOf=(()=>{const M=new WeakMap();let n=0;return o=>{let k=M.get(o);if(!k)M.set(o,k="k"+(++n));return k}})();
 const paint=(()=>{
-  const ONCE={wind:"nw",cardmv:"mv",dropL:"drop",drop:"land",pop:"pop",bump:"bump",slice:"new"},/* keyframes名 → クラス */
+  const ONCE={wind:"nw",cardmv:"mv",dropL:"drop",dropS:"drop",drop:"land",pop:"pop",bump:"bump",slice:"new"},/* keyframes名 → クラス */
     ONCEC=new Set(Object.values(ONCE)),ONCEA={disf:"data-fd",skland:"data-nw"},
     FLASH=["up","dn","fo"],/* 効果処理が直接足す一時クラス。次の描画で外す */
     AT=new Set(["animation-delay","--x0","--y0","--r0"]),/* 演出の開始条件。始める時だけ書く */
