@@ -26,7 +26,7 @@ function init(){$("pp").classList.remove("on");$("sres").classList.remove("on");
   const s0=S;S.busy=true;(typeof vsScreen==="function"?vsScreen():Promise.resolve()).then(mulligan).then(()=>{if(S!==s0)return;const g0=mainGive(0,MN[0]),g1=mainGive(1,MN[1]);if(g0)S.hand[0].push({...g0.c,nw:Date.now()});if(g1)S.hand[1].push({...g1.c});rcGive();S.busy=false;stSay("start");next()});
 }
 async function next(){
-  const s0=S;S.busy=true;S.turn++;LG("turn",-1,"");if(S.turn===1&&S.rule)LG("fx",-1,"試練ルール："+S.rule.text);banner(S.turn);const g=S.turn>=4?3:2;S.mana[0]+=g+S.nm[0];S.mana[1]+=g+S.nm[1];S.nm=[0,0];
+  const s0=S;S.busy=true;S.turn++;LG("turn",-1,"");if(S.turn===1&&S.rule)LG("fx",-1,"試練ルール："+S.rule.text);banner(S.turn);const g=S.turn>=4?3:2;S.mana[0]+=g+S.nm[0]+(S.sup?.[0]||0);S.mana[1]+=g+S.nm[1]+(S.sup?.[1]||0);S.nm=[0,0];
   if(S.turn>1){render();await sleep(1400);if(S!==s0)return;await sweep();if(S!==s0)return;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on");S.ini^=1;dr(0);dr(1)}
   S.st=[];S.busy=false;if(NET.on)NET.t0=Date.now();render();tutEv("turnready");
 }
@@ -97,6 +97,7 @@ const sweep=async()=>{const d=[];S.board.forEach((b,i)=>{if(b&&pw(b,i)<=0)d.push
 const rm=async(ix,gs)=>{ix=ix.filter(i=>S.board[i]);if(!ix.length)return[];
  const g=gs||guardSet(),tr=[],dd=[],gl=[];
  ix.forEach(i=>adj(i).forEach(j=>{const x=S.board[j];if(x&&!ix.includes(j))for(const f of x.card.f)if(f.w==="x"&&f.on(j,i))tr.push([x,j,f,i])}));
+ S.board.forEach((x,j)=>{if(x&&!ix.includes(j))for(const f of x.card.f)if(f.w==="y")ix.forEach(i=>tr.push([x,j,f,i]))});
  const why=RMW;RMW="";ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const ak=S.board.findIndex((x,j)=>x&&x.o===b.o&&x.card.f.some(f=>f.w==="h")&&adj8(j).includes(i));if(ak>=0)gl.push([S.board[ak],ak]);const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else spill(b.o,c)}else{(S.yard||(S.yard=[[],[]]))[b.o].push(b.card);for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
  render();for(const[x,j,f,i]of tr)if(S.board[j]===x&&(!f.can||f.can(x,j,i)))await fire(x,j,f.run?{s:f.s,t:f.t,k:f.k||"up",run:(b,jj)=>f.run(b,jj,i)}:{s:"+1マナ",k:"up",run:()=>{gm(x.o,1)}});
  for(const[x,j]of gl)if(S.board[j]===x)await fire(x,j,{s:"手札に戻す",t:"周囲の自分の木が撤去されたとき、代わりに-1コストして手札に加える",k:"mv",run:()=>{}});/* アカマツ */
@@ -129,6 +130,7 @@ const fire=async(b,i,f)=>{
   await f.run(b,i,T,hv);await mq();S.fx=null;render();hl(f.k);await sleep(900);await sweep();await drainQ()};
 const onPlace=async cell=>{S.pd=(S.pd||0)+1;try{
   const nb=S.board[cell];if(!nb)return;
+  if(!S.lp||S.lp[0]!==S.turn)S.lp=[S.turn,[]];S.lp[1].push(nb);
   for(let j=0;j<36;j++){const sb=S.board[j];if(!sb||sb===nb)continue;
     for(const f of sb.card.f)if(f.w==="t"&&f.on(sb,j,nb,cell))await fire(sb,j,f.run?{...f,k:f.k||"up",run:(b2,i2,T2,hv)=>f.run(sb,j,nb,cell,hv)}:{s:"+"+f.n,k:"up",tg:()=>[cell],run:()=>{gb(cell,f.n)}})}
   for(const f of nb.card.f)if(f.w==="p"){if(S.board[cell]!==nb)break;await fire(nb,cell,f)}
@@ -153,14 +155,14 @@ async function commitRun(){
     const from=new Map(duel?l.map(s=>[s,s.ex?$("board").children[cell].getBoundingClientRect():stkRect(s)]):[]);
     S.stk=S.stk.map(L=>L.filter(s=>!l.includes(s)));
     if(l.length>1){
-      const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
+      const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;const eat=s=>s.card.f.some(f=>f.w==="eat"),ea=eat(a)!==eat(b)?(eat(a)?a:b):null,ep=ea?cp(ea===a?b:a):0;if(ea)win=ea;LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
       l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});S.eff=1;
       if(smCalm()){/* 動きを減らす設定：演出の代わりに結果を文字で */S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち",cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();await sleep(1300)}
       else{S.fx=null;render();const ent=win&&!win.ex&&typeof entHas==="function"&&entHas(win.card.n);
         await clash([a,b].map(s=>({c:s.card,o:s.o,p:cp(s),from:from.get(s),win:s===win})),cell,!ent);sm=ent?0:1}}
     const gone=duel&&!smCalm()?"":l.filter(s=>s!==win).map(s=>s.card.e).join("");/* 砕ける演出を見せた後は、マスに残像を出さない */
     if(win&&!win.ex&&typeof entHas==="function"&&entHas(win.card.n)){S.fx=null;S.eff=1;render();await entrance(cell,win.card,win.o)}/* メインカードの登場演出（15-entrance.js）。置く直前に約4秒 */
-    nw.forEach(leaveHand);S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
+    nw.forEach(leaveHand);S.hide.delete(cell);if(win)S.board[cell]=win.b||{o:win.o,card:win.card};if(win&&win===ea)gb(cell,ep);S.eff=1;if(win){const bb=S.board[cell];showCard(bb.card,pw(bb,cell),1)}
     S.fx={cell,k:"drop",gone,sm};render();await sleep(win?1500:duel?500:1350);
     if(l.length>1)await tutEv("clash",{cell,win:win?win.o:-1});
     if(win&&!win.ex){if(win.card.m===1)stSay(win.o===1?"mainSelf":"mainFoe");await onPlace(cell)}}

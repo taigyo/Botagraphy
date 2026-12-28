@@ -2551,3 +2551,70 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 .sm-boom i{position:absolute;left:0;top:0;width:34px;height:4px;margin:-2px 0 0 -17px;border-radius:2px;background:#fff;box-shadow:0 0 8px 2px #ffc84e;opacity:0;animation:smbit .55s cubic-bezier(.2,.7,.4,1) 1.17s forwards}
 @keyframes smduel{0%,100%{opacity:0}14%,82%{opacity:1}}
 @keyframes smflash{0%{opacity:0;scale:.3}18%{opacity:1}100%{opacity:0;scale:1.25}}
+
+/* v0.63 デッキ構築：ドラッグスクロール・属性・注意書き・抜くボタン・マナカーブ */
+#dkg{user-select:none}
+#dkg.drag,#dkg.drag *{cursor:grabbing!important}
+#dkg.drag .dkc.hc{transform:none;box-shadow:none}
+#dkg h3 .dknote{font-size:13px;letter-spacing:0;margin-left:4px}
+#dkg .dkc.hc>.dkattr{position:absolute;left:3px;bottom:4px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none}
+.dkattr i{font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:2px 5px;border-radius:99px;color:#5a5a4a;background:linear-gradient(160deg,#f5f1e6,#e6e0cf);box-shadow:0 1px 3px #0003}
+.dkattr i[data-t="花"]{color:#8a3b55;background:linear-gradient(160deg,#fde8ee,#f6cad7)}
+.dkattr i[data-t="木"]{color:#6a4a24;background:linear-gradient(160deg,#f5e8d4,#e0c7a2)}
+.dkattr i[data-t="草"]{color:#3f6a35;background:linear-gradient(160deg,#e8f3dd,#c2dcac)}
+.dkattr i[data-t="果物"]{color:#5f4380;background:linear-gradient(160deg,#f1e6fa,#d6c0ee)}
+.dkattr i[data-t="野菜"]{color:#8a5412;background:linear-gradient(160deg,#fff0d6,#ffd9a0)}
+.dkattr i[data-t="アクション"]{color:#8a2f27;background:linear-gradient(160deg,#fde2dc,#f2aea3)}
+#dkdt .dkbar{justify-content:center;flex-wrap:wrap;gap:6px 10px}
+#dkdt .dkadd.dkout{color:#8a2f27;border-color:#f2aea3;background:linear-gradient(160deg,#fff5f2,#fbd5cd)}
+.dkwarn{white-space:nowrap;font-size:13px;font-weight:700;color:#b8321f;background:#fff3f0;border-radius:99px;padding:3px 10px}
+.dkcol span{position:relative;z-index:1;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+
+/* v0.64 新カード13枚のレイヤー */
+.pvc{position:absolute;inset:0;width:100%;height:100%}
+.al-j86-bg{background-image:url(img/al-j86-bg-b68b2a.webp)}
+.al-j86-main{background-image:url(img/al-j86-main-b53a3a.webp)}
+.al-j86-sub{background-image:url(img/al-j86-sub-c47300.webp)}
+.al-j87-bg{background-image:url(img/al-j87-bg-81c383.webp)}
+.al-j87-main{background-image:url(img/al-j87-main-42dcf4.webp)}
+.al-j87-sub{background-image:url(img/al-j87-sub-91fa4d.webp)}
+.al-j91-bg{background-image:url(img/al-j91-bg-dbf15e.webp)}
+.al-j91-sub{background-image:url(img/al-j91-sub-d2dadf.webp)}
+.al-j91-main{background-image:url(img/al-j91-main-365d31.webp)}
+.al-j108-bg{background-image:url(img/al-j108-bg-26543d.webp)}
+.al-j108-main{background-image:url(img/al-j108-main-fa7b2d.webp)}
+.al-j111-bg{background-image:url(img/al-j111-bg-7e5389.webp)}
+.al-j111-main{background-image:url(img/al-j111-main-374e9c.webp)}
+.al-j112-bg{background-image:url(img/al-j112-bg-81322a.webp)}
+.al-j112-main{background-image:url(img/al-j112-main-3af1be.webp)}
+.al-j117-bg{background-image:url(img/al-j117-bg-1347b7.webp)}
+.al-j117-main{background-image:url(img/al-j117-main-5189c7.webp)}
+.al-j144-bg{background-image:url(img/al-j144-bg-205023.webp)}
+.al-j144-main{background-image:url(img/al-j144-main-be2f85.webp)}
+.al-j144-sub{background-image:url(img/al-j144-sub-3f80ea.webp)}
+.al-j166-bg{background-image:url(img/al-j166-bg-053b70.webp)}
+.al-j166-main{background-image:url(img/al-j166-main-8b5f3d.webp)}
+.al-j178-bg{background-image:url(img/al-j178-bg-f32ff7.webp)}
+.al-j178-main{background-image:url(img/al-j178-main-de82d1.webp)}
+.al-j180-bg{background-image:url(img/al-j180-bg-8603bc.webp)}
+.al-j180-main{background-image:url(img/al-j180-main-450bba.webp)}
+.al-j182-bg{background-image:url(img/al-j182-bg-f76378.webp)}
+.al-j182-main{background-image:url(img/al-j182-main-5c3b9b.webp)}
+.al-j185-bg{background-image:url(img/al-j185-bg-73ac47.webp)}
+.al-j185-main{background-image:url(img/al-j185-main-c4c698.webp)}
+.al-j185-sub{background-image:url(img/al-j185-sub-9939ad.webp)}
+.al-j185-sub2{background-image:url(img/al-j185-sub2-91c222.webp)}
+
+.card.ill.ac-j86,.dkc.ill.ac-j86{background-image:url(img/card-ill-ac-j86-f952b9.webp)}
+.card.ill.ac-j87,.dkc.ill.ac-j87{background-image:url(img/card-ill-ac-j87-5e118e.webp)}
+.card.ill.ac-j91,.dkc.ill.ac-j91{background-image:url(img/card-ill-ac-j91-1aff98.webp)}
+.card.ill.ac-j108,.dkc.ill.ac-j108{background-image:url(img/card-ill-ac-j108-1f7f78.webp)}
+.card.ill.ac-j111,.dkc.ill.ac-j111{background-image:url(img/card-ill-ac-j111-37df06.webp)}
+.card.ill.ac-j112,.dkc.ill.ac-j112{background-image:url(img/card-ill-ac-j112-7424eb.webp)}
+.card.ill.ac-j117,.dkc.ill.ac-j117{background-image:url(img/card-ill-ac-j117-802554.webp)}
+.card.ill.ac-j144,.dkc.ill.ac-j144{background-image:url(img/card-ill-ac-j144-0ac5d8.webp)}
+.card.ill.ac-j166,.dkc.ill.ac-j166{background-image:url(img/card-ill-ac-j166-eaf29b.webp)}
+.card.ill.ac-j178,.dkc.ill.ac-j178{background-image:url(img/card-ill-ac-j178-406c1b.webp)}
+.card.ill.ac-j180,.dkc.ill.ac-j180{background-image:url(img/card-ill-ac-j180-9444eb.webp)}
+.card.ill.ac-j182,.dkc.ill.ac-j182{background-image:url(img/card-ill-ac-j182-0d4b3d.webp)}
+.card.ill.ac-j185,.dkc.ill.ac-j185{background-image:url(img/card-ill-ac-j185-d428fe.webp)}
