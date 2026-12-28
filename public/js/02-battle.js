@@ -154,8 +154,9 @@ async function commitRun(){
     /* 衝突の出発位置は、花壇と盤面から外す前に測る */
     const from=new Map(duel?l.map(s=>[s,s.ex?$("board").children[cell].getBoundingClientRect():stkRect(s)]):[]);
     S.stk=S.stk.map(L=>L.filter(s=>!l.includes(s)));
+    let ea=null,ep=0;/* ウツボカズラが衝突に勝ったときの、勝者と相手のパワー */
     if(l.length>1){
-      const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;const eat=s=>s.card.f.some(f=>f.w==="eat"),ea=eat(a)!==eat(b)?(eat(a)?a:b):null,ep=ea?cp(ea===a?b:a):0;if(ea)win=ea;LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
+      const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;const eat=s=>s.card.f.some(f=>f.w==="eat");if(eat(a)!==eat(b)){ea=win=eat(a)?a:b;ep=cp(ea===a?b:a)}LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
       l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});S.eff=1;
       if(smCalm()){/* 動きを減らす設定：演出の代わりに結果を文字で */S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち",cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();await sleep(1300)}
       else{S.fx=null;render();const ent=win&&!win.ex&&typeof entHas==="function"&&entHas(win.card.n);

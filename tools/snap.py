@@ -27,7 +27,7 @@ async def main(pairs,out):
             im=Image.open(io.BytesIO(png)).convert('RGB'); W,H=im.size; cw=round(W*ibw/ W*0+ibw) if False else round(ibw)
             x0=(W-cw)//2; im=im.crop((x0,0,x0+cw,H)).resize((300,501),Image.LANCZOS)
             buf=io.BytesIO(); im.save(buf,'WEBP',quality=80,method=6); bb=buf.getvalue(); nm=f'card-ill-ac-{k}-{hashlib.md5(bb).hexdigest()[:6]}.webp'
-            open(f'{R}/img/{nm}','wb').write(bb); out.append(f'.card.ill.ac-{k},.dkc.ill.ac-{k}{{background-image:url(img/{nm})}}'); print(k,n,W,H,ibw,file=sys.stderr)
+            open(f'{R}/img/{nm}','wb').write(bb); out.append(f'.card.ill.ac-{k},.dkc.ill.ac-{k}{{background-size:auto calc(var(--cvk)*100%)}}'); out.append(f'.card.ill.ac-{k},.dkc.ill.ac-{k}{{background-image:url(img/{nm})}}'); print(k,n,W,H,ibw,file=sys.stderr)
         await b.close()
 if __name__=='__main__':
     pairs=[a.split('=') for a in sys.argv[1:]]; out=[]; asyncio.run(main(pairs,out)); print('\n'.join(out))
