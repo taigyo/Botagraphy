@@ -56,25 +56,37 @@ function dkRender(){
   for(let i=0;i<=top;i++){const v=cv[i]||0;h+=`<div class="dkcol"><span>${v||""}</span><i style="height:${v/mx*52}px"></i><em>${i}</em></div>`}
   $("dkcurve").innerHTML=h;$("dkavg").textContent=`平均コスト ${n?(sum/n).toFixed(1):"-"}`;
   const R=$("dkg"),st=R.scrollTop;R.innerHTML="";HITS=0;
-  [["メイン",MAINS],["通常カード",NORM],["トークン",TOKS]].forEach(([t,a])=>{const hh=document.createElement("h3");hh.textContent=t;if(t==="メイン")hh.dataset.t="メイン";R.appendChild(hh);const gg=document.createElement("div");gg.className="dkgr";
-    a.filter(c=>owned(c.n)).filter(dkMatch).forEach(c=>{HITS++;const e=cardEl(c);if(c.n===D.main||D.k.includes(c.n)){e.classList.add("in");e.insertAdjacentHTML("beforeend",'<b class="dkok">✓</b>')}gg.appendChild(e)});if(!gg.childElementCount)hh.remove();else R.appendChild(gg)});if(!HITS){const p=document.createElement("p");p.className="dkno";p.textContent="該当するカードがありません";R.appendChild(p)}
+  [["メイン",MAINS],["通常カード",NORM],["トークン",TOKS]].forEach(([t,a])=>{const hh=document.createElement("h3");hh.textContent=t;if(a===TOKS)hh.insertAdjacentHTML("beforeend",'<small class="dknote">（デッキには入れられません）</small>');if(t==="メイン")hh.dataset.t="メイン";R.appendChild(hh);const gg=document.createElement("div");gg.className="dkgr";
+    a.filter(c=>owned(c.n)).filter(dkMatch).forEach(c=>{HITS++;const e=cardEl(c);if(c.n===D.main||D.k.includes(c.n)){e.classList.add("in");e.insertAdjacentHTML("beforeend",'<b class="dkok">✓</b>')}
+      const at=c.a.filter(x=>x!=="メイン");if(at.length)e.insertAdjacentHTML("beforeend",`<span class="dkattr">${at.map(x=>`<i data-t="${x}">${x}</i>`).join("")}</span>`);gg.appendChild(e)});if(!gg.childElementCount)hh.remove();else R.appendChild(gg)});if(!HITS){const p=document.createElement("p");p.className="dkno";p.textContent="該当するカードがありません";R.appendChild(p)}
   {const lk=POOL.filter(c=>!owned(c.n)).length;if(lk){const p=document.createElement("p");p.className="dkno dklk";p.textContent=`未入手のカードが、あと${lk}種あります`;R.appendChild(p)}}
   R.scrollTop=st}
 const dkCards=D=>[...(D.main?[[byN(D.main),1]]:[]),...D.k.map(n=>[byN(n),2])];
+/* 通常カードの枠が満杯で入れられなかったときだけ false（呼び出し側が、震え・注意書きで知らせる） */
 function dkToggle(n){const D=DKS[SELD],c=byN(n);TOAST="";if(!owned(n))return;if(c.tok){TOAST="トークンはデッキに入れられません";dkRender();return}
   if(isMn(c)){D.main=D.main===n?null:n}
   else if(D.k.includes(n))D.k.splice(D.k.indexOf(n),1);
-  else if(D.k.length>=12)TOAST="通常カードは12種までです。先に1種抜いてください";
+  else if(D.k.length>=12){$("dkm").textContent=TOAST="通常カードは12種までです。先に1種抜いてください";return false}
   else{D.k.push(n);D.k.sort((a,b)=>byN(a).c-byN(b).c)}
   dkSave();dkRender()}
-function dkDetail(n){const c=byN(n),D=DKS[SELD],inn=c.n===D.main||D.k.includes(n),add=inn||c.tok?"":`<button class="dkadd" data-t="${n}">デッキに入れる</button>`;
+const dkShake=e=>e.animate({translate:["0","-5px","5px","-4px","4px","-2px","0"]},{duration:380,easing:"ease-in-out"});
+function dkDetail(n){const c=byN(n),D=DKS[SELD],inn=c.n===D.main||D.k.includes(n),add=c.tok?"":`<button class="dkadd${inn?" dkout":""}" data-t="${n}">${inn?"デッキから抜く":"デッキに入れる"}</button>`;
   $("dkdt").innerHTML=detailHTML(c,c.p,add,true);
   $("dkdt").classList.add("on");fitPF($("dkdt"));introOn($("dkdt"));tiltKick()}
 const dkb=$("dkb"),lpEnd=()=>{clearTimeout(LP);dkb.querySelectorAll(".dkc.hold").forEach(x=>x.classList.remove("hold"))};
-dkb.addEventListener("pointerdown",e=>{DKL=0;const c=e.target.closest(".dkc[data-n]");if(!c)return;c.classList.add("hold");LP=setTimeout(()=>{c.classList.remove("hold");DKL=1;dkToggle(c.dataset.n)},450)});
+dkb.addEventListener("pointerdown",e=>{DKL=0;const c=e.target.closest(".dkc[data-n]");if(!c)return;c.classList.add("hold");LP=setTimeout(()=>{c.classList.remove("hold");DKL=1;if(dkToggle(c.dataset.n)===false)dkShake(c)},450)});
 dkb.addEventListener("pointerup",lpEnd);dkb.addEventListener("pointercancel",lpEnd);
 dkb.addEventListener("pointerout",e=>{const c=e.target.closest(".dkc");if(c&&e.relatedTarget&&c.contains(e.relatedTarget))return;lpEnd()});
-dkb.addEventListener("click",e=>{if(DKL){DKL=0;return}if(e.target.closest("#dkdt")){const b=e.target.closest("button[data-t]");if(b)dkToggle(b.dataset.t);if(b||!e.target.closest(".dkbig,.dkw,.gpn"))$("dkdt").classList.remove("on");return}const c=e.target.closest(".dkc[data-n]");if(c)dkDetail(c.dataset.n)});
+dkb.addEventListener("click",e=>{if(DKL){DKL=0;return}if(e.target.closest("#dkdt")){const b=e.target.closest("button[data-t]");if(b&&dkToggle(b.dataset.t)===false){let w=b.parentNode.querySelector(".dkwarn");if(!w){b.insertAdjacentHTML("afterend",'<span class="dkwarn" role="status">デッキがいっぱいです</span>');w=b.nextSibling}dkShake(w);return}if(b||!e.target.closest(".dkbig,.dkw,.gpn"))$("dkdt").classList.remove("on");return}const c=e.target.closest(".dkc[data-n]");if(c)dkDetail(c.dataset.n)});
+/* 一覧のドラッグスクロール（マウス・ペン。タッチは標準のスクロール）。6px動いたらドラッグ扱いにして、クリックと長押しを打ち消す */
+let DRG=null;
+const dkg=$("dkg"),drgEnd=()=>{DRG=null;dkg.classList.remove("drag")};
+dkg.addEventListener("pointerdown",e=>{const r=dkg.getBoundingClientRect();if(e.button===0&&e.pointerType!=="touch"&&e.clientX<r.left+dkg.clientWidth)DRG={y:e.clientY,top:dkg.scrollTop,on:false}});
+addEventListener("pointermove",e=>{if(!DRG)return;if(!(e.buttons&1))return drgEnd();const dy=e.clientY-DRG.y;
+  if(!DRG.on){if(Math.abs(dy)<6)return;DRG.on=true;DKL=1;lpEnd();dkg.setPointerCapture(e.pointerId);dkg.classList.add("drag")}
+  dkg.scrollTop=DRG.top-dy});
+addEventListener("pointerup",drgEnd);addEventListener("pointercancel",drgEnd);
+dkg.addEventListener("dragstart",e=>e.preventDefault());
 $("dkname").oninput=e=>{DKS[SELD].name=e.target.value||"デッキ";dkSave()};$("dkname").onchange=dkRender;
 $("dkact").onclick=()=>{ACT=DKS[SELD].id;dkSave();dkRender()};
 $("dkdel").onclick=()=>{if(DKS.length<2)return;const d=DKS.splice(SELD,1)[0];if(d.id===ACT)ACT=DKS[0].id;SELD=0;dkSave();dkRender()};
