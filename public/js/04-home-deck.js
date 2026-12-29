@@ -78,12 +78,24 @@ dkb.addEventListener("pointerdown",e=>{DKL=0;const c=e.target.closest(".dkc[data
 dkb.addEventListener("pointerup",lpEnd);dkb.addEventListener("pointercancel",lpEnd);
 dkb.addEventListener("pointerout",e=>{const c=e.target.closest(".dkc");if(c&&e.relatedTarget&&c.contains(e.relatedTarget))return;lpEnd()});
 dkb.addEventListener("click",e=>{if(DKL){DKL=0;return}if(e.target.closest("#dkdt")){const b=e.target.closest("button[data-t]");if(b&&dkToggle(b.dataset.t)===false){let w=b.parentNode.querySelector(".dkwarn");if(!w){b.insertAdjacentHTML("afterend",'<span class="dkwarn" role="status">デッキがいっぱいです</span>');w=b.nextSibling}dkShake(w);return}if(b||!e.target.closest(".dkbig,.dkw,.gpn"))$("dkdt").classList.remove("on");return}const c=e.target.closest(".dkc[data-n]");if(c)dkDetail(c.dataset.n)});
-/* 一覧のドラッグスクロール（マウス・ペン。タッチは標準のスクロール）。6px動いたらドラッグ扱いにして、クリックと長押しを打ち消す */
-let DRG=null;
-const dkg=$("dkg"),drgEnd=()=>{DRG=null;dkg.classList.remove("drag")};
-dkg.addEventListener("pointerdown",e=>{const r=dkg.getBoundingClientRect();if(e.button===0&&e.pointerType!=="touch"&&e.clientX<r.left+dkg.clientWidth)DRG={y:e.clientY,top:dkg.scrollTop,on:false}});
+/* 一覧のドラッグスクロール（マウス・ペン。タッチは標準のスクロール）。6px動いたらドラッグ扱いにして、クリックと長押しを打ち消す。
+   勢いをつけて離すと減速しながら流れる（FLING＝流れている間の rAF 番号） */
+let DRG=null,FLING=0,CAUGHT=false;
+const dkg=$("dkg"),flingStop=()=>{cancelAnimationFrame(FLING);FLING=0};
+function fling(v){let t0=performance.now(),y=dkg.scrollTop;
+  const step=t=>{const dt=Math.max(0,Math.min(48,t-t0));t0=t;y+=v*dt;v*=Math.exp(-dt/325);dkg.scrollTop=y;
+    FLING=Math.abs(v)>.02&&Math.abs(dkg.scrollTop-y)<2&&dkg.offsetParent?requestAnimationFrame(step):0};
+  FLING=requestAnimationFrame(step)}
+function drgEnd(e){const d=DRG;DRG=null;dkg.classList.remove("drag");
+  if(!d||!d.on||e?.type!=="pointerup"||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const L=d.p,z=L[L.length-1];if(L.length<2||e.timeStamp-z[0]>80)return;/* 止めてから離したときは流さない */
+  const a=L.slice(0,-1).find(q=>z[0]-q[0]<100)||L[L.length-2],v=(a[1]-z[1])/Math.max(16,z[0]-a[0]);if(Math.abs(v)>.1)fling(Math.max(-5,Math.min(5,v)))}
+dkg.addEventListener("pointerdown",e=>{CAUGHT=!!FLING;flingStop();const r=dkg.getBoundingClientRect();if(e.button===0&&e.pointerType!=="touch"&&e.clientX<r.left+dkg.clientWidth)DRG={y:e.clientY,top:dkg.scrollTop,on:false,p:[]}});
+addEventListener("pointerdown",()=>{if(CAUGHT){CAUGHT=false;DKL=1;lpEnd()}});/* 流れを止めるための押下は、クリックにも長押しにもしない */
+dkg.addEventListener("wheel",flingStop,{passive:true});
 addEventListener("pointermove",e=>{if(!DRG)return;if(!(e.buttons&1))return drgEnd();const dy=e.clientY-DRG.y;
   if(!DRG.on){if(Math.abs(dy)<6)return;DRG.on=true;DKL=1;lpEnd();dkg.setPointerCapture(e.pointerId);dkg.classList.add("drag")}
+  DRG.p.push([e.timeStamp,e.clientY]);if(DRG.p.length>12)DRG.p.shift();
   dkg.scrollTop=DRG.top-dy});
 addEventListener("pointerup",drgEnd);addEventListener("pointercancel",drgEnd);
 dkg.addEventListener("dragstart",e=>e.preventDefault());

@@ -36,6 +36,7 @@ def build(d,key,name):
     z=next(l for l in L['layers'] if l['kind']=='background')['scalePercent']/100
     if k or sg or z!=1: ex+=f',k:{num(k)},sg:{num(sg)},z:{num(z)}'
     artv=f'{key}:{{...base,hz:{num(b["horizonYPercent"]/100)}{ex}, gs:[{num(g["x"])},{num(g["y"])}],sky:[{num(s["x"])},{num(s["y"])}],L:[{",".join(arts)}]}}'
+    css.append(':root{--i-%s:url(img/%s)}\n.ic-%s{--ic:var(--i-%s)}'%(key,ni,key,key))
     return css,ni,artv
 if __name__=='__main__':
     d,key,name=sys.argv[1:4]; css,ni,artv=build(d,key,name); print(json.dumps({'css':css,'icon':ni,'artv':artv},ensure_ascii=False))

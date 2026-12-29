@@ -27,7 +27,7 @@ $ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGiv
 ART ARTL ARTV stkV BGI drawBG MODE PX tiltRaf stk mdBtns mnTx ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick PVI drawPivot tiltLayers tiltTick
 
 ### 04-home-deck.js
-DK_KEY isMn POOL TOKS MAINS NORM byN DEF_MAIN DEF_K OWN_K OWN_DEF HAVE owned ownSave ownAdd dkNew BM DKS ACT SELD started DKL LP TOAST dkSave dkFull dkCnt myDeck homeOpen hmCard homeRender hmDetail HITS dkMatch cardEl emptyEl dkRender dkCards dkToggle dkShake dkDetail dkb lpEnd DRG dkg drgEnd BKP bkpRender bkpOpen
+DK_KEY isMn POOL TOKS MAINS NORM byN DEF_MAIN DEF_K OWN_K OWN_DEF HAVE owned ownSave ownAdd dkNew BM DKS ACT SELD started DKL LP TOAST dkSave dkFull dkCnt myDeck homeOpen hmCard homeRender hmDetail HITS dkMatch cardEl emptyEl dkRender dkCards dkToggle dkShake dkDetail dkb lpEnd DRG FLING CAUGHT dkg flingStop fling drgEnd BKP bkpRender bkpOpen
 
 ### 05-profile.js
 NMK PID HOLT_TT PROF_K EPI ICON_E ART_N CHR CHR_DEF chOk chPl chImg chName chLoad CHO_K CHO_DEF CHO PROF profSave avStyle avTxt profShow setName COIN_K coinShow coinSave coinToast coinAdd PNAME SRV wsUrl esc deckLabel ON bsFl pop bsFlip bsetOpen bsetClose PS icOwned ttOwned chOwned PSP chLayers psOpen psSync psClk psClose psList psName soloStart BMT BMI bmFull bmatOpen bmatRender bmatBack bmatGo bmatEdit onl obox onlShow onlClose noSrv wsOpen wsSend errView menuView onlRoomMenu onlRandom onRoomMsg connectRoom slot onlRandomDirect lobbyView startView OA

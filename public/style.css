@@ -2624,4 +2624,34 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 .dkattr i{padding:1px 5px}
 #dkg .dkc.hc>.dkattr{gap:1px}
 .dkattr i[data-t="菌"]{color:#fff;background:linear-gradient(160deg,#4a4a4a,#1c1c1c)}
-#dkg .dkc.hc>small{translate:calc(-50% + 7px) 0}
+#dkg .dkc.hc>small{translate:calc(50%)}
+
+/* v0.67 新カードの盤面アイコン */
+:root{--i-j108:url(img/i-j108-a08a08.webp)}
+.ic-j108{--ic:var(--i-j108)}
+:root{--i-j111:url(img/i-j111-59b963.webp)}
+.ic-j111{--ic:var(--i-j111)}
+:root{--i-j112:url(img/i-j112-9c18b6.webp)}
+.ic-j112{--ic:var(--i-j112)}
+:root{--i-j117:url(img/i-j117-f7bcba.webp)}
+.ic-j117{--ic:var(--i-j117)}
+:root{--i-j144:url(img/i-j144-4cdf49.webp)}
+.ic-j144{--ic:var(--i-j144)}
+:root{--i-j166:url(img/i-j166-e5b36d.webp)}
+.ic-j166{--ic:var(--i-j166)}
+:root{--i-j178:url(img/i-j178-6139bf.webp)}
+.ic-j178{--ic:var(--i-j178)}
+:root{--i-j180:url(img/i-j180-d3fc33.webp)}
+.ic-j180{--ic:var(--i-j180)}
+:root{--i-j182:url(img/i-j182-b01837.webp)}
+.ic-j182{--ic:var(--i-j182)}
+:root{--i-j185:url(img/i-j185-d2c348.webp)}
+.ic-j185{--ic:var(--i-j185)}
+:root{--i-j86:url(img/i-j86-306880.webp)}
+.ic-j86{--ic:var(--i-j86)}
+:root{--i-j87:url(img/i-j87-634c59.webp)}
+.ic-j87{--ic:var(--i-j87)}
+:root{--i-j91:url(img/i-j91-9341ef.webp)}
+.ic-j91{--ic:var(--i-j91)}
+/* 一覧の軽量化：画面外のカードは中身を描かない（カードが増えても重くなりにくい）。はみ出す飾り（コスト・パワー）は切らない */
+@supports (overflow-clip-margin:1px){#dkg .dkc.hc{content-visibility:auto;contain-intrinsic-size:auto 124px auto 199px;overflow-clip-margin:24px}}
