@@ -2655,3 +2655,19 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 .ic-j91{--ic:var(--i-j91)}
 /* 一覧の軽量化：画面外のカードは中身を描かない（カードが増えても重くなりにくい）。はみ出す飾り（コスト・パワー）は切らない */
 @supports (overflow-clip-margin:1px){#dkg .dkc.hc{content-visibility:auto;contain-intrinsic-size:auto 124px auto 199px;overflow-clip-margin:24px}}
+
+/* v0.68 裏庭 */
+#tbar .tbl{justify-self:start;display:flex;gap:8px}
+#ydw{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#0a2a1c88}
+#ydw.on{display:grid}
+.ydp{width:min(720px,92vw);height:min(640px,86vh);display:flex;flex-direction:column;background:linear-gradient(160deg,#fbfaf3,#e7f1e2);border-radius:20px;box-shadow:0 20px 50px #0006;overflow:hidden}
+.ydh{display:flex;gap:10px;align-items:center;padding:12px 18px;color:#1f4a35}
+.ydh h3{margin:0 10px 0 0;letter-spacing:.1em}
+.ydh button{border:0;border-radius:99px;padding:6px 16px;font:inherit;font-weight:700;color:#1f4a35;background:#dce9d8;cursor:pointer}
+.ydh button.on{color:#fff;background:#2f7d55}
+.ydh .ydx{margin-left:auto}
+.ydg{flex:1;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:28px 20px;padding:18px 24px 30px}
+.ydg .dkc{flex:none;cursor:default}
+.ydg p{margin:auto;color:#6a8575}
+.ydg .dkc.hc>.ydup{color:#eaff8f}
+.ydg .dkc.hc>.yddn{color:#ffb4a8}

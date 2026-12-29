@@ -21,7 +21,7 @@ adj fl SEL B D TODO TX mk adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCar
 keyOf paint
 
 ### 02-battle.js
-$ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned stockPut stockBack planClear leaveHand planCancel PIN actT skh bedH sk0h sk1h mainGive mulligan sweep rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana hoverInfo HPOS HNUM render gauge arrow ease drawArrow DR JD openBd
+$ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned stockPut stockBack planClear leaveHand planCancel PIN actT skh bedH sk0h sk1h mainGive mulligan sweep yardAdd rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana hoverInfo HPOS HNUM render gauge arrow ease drawArrow DR JD openBd
 
 ### 03-art-detail.js
 ART ARTL ARTV stkV BGI drawBG MODE PX tiltRaf stk mdBtns mnTx ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick PVI drawPivot tiltLayers tiltTick
@@ -51,7 +51,7 @@ CPULV cpuClamp cpuLvName cpuP cpu AI_V AI_PT AI_S aiOwn aiTop CPU_FX aiGather ai
 STAGE_KEY STAGE_COIN STAGE_FR_N TIER_LOCK TIERS STAGES stageLvOf stageEnc stageNames stageDeck stageProg tierDone tierOpen stageCnt tierDefault stageInit stageStart stageCol stageLv stageRw stageDetail stageOpen stageClose tierPick stageFight soloTab bmTabs stageUi stageEnd SPK pickDraw pickAdd pickDrop pickShow pickFit pickReveal pickTake
 
 ### 12-battle-ui.js
-CPU_WHO okIc whoMe nameCh whoCpu whoOpp chEx chHTML plHTML plShow plEnd cpuDk oppBk bui ruleShow vsScreen LGW LGI LGN lgNames lgLink LGD lgdHide lgHTML lgRender lgLive lgOpen lgClose FFW ffShut surrender
+CPU_WHO okIc whoMe nameCh whoCpu whoOpp chEx chHTML plHTML plShow plEnd cpuDk oppBk bui ruleShow vsScreen LGW LGI LGN lgNames lgLink LGD lgdHide lgHTML lgRender lgLive lgOpen lgClose FFW ffShut surrender YDW ydRender ydLive
 
 ### 13-tutorial.js
 TUTC TUT_K TUT_BAK TUT_ABORT TUT tutNew tw tutKeep tsleep until q1 rectOf hit tutBuild chFace setText finType hideBox advance place allowOf setStep sents say click drag GATE gate nudge loop tutStart tutAbort closeAll tutEnd sHome sCards sGrow tutLevelPop sBack sBattle sBye tutBattleStart tutRig tutCpu cellQ freeMode BH tutT1 tutT2 tutT3

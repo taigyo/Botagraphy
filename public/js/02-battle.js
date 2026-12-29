@@ -94,11 +94,13 @@ async function mulligan(){
   H.forEach(c=>c.nw=Date.now());s.hand[0]=H;
 }
 const sweep=async()=>{const d=[];S.board.forEach((b,i)=>{if(b&&pw(b,i)<=0)d.push(i)});if(!d.length)return;d.forEach(i=>{const el=document.querySelector(`#board [data-i="${i}"] .cd`);if(el)el.classList.add("fo")});await sleep(700);RMW="パワー0で";await rm(d)};
+/* 裏庭（墓地）。S.yard[持ち主] に古い順で {card,bonus,p}。card はコストなどの変化を保ったまま、p は場を離れる直前のパワー。裏庭を使う効果はここを読む */
+const yardAdd=(o,card,bonus=0,p)=>{(S.yard||(S.yard=[[],[]]))[o].push({card:{...card,nw:0},bonus,p:p??(card.p==null?null:card.p+bonus)});ydLive()};
 const rm=async(ix,gs)=>{ix=ix.filter(i=>S.board[i]);if(!ix.length)return[];
  const g=gs||guardSet(),tr=[],dd=[],gl=[];
  ix.forEach(i=>adj(i).forEach(j=>{const x=S.board[j];if(x&&!ix.includes(j))for(const f of x.card.f)if(f.w==="x"&&f.on(j,i))tr.push([x,j,f,i])}));
  S.board.forEach((x,j)=>{if(x&&!ix.includes(j))for(const f of x.card.f)if(f.w==="y")ix.forEach(i=>tr.push([x,j,f,i]))});
- const why=RMW;RMW="";ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const ak=S.board.findIndex((x,j)=>x&&x.o===b.o&&x.card.f.some(f=>f.w==="h")&&adj8(j).includes(i));if(ak>=0)gl.push([S.board[ak],ak]);const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else spill(b.o,c)}else{(S.yard||(S.yard=[[],[]]))[b.o].push(b.card);for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
+ const why=RMW;RMW="";const PW=new Map(ix.map(i=>[i,pw(S.board[i],i)]));ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const ak=S.board.findIndex((x,j)=>x&&x.o===b.o&&x.card.f.some(f=>f.w==="h")&&adj8(j).includes(i));if(ak>=0)gl.push([S.board[ak],ak]);const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else spill(b.o,c)}else{yardAdd(b.o,b.card,b.bonus||0,b.card.p==null?null:PW.get(i));for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
  render();for(const[x,j,f,i]of tr)if(S.board[j]===x&&(!f.can||f.can(x,j,i)))await fire(x,j,f.run?{s:f.s,t:f.t,k:f.k||"up",run:(b,jj)=>f.run(b,jj,i)}:{s:"+1マナ",k:"up",run:()=>{gm(x.o,1)}});
  for(const[x,j]of gl)if(S.board[j]===x)await fire(x,j,{s:"手札に戻す",t:"周囲の自分の木が撤去されたとき、代わりに-1コストして手札に加える",k:"mv",run:()=>{}});/* アカマツ */
  for(const[b,i,f]of dd)await fire(b,i,{s:f.s,t:f.t,k:f.k||"up",run:()=>f.run(b)});return ix};
@@ -143,7 +145,7 @@ async function commitRun(){
   S.ohx=0;all.filter(s=>s.o===1).forEach(s=>{const k=S.hand[1].indexOf(s.card);if(k>=0){S.hand[1].splice(k,1);S.ohx++}});/* 相手のストックも手札から抜く。見た目は公開に合わせて1枚ずつ減らす（S.ohx） */
   S.st=[];S.all=all;summonWarm(all.map(s=>s.card));if(NET.on)NET.pr=mul(NET.seed^Math.imul(S.turn+1,0x9E3779B1));all.forEach(s=>{S.mana[s.o]-=s.card.c;S.hide.add(s.cell)});S.ppl=all.filter(s=>s.cell>=0).map(s=>[s.cell,s.o]);
   S.stk=[all.filter(s=>s.o===0),[]];render();await battle();const th=all.filter(s=>s.o===1);for(let k=0;k<th.length;k++){S.stk=[S.stk[0],th.slice(0,k+1)];S.ohx=Math.max(0,S.ohx-1);render();const e=document.querySelector('#sk1 [data-n="'+k+'"]');if(e)e.animate(SKIN,{duration:620,easing:"cubic-bezier(.2,.85,.25,1)"});await sleep(380)}await sleep(450);S.ohx=0;await tutEv("reveal");
-  const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){if(s.off)continue;const r=stkRect(s);S.stk=S.stk.map(L=>L.filter(x=>x!==s));leaveHand(s);render();await summon(s.card,s.o,r,null);await useAct(s)}
+  const sd=NET.on?relO(NET.pr()<.5?0:1):(Math.random()<.5?0:1);for(const s of[...all.filter(s=>s.cell<0&&s.o===sd),...all.filter(s=>s.cell<0&&s.o!==sd)]){if(s.off)continue;const r=stkRect(s);S.stk=S.stk.map(L=>L.filter(x=>x!==s));leaveHand(s);render();await summon(s.card,s.o,r,null);await useAct(s);yardAdd(s.o,s.card)}
   const cs=[...new Set(all.filter(s=>s.cell>=0).map(s=>s.cell))].sort((a,b)=>a-b);S.pend=new Set(cs);S.q=[];S.pl={};all.forEach(s=>{if(s.cell>=0)(S.pl[s.cell]=S.pl[s.cell]||[]).push(s.o)});
   for(const cell of cs){const nw=all.filter(s=>s.cell===cell&&!s.off);if(!nw.length)continue;
     /* 単独で置くときは花壇から登場。専用の登場演出があるメインカードは、そちらに任せる。2枚以上は下の衝突演出 */
@@ -157,7 +159,7 @@ async function commitRun(){
     let ea=null,ep=0;/* ウツボカズラが衝突に勝ったときの、勝者と相手のパワー */
     if(l.length>1){
       const[a,b]=l[0].o===0?l:[l[1],l[0]];win=cp(a)>cp(b)?a:cp(b)>cp(a)?b:null;const eat=s=>s.card.f.some(f=>f.w==="eat");if(eat(a)!==eat(b)){ea=win=eat(a)?a:b;ep=cp(ea===a?b:a)}LG("clash",-1,`${cellN(cell)}で衝突：${OWN(a.o)}の${a.card.n}(${cp(a)}) ⚔ ${OWN(b.o)}の${b.card.n}(${cp(b)}) → ${win?OWN(win.o)+"の"+win.card.n+"が勝ち":"相打ち（どちらも消える）"}`);
-      l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});S.eff=1;
+      l.forEach(s=>{if(s!==win&&!s.ex)S.mana[s.o]+=s.card.c});l.forEach(s=>{if(s!==win)yardAdd(s.o,s.card,s.b?.bonus||0,s.card.p==null?null:cp(s))});S.eff=1;
       if(smCalm()){/* 動きを減らす設定：演出の代わりに結果を文字で */S.fx={cell,k:"clash",c:win?"buff":"debuff",txt:win?`${win.card.e}${cp(win)} 勝利`:"相打ち",cs:[[a.card,cp(a)],[b.card,cp(b)]]};render();await sleep(1300)}
       else{S.fx=null;render();const ent=win&&!win.ex&&typeof entHas==="function"&&entHas(win.card.n);
         await clash([a,b].map(s=>({c:s.card,o:s.o,p:cp(s),from:from.get(s),win:s===win})),cell,!ent);sm=ent?0:1}}
@@ -240,7 +242,7 @@ function ovanish(){if(RM)return;const o=$("oh").getBoundingClientRect(),n=ovanis
   w.className="ovf";w.style.cssText=`position:fixed;left:${o.left}px;top:${o.top}px;width:0;height:0;pointer-events:none;z-index:40`;
   w.innerHTML=bkHTML(typeof oppBk==="function"?oppBk():"std","oc flip",`--x:${sx}px;--y:${sy.toFixed(1)}px;--r:${-m*4}deg;animation:wind .95s cubic-bezier(.16,1,.3,1) backwards,vcut .6s .75s ease-in forwards`);
   document.body.appendChild(w);setTimeout(()=>{w.remove();ovanish.n--},1450);setTimeout(()=>vburst(o.left+sx,o.top+sy+40),330)}
-const spill=(o,c)=>{const s=S;setTimeout(()=>{if(S===s)o?ovanish():vanish2(c)},600)};
+const spill=(o,c)=>{yardAdd(o,c);const s=S;setTimeout(()=>{if(S===s)o?ovanish():vanish2(c)},600)};
 function inR(el,e){if(!el.classList.contains("on"))return false;const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}
 const DIS=new Set();
 function vanish(c){if(RM)return;const h=$("hand").getBoundingClientRect(),x=Math.min(h.left+h.width/2+330,innerWidth-110),y=h.top+h.height*.45,g=mkI("cg",`left:${x-48}px;top:${y-68}px`);g.textContent=c.e;

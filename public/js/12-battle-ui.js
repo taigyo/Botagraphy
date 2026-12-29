@@ -70,3 +70,14 @@ FFW.onclick=e=>{const b=e.target.closest("[data-f]");if(b){pop(b);const y=b.data
 $("ffb").onclick=()=>{if(!S||S.over||$("mg"))return;FFW.classList.add("on")};
 /* Esc：詳細が開いていれば詳細だけ閉じる（閉じる処理は02）。capture で先に状態を見る */
 addEventListener("keydown",e=>{if(e.key==="Escape"){ffShut();if(!$("bdt").classList.contains("on"))lgClose()}},true);
+
+/* ---- 裏庭：撤去・破棄されたカードを、持ち主ごとに新しい順で見る ---- */
+const YDW=document.createElement("div");YDW.id="ydw";document.body.append(YDW);let ydWho=0;
+function ydRender(){const Y=(S&&S.yard)||[[],[]];
+  YDW.innerHTML=`<div class="ydp"><div class="ydh"><h3>裏庭</h3>${[0,1].map(o=>`<button data-o="${o}" class="${o===ydWho?"on":""}">${esc(OWN(o))}（${Y[o].length}）</button>`).join("")}<button class="ydx" aria-label="閉じる">✕</button></div><div class="ydg"></div></div>`;
+  const g=YDW.querySelector(".ydg");if(!Y[ydWho].length)g.innerHTML="<p>まだ何もありません</p>";
+  [...Y[ydWho]].reverse().forEach(({card:c,p})=>{const e=cardEl({...c,p}),base=byN(c.n)||c;g.append(e);if(c.hid){e.querySelector("em").textContent="非公開";return}
+    for(const [q,v,b,good] of [["small",p,base.p,1],[".hcc",c.c,base.c,-1]])if(v!=null&&b!=null&&v!==b)e.querySelector(q).classList.add((v-b)*good>0?"ydup":"yddn")})}
+const ydLive=()=>{if(YDW.classList.contains("on"))ydRender()};
+$("ydb").onclick=()=>{ydWho=0;ydRender();YDW.classList.add("on")};
+YDW.onclick=e=>{const b=e.target.closest("button[data-o]");if(b){ydWho=+b.dataset.o;ydRender()}else if(e.target===YDW||e.target.closest(".ydx"))YDW.classList.remove("on")};
