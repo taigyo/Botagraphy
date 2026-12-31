@@ -16,7 +16,7 @@ def num(x):
     x=round(float(x),2); return str(int(x)) if x==int(x) else str(x)
 def pivot(l):
     v=l['pivotLean'];s=v['strengthPercent']
-    return '['+','.join(map(num,[s['x'],s['y'],v['anchorYPercent'],v['curveScalePercent']]))+']'
+    return '['+','.join(map(num,[s['x'],s['y'],v.get('canvasAnchorYPercent',v.get('anchorYPercent')),v['curveScalePercent']]))+']'
 def build(d,key,name):
     L=json.load(open(f'{d}/layout.json')); css=[];arts=[]
     for l in L['layers']:

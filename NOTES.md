@@ -43,7 +43,7 @@ jsは普通の `<script>` を番号順に読み、全ファイルでグローバ
 - 18-scene … 盤面・手札エリアの背景／19-transition … 画面切り替えの演出
 
 分野別の詳細は `docs/battle.md`、`docs/growth-shop.md`、`docs/solo-tutorial.md`、`docs/online.md`、`docs/cpu.md`、`docs/entrance.md`、`docs/design.md`。
-詳細表示の視差の仕様は `docs/parallax.md`。カードが場や手札を失うときは `yardAdd`（裏庭）を通す。カードの移動は必ず `mvCard` を通す（移動に反応する効果があるため）。
+詳細表示の視差の仕様は `docs/parallax.md`。オンラインで山札を触る効果は `deckTake`／`toDeck` を使う。カードが場や手札を失うときは `yardAdd`（裏庭）を通す。カードの移動は必ず `mvCard` を通す（移動に反応する効果があるため）。
 
 ## 作業ルール
 

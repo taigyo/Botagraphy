@@ -72,12 +72,14 @@ $("ffb").onclick=()=>{if(!S||S.over||$("mg"))return;FFW.classList.add("on")};
 addEventListener("keydown",e=>{if(e.key==="Escape"){ffShut();if(!$("bdt").classList.contains("on"))lgClose()}},true);
 
 /* ---- 裏庭：撤去・破棄されたカードを、持ち主ごとに新しい順で見る ---- */
+let YDSEL=null;/* 裏庭から1枚選ぶ。相手・自動は一番コストの高いもの。オンラインは選んだ番号を送る */
+const ydChoose=o=>{const L=ydList(o),sync=NET.on&&S.busy;if(!L.length)return null;if(o===1||S.bot0)return sync?netWait("choice").then(k=>L[k]):L.reduce((a,b)=>b.card.c>a.card.c?b:a);return new Promise(res=>{YDSEL={L,res:k=>{if(sync)netSend({k:"ch",v:k});res(L[k])}};ydRender();YDW.classList.add("on")})};
 const YDW=document.createElement("div");YDW.id="ydw";document.body.append(YDW);let ydWho=0;
-function ydRender(){const Y=(S&&S.yard)||[[],[]];
-  YDW.innerHTML=`<div class="ydp"><div class="ydh"><h3>裏庭</h3>${[0,1].map(o=>`<button data-o="${o}" class="${o===ydWho?"on":""}">${esc(OWN(o))}（${Y[o].length}）</button>`).join("")}<button class="ydx" aria-label="閉じる">✕</button></div><div class="ydg"></div></div>`;
-  const g=YDW.querySelector(".ydg");if(!Y[ydWho].length)g.innerHTML="<p>まだ何もありません</p>";
-  [...Y[ydWho]].reverse().forEach(({card:c,p})=>{const e=cardEl({...c,p}),base=byN(c.n)||c;g.append(e);if(c.hid){e.querySelector("em").textContent="非公開";return}
+function ydRender(){const Y=(S&&S.yard)||[[],[]],list=YDSEL?YDSEL.L:Y[ydWho];
+  YDW.innerHTML=`<div class="ydp"><div class="ydh"><h3>${YDSEL?"手札に加えるカードを選んでください":"裏庭"}</h3>${(YDSEL?[]:[0,1]).map(o=>`<button data-o="${o}" class="${o===ydWho?"on":""}">${esc(OWN(o))}（${Y[o].length}）</button>`).join("")}${YDSEL?"":`<button class="ydx" aria-label="閉じる">✕</button>`}</div><div class="ydg"></div></div>`;
+  const g=YDW.querySelector(".ydg");if(!list.length)g.innerHTML="<p>まだ何もありません</p>";
+  [...list].reverse().forEach(x=>{const{card:c,p}=x,e=cardEl({...c,p}),base=byN(c.n)||c;e.dataset.k=list.indexOf(x);if(YDSEL)e.style.cursor="pointer";g.append(e);if(c.hid){e.querySelector("em").textContent="非公開";return}
     for(const [q,v,b,good] of [["small",p,base.p,1],[".hcc",c.c,base.c,-1]])if(v!=null&&b!=null&&v!==b)e.querySelector(q).classList.add((v-b)*good>0?"ydup":"yddn")})}
 const ydLive=()=>{if(YDW.classList.contains("on"))ydRender()};
 $("ydb").onclick=()=>{ydWho=0;ydRender();YDW.classList.add("on")};
-YDW.onclick=e=>{const b=e.target.closest("button[data-o]");if(b){ydWho=+b.dataset.o;ydRender()}else if(e.target===YDW||e.target.closest(".ydx"))YDW.classList.remove("on")};
+YDW.onclick=e=>{if(YDSEL){const c=e.target.closest(".dkc");if(c){const r=YDSEL.res;YDSEL=null;YDW.classList.remove("on");r(+c.dataset.k)}return}const b=e.target.closest("button[data-o]");if(b){ydWho=+b.dataset.o;ydRender()}else if(e.target===YDW||e.target.closest(".ydx"))YDW.classList.remove("on")};

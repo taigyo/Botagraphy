@@ -95,12 +95,18 @@ async function mulligan(){
 }
 const sweep=async()=>{const d=[];S.board.forEach((b,i)=>{if(b&&pw(b,i)<=0)d.push(i)});if(!d.length)return;d.forEach(i=>{const el=document.querySelector(`#board [data-i="${i}"] .cd`);if(el)el.classList.add("fo")});await sleep(700);RMW="パワー0で";await rm(d)};
 /* 裏庭（墓地）。S.yard[持ち主] に古い順で {card,bonus,p}。card はコストなどの変化を保ったまま、p は場を離れる直前のパワー。裏庭を使う効果はここを読む */
-const yardAdd=(o,card,bonus=0,p)=>{(S.yard||(S.yard=[[],[]]))[o].push({card:{...card,nw:0},bonus,p:p??(card.p==null?null:card.p+bonus)});ydLive()};
+const yardAdd=(o,card,bonus=0,p)=>{(S.yard||(S.yard=[[],[]]))[o].push({card:{...card,nw:0},bonus,p:p??(card.p==null?null:card.p+bonus)});ydLive();return yd(o).at(-1)};
+/* 手札（あふれを含む）から裏庭へ。オンラインでは相手の手札・デッキは伏せ札なので、持ち主がカードの中身を送り、受けた側が埋める。
+   S.ydq＝受け取り待ち。裏庭を読む効果は、これを待ってから動く */
+const yardHand=(o,card)=>{const e=yardAdd(o,card);if(!NET.on)return S.ydq;
+  if(o===0)netSend({k:"yd",v:{n:e.card.n,c:e.card.c,p:e.card.p}});
+  else S.ydq=Promise.all([S.ydq,netWait("yard").then(v=>{e.card={...byCard(v.n),c:v.c,p:v.p,nw:0};e.p=v.p;ydLive()})]);
+  return S.ydq};
 const rm=async(ix,gs)=>{ix=ix.filter(i=>S.board[i]);if(!ix.length)return[];
  const g=gs||guardSet(),tr=[],dd=[],gl=[];
  ix.forEach(i=>adj(i).forEach(j=>{const x=S.board[j];if(x&&!ix.includes(j))for(const f of x.card.f)if(f.w==="x"&&f.on(j,i))tr.push([x,j,f,i])}));
  S.board.forEach((x,j)=>{if(x&&!ix.includes(j))for(const f of x.card.f)if(f.w==="y")ix.forEach(i=>tr.push([x,j,f,i]))});
- const why=RMW;RMW="";const PW=new Map(ix.map(i=>[i,pw(S.board[i],i)]));ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const ak=S.board.findIndex((x,j)=>x&&x.o===b.o&&x.card.f.some(f=>f.w==="h")&&adj8(j).includes(i));if(ak>=0)gl.push([S.board[ak],ak]);const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else spill(b.o,c)}else{yardAdd(b.o,b.card,b.bonus||0,b.card.p==null?null:PW.get(i));for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
+ const why=RMW;RMW="";const PW=new Map(ix.map(i=>[i,pw(S.board[i],i)]));ix.forEach(i=>{const b=S.board[i];S.board[i]=null;const gd=g[b.o].has(i)&&b.card.a.includes("木");LG("rm",b.o,`${b.card.n}が${why}撤去された${gd?"（手札に戻る）":""}（${cellN(i)}）`);if(gd){const ak=S.board.findIndex((x,j)=>x&&x.o===b.o&&x.card.f.some(f=>f.w==="h")&&adj8(j).includes(i));if(ak>=0)gl.push([S.board[ak],ak]);const c={...b.card,c:Math.max(0,b.card.c-1)};if(S.hand[b.o].length<7){c.nw=Date.now();S.hand[b.o].push(c)}else spill(b.o,c)}else{yardAdd(b.o,b.card,b.bonus||0,b.card.p==null?null:PW.get(i)).cell=i;for(const f of b.card.f)if(f.w==="d")dd.push([b,i,f])}});
  render();for(const[x,j,f,i]of tr)if(S.board[j]===x&&(!f.can||f.can(x,j,i)))await fire(x,j,f.run?{s:f.s,t:f.t,k:f.k||"up",run:(b,jj)=>f.run(b,jj,i)}:{s:"+1マナ",k:"up",run:()=>{gm(x.o,1)}});
  for(const[x,j]of gl)if(S.board[j]===x)await fire(x,j,{s:"手札に戻す",t:"周囲の自分の木が撤去されたとき、代わりに-1コストして手札に加える",k:"mv",run:()=>{}});/* アカマツ */
  for(const[b,i,f]of dd)await fire(b,i,{s:f.s,t:f.t,k:f.k||"up",run:()=>f.run(b)});return ix};
@@ -114,7 +120,7 @@ document.addEventListener("click",e=>{if(!S.pk)return;if(e.target.closest("#tbar
   if(v===null){if(!S.pk.cancel)return;v=-1}e.stopPropagation();const t=c||h;if(v>=0&&t){const q=t.getBoundingClientRect(),p=document.createElement("i");p.className="rp";p.style.left=q.left+q.width/2+"px";p.style.top=q.top+q.height/2+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),800)}const r=S.pk.res;S.pk=null;$("pp").classList.remove("on");render();r(v)},true);
 const useAct=async s=>{const f=s.card.f.find(x=>x.w==="a");if(!f||!f.cells(s.o).length)return;LG("act",s.o,`アクション ${s.card.n}：${f.t||""}`);S.eff=1;showCard(s.card,null,1);castAt(s.o);S.fx=null;render();await sleep(1300);await f.use(s.o,f.rnd?-1:await pick(s.o,{cells:f.cells(s.o),msg:f.msg,soft:f.soft}));await drainQ();await mq();S.fx=null;render();await sweep()};
 const drainQ=async()=>{if(S.pd||!S.q)return;while(S.q.length){const c=S.q.shift();if(S.board[c])await onPlace(c)}};
-const fire=async(b,i,f)=>{
+const fire=async(b,i,f)=>{await S.ydq;
   if(f.off||(f.cd&&!f.cd(b,i)))return;const T=f.tg?f.tg(b,i):[];if(f.tg&&!T.length)return;let hv;
   if(f.pre&&await f.pre(b,i)===false)return;   // pre＝演出なしで先に行う処理（false で効果ごと打ち切り。スイカ）
   if(f.hvf){if(NET.on&&b.o===1)hv=await netWait("out");else{hv=f.hvf(b,i);if(NET.on)netSend({k:"out",v:hv})}if(!hv)return}else if(f.ok&&!f.ok(b,i))return;
@@ -178,7 +184,7 @@ async function commitRun(){
   if(c0>c1){S.pts[0]=Math.min(S.win,S.pts[0]+1);S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]=Math.min(S.win,S.pts[1]+1);S.pop=1;msg=OPN()+"が1点"}
   lgArea(sm,w);LG("pt",c0>c1?0:c1>c0?1:-1,c0===c1?"引き分けのターン（得点なし）":`エリア ${c0}–${c1} で1点獲得（得点 ${S.pts[0]}–${S.pts[1]}）`);S.log=`エリア ${c0} – ${c1}：${msg}`;stSay(c0>c1?"ptFoe":c1>c0?"ptSelf":"draw");if(c0!==c1){flyPt(c0>c1?0:1);await sleep(1250)}render();await sleep(900);if(c0!==c1)await tutEv("point",{who:c0>c1?0:1});
   let over=S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max;
-  if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===b.o)for(const f of b.card.f)if(f.w==="v")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}[0,1].forEach(o=>S.hand[o].forEach(c=>{if(!c.hid&&c.p!=null&&c.f&&c.f.some(f=>f.w==="k")){c.p++;if(o===0)LG("fx",0,`${c.n}：手札でターン終了時+1`)}}));over=over||S.pts[0]>=S.win||S.pts[1]>=S.win;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
+  if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===b.o)for(const f of b.card.f)if(f.w==="v")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}await S.ydq;await yardTurnEnd();[0,1].forEach(o=>S.hand[o].forEach(c=>{if(!c.hid&&c.p!=null&&c.f&&c.f.some(f=>f.w==="k")){c.p++;if(o===0)LG("fx",0,`${c.n}：手札でターン終了時+1`)}}));over=over||S.pts[0]>=S.win||S.pts[1]>=S.win;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
   S.ta=null;S.jq=[];if(NET.on)netSum(over);
   if(over){await endBattle(sm,c0,c1)  }else{S.busy=false;next()}
 }
@@ -242,7 +248,7 @@ function ovanish(){if(RM)return;const o=$("oh").getBoundingClientRect(),n=ovanis
   w.className="ovf";w.style.cssText=`position:fixed;left:${o.left}px;top:${o.top}px;width:0;height:0;pointer-events:none;z-index:40`;
   w.innerHTML=bkHTML(typeof oppBk==="function"?oppBk():"std","oc flip",`--x:${sx}px;--y:${sy.toFixed(1)}px;--r:${-m*4}deg;animation:wind .95s cubic-bezier(.16,1,.3,1) backwards,vcut .6s .75s ease-in forwards`);
   document.body.appendChild(w);setTimeout(()=>{w.remove();ovanish.n--},1450);setTimeout(()=>vburst(o.left+sx,o.top+sy+40),330)}
-const spill=(o,c)=>{yardAdd(o,c);const s=S;setTimeout(()=>{if(S===s)o?ovanish():vanish2(c)},600)};
+const spill=(o,c)=>{yardHand(o,c);const s=S;setTimeout(()=>{if(S===s)o?ovanish():vanish2(c)},600)};
 function inR(el,e){if(!el.classList.contains("on"))return false;const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}
 const DIS=new Set();
 function vanish(c){if(RM)return;const h=$("hand").getBoundingClientRect(),x=Math.min(h.left+h.width/2+330,innerWidth-110),y=h.top+h.height*.45,g=mkI("cg",`left:${x-48}px;top:${y-68}px`);g.textContent=c.e;

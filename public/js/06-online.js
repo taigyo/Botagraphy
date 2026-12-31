@@ -16,10 +16,10 @@ function netWait(k){if(NET.dead)return new Promise(()=>{});const q=NET.q[k];if(q
 async function netPlans(){
   const turn=S.turn,items=S.st.map(s=>({h:s.h,n:s.card.n,c:s.card.c,p:s.card.p,cell:s.cell,tg:s.tg===undefined?null:s.tg,fx:eqOf(s.card.n).slice(0,10),fr:frOf(s.card.n)}));
   netOut({t:"plan",turn,items});
-  const p=await netWait("plans:"+turn),th=p[1-NET.you]||[],out=[],H=S.hand[1],at=[];
+  const p=await netWait("plans:"+turn),th=p[1-NET.you]||[],out=[],H=S.hand[1];
   for(const it of th){const base=CARDS.find(c=>c.n===it.n);if(!base)continue;
     let k=H.findIndex(x=>!x.hid&&x.n===it.n);if(k<0)k=H.findIndex(x=>x.hid);if(k>=0)H.splice(k,1);
-    const r={card:{...base,c:it.c,p:base.p!=null&&Number.isFinite(it.p)?Math.max(0,Math.min(40,it.p)):base.p,fx:Array.isArray(it.fx)?it.fx:[],fr:typeof it.fr==="string"&&FRD[it.fr]?it.fr:null},cell:it.cell};if(it.tg!=null)r.tg=it.tg;out.push(r);at.push([Number.isInteger(it.h)?it.h:99,r.card])}
+    const r={card:{...base,c:it.c,p:base.p!=null&&Number.isFinite(it.p)?Math.max(0,Math.min(40,it.p)):base.p,fx:Array.isArray(it.fx)?it.fx:[],fr:typeof it.fr==="string"&&FRD[it.fr]?it.fr:null},cell:it.cell};if(it.tg!=null)r.tg=it.tg;out.push(r)}
   /* 予定（ストック）のカードは手札ではない：相手の伏せ手札からも抜いたままにする */
   return out;
 }
@@ -30,16 +30,18 @@ function netReady(v){const a=[...new Set(myDeck(ON.dk).map(c=>c.n))],loot=[];whi
 function netLoot(){if(NET.looted||!NET.loot||!S.over||S.res!=="あなたの勝ち")return;const n=NET.loot.filter(x=>byN(x)).slice(0,3);if(!n.length)return;
   NET.looted=1;pickAdd(n,NET.obk);setTimeout(pickShow,1400)}
 function netSum(over){
-  const st={b:S.board.map((b,i)=>b?[absO(b.o),b.card.n,pw(b,i)]:0),m:[0,1].map(a=>S.mana[relO(a)]),p:[0,1].map(a=>S.pts[relO(a)]),h:[0,1].map(a=>S.hand[relO(a)].length),d:[0,1].map(a=>S.deck[relO(a)].length)};
+  const st={b:S.board.map((b,i)=>b?[absO(b.o),b.card.n,pw(b,i)]:0),m:[0,1].map(a=>S.mana[relO(a)]),p:[0,1].map(a=>S.pts[relO(a)]),h:[0,1].map(a=>S.hand[relO(a)].length),d:[0,1].map(a=>S.deck[relO(a)].length),y:[0,1].map(a=>yd(relO(a)).length)};
   const h=hashStr(JSON.stringify(st));NET.mine[S.turn]=[h,st];netSend({k:"sum",t:S.turn,h});netCheck(S.turn);if(over)netOut({t:"done"});
 }
 function netCheck(t){const m=NET.mine[t],o=NET.sums[t];if(!m||o===undefined)return;if(m[0]!==o){console.error("同期ずれ",t,m[1]);NET.desync=t;netBanner("⚠ 同期ずれを検出しました（ターン"+t+"）。結果が食い違う可能性があります。")}}
+/* 持ち主が送る値の行き先（netWait の名前） */
+const NETQ={ch:"choice",out:"out",yd:"yard"};
 function netRecv(m){
   if(m.q&&m.q<=NET.ack)return;if(m.q)NET.ack=m.q;
   if(m.t==="plans")netPush("plans:"+m.turn,m.p);
   else if(m.t==="loot")NET.loot=m.cards;
   else if(m.t==="opp_left"){if(m.loot)NET.loot=m.loot;if(NET.on){if(S&&S.over){NET.oppGone=1;netEndUpdate()}else netForfeitWin("相手が退室しました")}}
-  else{const d=m.d||{};if(d.k==="ch")netPush("choice",d.v);else if(d.k==="out")netPush("out",d.v);else if(d.k==="mull")netPush("mull",d.g==null?1:d.g);else if(d.k==="ff"){if(NET.on&&S&&!S.over){LG("end",1,"降参しました");forceEnd("あなたの勝ち",OPN()+"が降参しました");netOut({t:"done"})}}else if(d.k==="sum"){NET.sums[d.t]=d.h;netCheck(d.t)}}
+  else{const d=m.d||{};if(d.k in NETQ)netPush(NETQ[d.k],d.v);else if(d.k==="mull")netPush("mull",d.g==null?1:d.g);else if(d.k==="ff"){if(NET.on&&S&&!S.over){LG("end",1,"降参しました");forceEnd("あなたの勝ち",OPN()+"が降参しました");netOut({t:"done"})}}else if(d.k==="sum"){NET.sums[d.t]=d.h;netCheck(d.t)}}
 }
 function netState(m){const op=m.players[1-m.you];NET.opp=op?op.name:NET.opp;if(S&&S.who&&NET.on&&typeof bui==="function")bui(1);NET.off=op&&op.online===false?(NET.off||Date.now()):0;netEndUpdate()}
 function netStartGame(g){ON.go=g;onl.classList.remove("on");initOnline(g)}

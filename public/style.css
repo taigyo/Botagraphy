@@ -410,8 +410,8 @@ main::before{filter:blur(1.5px);transform:scale(1.09)}
 .dkw{position:relative;width:300px;animation:pop .25s ease-out}.dkw .ib{width:300px}
 .dkbar{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.dkbar .md{position:static;margin:0}
 .dkadd{border-color:var(--me);background:var(--me);color:#fff;border-radius:999px;font-size:15px}
-.al-cr-bg{background-image:url(img/al-cr-bg-1e86f1.webp)}
-.al-cr-main{background-image:url(img/al-cr-main-a3abf9.webp)}
+.al-cr-bg{background-image:url(img/al-cr-bg-2f435f.webp)}
+.al-cr-main{background-image:url(img/al-cr-main-fc1d2a.webp)}
 .card.ill.ac-cr,.dkc.ill.ac-cr{background-image:url(img/card-ill-ac-cr-bef627.webp)}
 .ib.ill .stk{container-type:size}.bb{position:absolute;overflow:hidden;will-change:transform}.bb i{position:absolute;background-size:100% 100%;background-repeat:no-repeat}
 .al-tl-bg{background-image:url(img/al-tl-bg-1fcd21.webp)}
@@ -538,9 +538,9 @@ main::before{filter:blur(1.5px);transform:scale(1.09)}
 .al-kk-sub2{background-image:url(img/al-kk-sub2-01e1a7.webp)}
 .al-kk-main{background-image:url(img/al-kk-main-5cb0cd.webp)}
 .al-kk-sub3{background-image:url(img/al-kk-sub3-770ca7.webp)}
-.al-sg-bg{background-image:url(img/al-sg-bg-6af4d6.webp)}
-.al-sg-main{background-image:url(img/al-sg-main-557c71.webp)}
-.al-sg-sub{background-image:url(img/al-sg-sub-3e9d3f.webp)}
+.al-sg-bg{background-image:url(img/al-sg-bg-1ab221.webp)}
+.al-sg-main{background-image:url(img/al-sg-main-d8b188.webp)}
+.al-sg-sub{background-image:url(img/al-sg-sub-124e40.webp)}
 .al-sg-fx{background-image:url(img/al-sg-fx-bdbec0.webp)}
 .al-um-bg{background-image:url(img/al-um-bg-0065da.webp)}
 .al-um-main{background-image:url(img/al-um-main-3d6cd4.webp)}
@@ -2285,7 +2285,7 @@ body:has(#home.on,#bmat.on,#bset.on,#pset.on,#dkb.on) #scn span{animation-play-s
 .ic-tmt{--ic:var(--i-tmt)}
 .al-yms-bg{background-image:url(img/al-yms-bg-77a451.webp)}
 .al-yms-sub{background-image:url(img/al-yms-sub-eecc90.webp)}
-.al-yms-sub2{background-image:url(img/al-yms-sub2-efe135.webp)}
+.al-yms-sub2{background-image:url(img/al-yms-sub2-f84b4f.webp)}
 .al-yms-main{background-image:url(img/al-yms-main-d18411.webp)}
 .ic-yms{--ic:var(--i-yms)}
 .card.ill.ac-akb,.dkc.ill.ac-akb{background-size:auto calc(var(--cvk)*100%)}
@@ -2671,3 +2671,92 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 .ydg p{margin:auto;color:#6a8575}
 .ydg .dkc.hc>.ydup{color:#eaff8f}
 .ydg .dkc.hc>.yddn{color:#ffb4a8}
+
+
+
+/* v0.69 新カード12種 */
+.al-dh-bg{background-image:url(img/al-dh-bg-96f76c.webp)}
+.al-dh-sub{background-image:url(img/al-dh-sub-70eab2.webp)}
+.al-dh-main{background-image:url(img/al-dh-main-d7bce6.webp)}
+.al-dh-sub2{background-image:url(img/al-dh-sub2-b2ea4a.webp)}
+:root{--i-dh:url(img/i-dh-7b5b5d.webp)}
+.ic-dh{--ic:var(--i-dh)}
+.al-hg-bg{background-image:url(img/al-hg-bg-810ccc.webp)}
+.al-hg-sub{background-image:url(img/al-hg-sub-3a901f.webp)}
+.al-hg-sub2{background-image:url(img/al-hg-sub2-0f4203.webp)}
+.al-hg-main{background-image:url(img/al-hg-main-e4e123.webp)}
+.al-hg-sub3{background-image:url(img/al-hg-sub3-2b3a15.webp)}
+.al-hg-sub4{background-image:url(img/al-hg-sub4-4eec6f.webp)}
+:root{--i-hg:url(img/i-hg-266092.webp)}
+.ic-hg{--ic:var(--i-hg)}
+.al-j122-bg{background-image:url(img/al-j122-bg-6e4f07.webp)}
+.al-j122-main{background-image:url(img/al-j122-main-5f2ef5.webp)}
+.al-j122-sub{background-image:url(img/al-j122-sub-452ee8.webp)}
+:root{--i-j122:url(img/i-j122-23abc2.webp)}
+.ic-j122{--ic:var(--i-j122)}
+.al-j125-bg{background-image:url(img/al-j125-bg-19e734.webp)}
+.al-j125-main{background-image:url(img/al-j125-main-3e6070.webp)}
+:root{--i-j125:url(img/i-j125-55a360.webp)}
+.ic-j125{--ic:var(--i-j125)}
+.al-j159-bg{background-image:url(img/al-j159-bg-e038ab.webp)}
+.al-j159-main{background-image:url(img/al-j159-main-811139.webp)}
+:root{--i-j159:url(img/i-j159-6070d1.webp)}
+.ic-j159{--ic:var(--i-j159)}
+.al-j169-bg{background-image:url(img/al-j169-bg-5085d8.webp)}
+.al-j169-main{background-image:url(img/al-j169-main-87544d.webp)}
+:root{--i-j169:url(img/i-j169-584800.webp)}
+.ic-j169{--ic:var(--i-j169)}
+.al-j173-bg{background-image:url(img/al-j173-bg-33a35d.webp)}
+.al-j173-sub{background-image:url(img/al-j173-sub-b07490.webp)}
+.al-j173-sub2{background-image:url(img/al-j173-sub2-55f6c5.webp)}
+.al-j173-main{background-image:url(img/al-j173-main-c53453.webp)}
+.al-j173-sub3{background-image:url(img/al-j173-sub3-7f369e.webp)}
+:root{--i-j173:url(img/i-j173-7b1cff.webp)}
+.ic-j173{--ic:var(--i-j173)}
+.al-j175-bg{background-image:url(img/al-j175-bg-46cb8d.webp)}
+.al-j175-sub{background-image:url(img/al-j175-sub-35677f.webp)}
+.al-j175-main{background-image:url(img/al-j175-main-0a1a16.webp)}
+:root{--i-j175:url(img/i-j175-0f25d0.webp)}
+.ic-j175{--ic:var(--i-j175)}
+.al-j179-bg{background-image:url(img/al-j179-bg-5f134a.webp)}
+.al-j179-main{background-image:url(img/al-j179-main-485482.webp)}
+:root{--i-j179:url(img/i-j179-3c5b67.webp)}
+.ic-j179{--ic:var(--i-j179)}
+.al-j181-bg{background-image:url(img/al-j181-bg-94403e.webp)}
+.al-j181-main{background-image:url(img/al-j181-main-c742f5.webp)}
+:root{--i-j181:url(img/i-j181-3236cb.webp)}
+.ic-j181{--ic:var(--i-j181)}
+.al-j85-bg{background-image:url(img/al-j85-bg-dd6325.webp)}
+.al-j85-main{background-image:url(img/al-j85-main-d989a1.webp)}
+:root{--i-j85:url(img/i-j85-2e2cef.webp)}
+.ic-j85{--ic:var(--i-j85)}
+.al-tk-bg{background-image:url(img/al-tk-bg-2e90ee.webp)}
+.al-tk-main{background-image:url(img/al-tk-main-416f23.webp)}
+.al-tk-sub{background-image:url(img/al-tk-sub-5529ed.webp)}
+:root{--i-tk:url(img/i-tk-8dbb2b.webp)}
+.ic-tk{--ic:var(--i-tk)}
+
+.card.ill.ac-dh,.dkc.ill.ac-dh{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-dh,.dkc.ill.ac-dh{background-image:url(img/card-ill-ac-dh-4d57cf.webp)}
+.card.ill.ac-hg,.dkc.ill.ac-hg{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-hg,.dkc.ill.ac-hg{background-image:url(img/card-ill-ac-hg-0ea74f.webp)}
+.card.ill.ac-j122,.dkc.ill.ac-j122{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j122,.dkc.ill.ac-j122{background-image:url(img/card-ill-ac-j122-2d5e3d.webp)}
+.card.ill.ac-j125,.dkc.ill.ac-j125{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j125,.dkc.ill.ac-j125{background-image:url(img/card-ill-ac-j125-cd4497.webp)}
+.card.ill.ac-j159,.dkc.ill.ac-j159{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j159,.dkc.ill.ac-j159{background-image:url(img/card-ill-ac-j159-67b19c.webp)}
+.card.ill.ac-j169,.dkc.ill.ac-j169{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j169,.dkc.ill.ac-j169{background-image:url(img/card-ill-ac-j169-7f0612.webp)}
+.card.ill.ac-j173,.dkc.ill.ac-j173{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j173,.dkc.ill.ac-j173{background-image:url(img/card-ill-ac-j173-7fc1a7.webp)}
+.card.ill.ac-j175,.dkc.ill.ac-j175{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j175,.dkc.ill.ac-j175{background-image:url(img/card-ill-ac-j175-721195.webp)}
+.card.ill.ac-j179,.dkc.ill.ac-j179{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j179,.dkc.ill.ac-j179{background-image:url(img/card-ill-ac-j179-6947f2.webp)}
+.card.ill.ac-j181,.dkc.ill.ac-j181{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j181,.dkc.ill.ac-j181{background-image:url(img/card-ill-ac-j181-996203.webp)}
+.card.ill.ac-j85,.dkc.ill.ac-j85{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-j85,.dkc.ill.ac-j85{background-image:url(img/card-ill-ac-j85-7acd4f.webp)}
+.card.ill.ac-tk,.dkc.ill.ac-tk{background-size:auto calc(var(--cvk)*100%)}
+.card.ill.ac-tk,.dkc.ill.ac-tk{background-image:url(img/card-ill-ac-tk-33df49.webp)}
