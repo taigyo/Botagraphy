@@ -21,7 +21,7 @@ adj fl SEL B D TODO TX mk adj8 isTr gm guardSet fadeOut mq edge noUp gb RN byCar
 keyOf paint
 
 ### 02-battle.js
-$ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned stockPut stockBack planClear leaveHand planCancel PIN actT skh bedH sk0h sk1h mainGive mulligan sweep yardAdd yardHand rm isAct pick useAct drainQ fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana hoverInfo HPOS HNUM render gauge arrow ease drawArrow DR JD openBd
+$ rnd sleep dr ar S tutEv OWN cellN LG lgArea forceEnd init next rcOne rcs rcGive left sums wins planned stockPut stockBack planClear leaveHand planCancel PIN actT skh bedH sk0h sk1h mainGive mulligan sweep yardAdd yardHand rm isAct pick useAct drainQ turnCount fxAllow pwSnap pwPop toss discard fire onPlace commit commitRun endBattle finEnd jig unpin FXL RM puff fxc windAt clashAt spdAt areaAt flyPt lostPt finale castAt vanish2 vburst ovanish spill inR DIS vanish SKIN battle banner info INFO finfo IC PF placeInfo showCard setMana setOMana hoverInfo HPOS HNUM render gauge arrow ease drawArrow DR JD openBd
 
 ### 03-art-detail.js
 ART ARTL ARTV stkV BGI drawBG MODE PX tiltRaf stk mdBtns mnTx ibHTML escRe linkText grBtn blobPathD OG_F ogRib ogGold og bgRib dwv ORGN ORG_P orgSvg RD_DV RD_LEAF detailHTML fitPF setMode introOn tiltKick PVI drawPivot tiltLayers tiltTick

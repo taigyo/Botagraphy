@@ -95,7 +95,7 @@ async function mulligan(){
 }
 const sweep=async()=>{const d=[];S.board.forEach((b,i)=>{if(b&&pw(b,i)<=0)d.push(i)});if(!d.length)return;d.forEach(i=>{const el=document.querySelector(`#board [data-i="${i}"] .cd`);if(el)el.classList.add("fo")});await sleep(700);RMW="パワー0で";await rm(d)};
 /* 裏庭（墓地）。S.yard[持ち主] に古い順で {card,bonus,p}。card はコストなどの変化を保ったまま、p は場を離れる直前のパワー。裏庭を使う効果はここを読む */
-const yardAdd=(o,card,bonus=0,p)=>{(S.yard||(S.yard=[[],[]]))[o].push({card:{...card,nw:0},bonus,p:p??(card.p==null?null:card.p+bonus)});ydLive();return yd(o).at(-1)};
+const yardAdd=(o,card,bonus=0,p)=>{const base=byCard(card.n),bp=base?base.p:card.p;/* パワーの増減は裏庭で元に戻る（コストは引き継ぐ） */(S.yard||(S.yard=[[],[]]))[o].push({card:{...card,p:bp,nw:0},bonus:0,p:bp});ydLive();return yd(o).at(-1)};
 /* 手札（あふれを含む）から裏庭へ。オンラインでは相手の手札・デッキは伏せ札なので、持ち主がカードの中身を送り、受けた側が埋める。
    S.ydq＝受け取り待ち。裏庭を読む効果は、これを待ってから動く */
 const yardHand=(o,card)=>{const e=yardAdd(o,card);if(!NET.on)return S.ydq;
@@ -120,10 +120,22 @@ document.addEventListener("click",e=>{if(!S.pk)return;if(e.target.closest("#tbar
   if(v===null){if(!S.pk.cancel)return;v=-1}e.stopPropagation();const t=c||h;if(v>=0&&t){const q=t.getBoundingClientRect(),p=document.createElement("i");p.className="rp";p.style.left=q.left+q.width/2+"px";p.style.top=q.top+q.height/2+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),800)}const r=S.pk.res;S.pk=null;$("pp").classList.remove("on");render();r(v)},true);
 const useAct=async s=>{const f=s.card.f.find(x=>x.w==="a");if(!f||!f.cells(s.o).length)return;LG("act",s.o,`アクション ${s.card.n}：${f.t||""}`);S.eff=1;showCard(s.card,null,1);castAt(s.o);S.fx=null;render();await sleep(1300);await f.use(s.o,f.rnd?-1:await pick(s.o,{cells:f.cells(s.o),msg:f.msg,soft:f.soft}));await drainQ();await mq();S.fx=null;render();await sweep()};
 const drainQ=async()=>{if(S.pd||!S.q)return;while(S.q.length){const c=S.q.shift();if(S.board[c])await onPlace(c)}};
+/* ループ対策：1ターンの上限。同じカードの効果は10回、全体で200回、裏庭から場に出るのは1人10枚（全端末で同じ数え方） */
+const turnCount=()=>S.cnt&&S.cnt.turn===S.turn?S.cnt:(S.cnt={turn:S.turn,all:0,by:new Map(),yd:[0,0]});
+const fxAllow=card=>{const n=turnCount(),k=(n.by.get(card)||0)+1;n.by.set(card,k);if(k<=10&&++n.all<=200)return true;if(k===11)LG("fx",-1,`${card.n}の効果は、このターンの上限に達しました`);return false};
+/* 演出：効果の前後でパワーが変わったマスに「+n／-n」を浮かべる（カードごとの指定は不要） */
+const pwSnap=()=>S.board.map((x,j)=>x&&[x,pw(x,j)]);
+const pwPop=s=>S.board.forEach((x,j)=>{if(!x||!s[j]||s[j][0]!==x)return;const d=pw(x,j)-s[j][1],el=d&&document.querySelector(`#board [data-i="${j}"]`);if(!el)return;
+  const r=el.getBoundingClientRect(),t=document.createElement("b");t.className="pwpop "+(d>0?"up":"dn");t.textContent=(d>0?"+":"")+d;t.style.left=r.left+r.width/2+"px";t.style.top=r.top+r.height/2+"px";document.body.append(t);setTimeout(()=>t.remove(),1200)});
+/* 手札を捨てる：カードが消える演出を見せきってから次へ */
+const toss=async(card,o)=>{const w=document.createElement("div");w.className="toss";w.style.top=o?"30%":"66%";w.append(cardEl(card));document.body.append(w);
+  await w.animate([{opacity:0,scale:.8},{opacity:1,scale:1,offset:.2},{opacity:1,scale:1,filter:"blur(0)",offset:.55},{opacity:0,scale:1.25,translate:"0 -40px",filter:"blur(10px) brightness(1.6)"}],{duration:1200,easing:"ease-in-out",fill:"forwards"}).finished.catch(()=>{});w.remove()};
+const discard=async(o,c)=>{await yardHand(o,c);await toss(yd(o).at(-1).card,o)};
 const fire=async(b,i,f)=>{await S.ydq;
   if(f.off||(f.cd&&!f.cd(b,i)))return;const T=f.tg?f.tg(b,i):[];if(f.tg&&!T.length)return;let hv;
   if(f.pre&&await f.pre(b,i)===false)return;   // pre＝演出なしで先に行う処理（false で効果ごと打ち切り。スイカ）
   if(f.hvf){if(NET.on&&b.o===1)hv=await netWait("out");else{hv=f.hvf(b,i);if(NET.on)netSend({k:"out",v:hv})}if(!hv)return}else if(f.ok&&!f.ok(b,i))return;
+  if(!fxAllow(b.card))return;const PS=pwSnap();
   const cc=(s,k)=>k==="dn"?"debuff":/移動|戻/.test(s)?"mv":"buff";
   LG("fx",b.o,`${b.card.n}：${f.t||f.s||""}`);
   if(f.quiet){await f.run(b,i,T,hv);await mq();render();await sweep();await drainQ();return}   // 予約系：盤面のラベルも演出の待ちも出さない（ログには残す）
@@ -135,7 +147,7 @@ const fire=async(b,i,f)=>{await S.ydq;
       r=await st.run(b,i,T);await mq();S.fx=null;render();if(st.hl)hl(st.k);await sleep(st.hl?800:300);if(r===false)break}
     await sleep(300);await sweep();await drainQ();return}
   zm();S.fx={cell:i,k:"clash",c:cc(f.s,f.k),txt:f.s};render();await sleep(1100);await tutEv("fx",{b,i,f});
-  await f.run(b,i,T,hv);await mq();S.fx=null;render();hl(f.k);await sleep(900);await sweep();await drainQ()};
+  await f.run(b,i,T,hv);await mq();S.fx=null;render();hl(f.k);pwPop(PS);await sleep(900);await sweep();await drainQ()};
 const onPlace=async cell=>{S.pd=(S.pd||0)+1;try{
   const nb=S.board[cell];if(!nb)return;
   if(!S.lp||S.lp[0]!==S.turn)S.lp=[S.turn,[]];S.lp[1].push(nb);
@@ -184,7 +196,7 @@ async function commitRun(){
   if(c0>c1){S.pts[0]=Math.min(S.win,S.pts[0]+1);S.pop=0;msg="あなたが1点"}else if(c1>c0){S.pts[1]=Math.min(S.win,S.pts[1]+1);S.pop=1;msg=OPN()+"が1点"}
   lgArea(sm,w);LG("pt",c0>c1?0:c1>c0?1:-1,c0===c1?"引き分けのターン（得点なし）":`エリア ${c0}–${c1} で1点獲得（得点 ${S.pts[0]}–${S.pts[1]}）`);S.log=`エリア ${c0} – ${c1}：${msg}`;stSay(c0>c1?"ptFoe":c1>c0?"ptSelf":"draw");if(c0!==c1){flyPt(c0>c1?0:1);await sleep(1250)}render();await sleep(900);if(c0!==c1)await tutEv("point",{who:c0>c1?0:1});
   let over=S.pts[0]>=S.win||S.pts[1]>=S.win||S.turn>=S.max;
-  if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===b.o)for(const f of b.card.f)if(f.w==="v")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}await S.ydq;await yardTurnEnd();[0,1].forEach(o=>S.hand[o].forEach(c=>{if(!c.hid&&c.p!=null&&c.f&&c.f.some(f=>f.w==="k")){c.p++;if(o===0)LG("fx",0,`${c.n}：手札でターン終了時+1`)}}));over=over||S.pts[0]>=S.win||S.pts[1]>=S.win;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
+  if(!over){S.jq.forEach(q=>q&&(q.out=1));render();await sleep(700);S.jq=[];render();await sleep(200);{const wn=c0>c1?0:c1>c0?1:-1;if(wn>=0)for(let i=0;i<36;i++){const b=S.board[i];if(b&&b.o===wn)for(const f of b.card.f)if(f.w==="g")await fire(b,i,f)}}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===1-b.o)for(const f of b.card.f)if(f.w==="l")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b&&w[ar(i)]===b.o)for(const f of b.card.f)if(f.w==="v")await fire(b,i,f)}for(let i=0;i<36;i++){const b=S.board[i];if(b)for(const f of b.card.f)if(f.w==="e")await fire(b,i,f)}await S.ydq;await yardTurnEnd();await drainQ();[0,1].forEach(o=>S.hand[o].forEach(c=>{if(!c.hid&&c.p!=null&&c.f&&c.f.some(f=>f.w==="k")){c.p++;if(o===0)LG("fx",0,`${c.n}：手札でターン終了時+1`)}}));over=over||S.pts[0]>=S.win||S.pts[1]>=S.win;S.eff=0;if(!PIN)info.classList.remove("on");finfo.classList.remove("on")}
   S.ta=null;S.jq=[];if(NET.on)netSum(over);
   if(over){await endBattle(sm,c0,c1)  }else{S.busy=false;next()}
 }

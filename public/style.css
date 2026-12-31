@@ -2760,3 +2760,9 @@ body.shopon>:not(#shop):not(#shdt):not(#shcf):not(.ctoast):not(script):not(style
 .card.ill.ac-j85,.dkc.ill.ac-j85{background-image:url(img/card-ill-ac-j85-7acd4f.webp)}
 .card.ill.ac-tk,.dkc.ill.ac-tk{background-size:auto calc(var(--cvk)*100%)}
 .card.ill.ac-tk,.dkc.ill.ac-tk{background-image:url(img/card-ill-ac-tk-33df49.webp)}
+
+/* v0.72 効果の演出 */
+.pwpop{position:fixed;z-index:80;translate:-50% -50%;pointer-events:none;font-size:30px;font-weight:900;color:#eaff8f;text-shadow:0 0 4px #123,0 2px 6px #000;animation:pwpop 1.2s ease-out forwards}
+.pwpop.dn{color:#ff8d7a}
+@keyframes pwpop{0%{opacity:0;scale:.5}20%{opacity:1;scale:1.35}40%{scale:1}100%{opacity:0;margin-top:-34px}}
+.toss{position:fixed;left:50%;z-index:70;translate:-50% -50%;pointer-events:none}
