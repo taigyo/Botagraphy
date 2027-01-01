@@ -127,10 +127,8 @@ const fxAllow=card=>{const n=turnCount(),k=(n.by.get(card)||0)+1;n.by.set(card,k
 const pwSnap=()=>S.board.map((x,j)=>x&&[x,pw(x,j)]);
 const pwPop=s=>S.board.forEach((x,j)=>{if(!x||!s[j]||s[j][0]!==x)return;const d=pw(x,j)-s[j][1],el=d&&document.querySelector(`#board [data-i="${j}"]`);if(!el)return;
   const r=el.getBoundingClientRect(),t=document.createElement("b");t.className="pwpop "+(d>0?"up":"dn");t.textContent=(d>0?"+":"")+d;t.style.left=r.left+r.width/2+"px";t.style.top=r.top+r.height/2+"px";document.body.append(t);setTimeout(()=>t.remove(),1200)});
-/* 手札を捨てる：カードが消える演出を見せきってから次へ */
-const toss=async(card,o)=>{const w=document.createElement("div");w.className="toss";w.style.top=o?"30%":"66%";w.append(cardEl(card));document.body.append(w);
-  await w.animate([{opacity:0,scale:.8},{opacity:1,scale:1,offset:.2},{opacity:1,scale:1,filter:"blur(0)",offset:.55},{opacity:0,scale:1.25,translate:"0 -40px",filter:"blur(10px) brightness(1.6)"}],{duration:1200,easing:"ease-in-out",fill:"forwards"}).finished.catch(()=>{});w.remove()};
-const discard=async(o,c)=>{await yardHand(o,c);await toss(yd(o).at(-1).card,o)};
+/* 手札を捨てる：手札あふれと同じ消滅演出（自分＝vanish2／相手＝ovanish）。見せきってから次へ */
+const discard=async(o,c)=>{await yardHand(o,c);render();if(RM)return;o?ovanish():vanish2(yd(o).at(-1).card);await sleep(o?1500:1150)};
 const fire=async(b,i,f)=>{await S.ydq;
   if(f.off||(f.cd&&!f.cd(b,i)))return;const T=f.tg?f.tg(b,i):[];if(f.tg&&!T.length)return;let hv;
   if(f.pre&&await f.pre(b,i)===false)return;   // pre＝演出なしで先に行う処理（false で効果ごと打ち切り。スイカ）
@@ -138,13 +136,13 @@ const fire=async(b,i,f)=>{await S.ydq;
   if(!fxAllow(b.card))return;const PS=pwSnap();
   const cc=(s,k)=>k==="dn"?"debuff":/移動|戻/.test(s)?"mv":"buff";
   LG("fx",b.o,`${b.card.n}：${f.t||f.s||""}`);
-  if(f.quiet){await f.run(b,i,T,hv);await mq();render();await sweep();await drainQ();return}   // 予約系：盤面のラベルも演出の待ちも出さない（ログには残す）
+  if(f.quiet||/予約/.test(f.s)){await f.run(b,i,T,hv);await mq();render();await sweep();await drainQ();return}   // 予約系：盤面のラベルも演出の待ちも出さない（ログには残す）
   S.eff=1;showCard(b.card,pw(b,i),1);const zm=()=>{if(!finfo.classList.contains("on")||finfo._c!==b.card){S.eff=1;showCard(b.card,pw(b,i),1)}};/* 撤去で閉じた拡大表示を、ラベルの前に出し直す */
   const T0=T.map(j=>S.board[j]),hl=k=>T.forEach((j,n)=>{if(S.board[j]!==T0[n])return;const el=document.querySelector(`#board [data-i="${j}"]`);if(el)el.classList.add(k==="dn"?"dn":"up")});
   if(f.steps){
     for(const st of f.steps){if(st.ok&&!st.ok(b,i,T))break;let r;
       if(st.s){zm();S.fx={cell:i,k:"clash",c:cc(st.s,st.k),txt:st.s};render();await sleep(1000);await tutEv("fx",{b,i,f})}
-      r=await st.run(b,i,T);await mq();S.fx=null;render();if(st.hl)hl(st.k);await sleep(st.hl?800:300);if(r===false)break}
+      const P2=pwSnap();r=await st.run(b,i,T);await mq();S.fx=null;render();if(st.hl)hl(st.k);pwPop(P2);await sleep(st.hl?800:300);if(r===false)break}
     await sleep(300);await sweep();await drainQ();return}
   zm();S.fx={cell:i,k:"clash",c:cc(f.s,f.k),txt:f.s};render();await sleep(1100);await tutEv("fx",{b,i,f});
   await f.run(b,i,T,hv);await mq();S.fx=null;render();hl(f.k);pwPop(PS);await sleep(900);await sweep();await drainQ()};
